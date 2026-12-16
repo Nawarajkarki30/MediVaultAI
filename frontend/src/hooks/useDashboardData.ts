@@ -58,9 +58,14 @@ export interface UseDashboardDataReturn {
 }
 
 export const useDashboardData = (): UseDashboardDataReturn => {
-  const [language, setLanguage] = useState<DashboardLanguage>('en');
+  const [language, setLanguageState] = useState<DashboardLanguage>('en');
   const [aiExplanationLanguage, setAiExplanationLanguage] = useState<DashboardLanguage>('en');
   const [activeNavTab, setActiveNavTab] = useState<DashboardNavTab>('dashboard');
+
+  const setLanguage = useCallback((lang: DashboardLanguage) => {
+    setLanguageState(lang);
+    setAiExplanationLanguage(lang);
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ReportCategory>('all');

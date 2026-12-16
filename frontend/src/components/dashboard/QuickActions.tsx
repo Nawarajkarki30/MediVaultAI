@@ -1,5 +1,12 @@
 import React from 'react';
-import { Upload, FileText, Sparkles, Users, UserCheck } from 'lucide-react';
+import {
+  Upload,
+  FileText,
+  FileSearch,
+  Users,
+  HeartHandshake,
+  ChevronRight,
+} from 'lucide-react';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
@@ -21,71 +28,109 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
   onFindCaregiverClick,
 }) => {
   const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
 
   const actions = [
     {
       id: 'upload',
       title: t.qaUploadReport,
+      description: isEn
+        ? 'Add PDF or photo of lab tests, scans, or prescriptions'
+        : 'ल्याब रिपोर्ट, स्क्यान वा प्रेस्क्रिप्सन अपलोड गर्नुहोस्',
       icon: Upload,
       onClick: onUploadClick,
-      bg: 'bg-blue-50 text-brand-600 border-blue-100',
     },
     {
       id: 'view',
       title: t.qaViewReports,
+      description: isEn
+        ? 'Browse, filter, and organize your personal Health Vault'
+        : 'तपाईंको व्यक्तिगत स्वास्थ्य भल्ट खोल्नुहोस् र व्यवस्थित गर्नुहोस्',
       icon: FileText,
       onClick: onViewReportsClick,
-      bg: 'bg-indigo-50 text-indigo-600 border-indigo-100',
     },
     {
       id: 'ai',
       title: t.qaAIExplanation,
-      icon: Sparkles,
+      description: isEn
+        ? 'Read plain-language summaries in English or नेपाली'
+        : 'अंग्रेजी वा नेपालीमा सरल भाषामा रिपोर्ट बुझ्नुहोस्',
+      icon: FileSearch,
       onClick: onAIExplanationClick,
-      bg: 'bg-sky-50 text-sky-600 border-sky-100',
     },
     {
       id: 'family',
       title: t.qaManageFamily,
+      description: isEn
+        ? 'Control document permissions, expiry dates, and revocations'
+        : 'कागजात अनुमति, म्याद र पहुँच नियन्त्रण व्यवस्थापन गर्नुहोस्',
       icon: Users,
       onClick: onManageFamilyClick,
-      bg: 'bg-emerald-50 text-emerald-600 border-emerald-100',
     },
     {
       id: 'caregiver',
       title: t.qaFindCaregiver,
-      icon: UserCheck,
+      description: isEn
+        ? 'Non-medical OPD queue & hospital visit logistics · Roadmap'
+        : 'गैर-चिकित्सकीय ओपीडी र अस्पताल सहयोग · आगामी सेवा',
+      icon: HeartHandshake,
       onClick: onFindCaregiverClick,
-      bg: 'bg-purple-50 text-purple-600 border-purple-100',
+      isFullWidth: true,
     },
   ];
 
   return (
     <section
       aria-label="Quick Actions"
-      className="bg-white rounded-3xl border border-brand-border p-5 sm:p-6 shadow-subtle space-y-4"
+      className="bg-white rounded-2xl border border-[#DCE5DF] shadow-[0_1px_2px_rgba(16,36,26,0.03)] overflow-hidden text-left"
     >
-      <h2 className="text-base sm:text-lg font-bold text-navy-950">{t.quickActionsTitle}</h2>
+      <div className="px-5 py-4 border-b border-[#E7EFEA]">
+        <h2 className="text-[15.5px] sm:text-base font-bold text-[#1E272B]">
+          {t.quickActionsTitle}
+        </h2>
+        <p className="text-xs text-[#64737B] mt-0.5">
+          {isEn
+            ? 'Direct shortcuts to your core vault and care workflows.'
+            : 'तपाईंको भल्ट र स्वास्थ्य सेवाका मुख्य कार्यहरूमा छिटो पहुँच।'}
+        </p>
+      </div>
 
-      {/* 5 Action Cards Grid matching wireframe */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {/* Structured 2-Column Clinical Action List (Zero Rainbow Pastel Squares) */}
+      <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         {actions.map((act) => {
           const Icon = act.icon;
           return (
             <button
               key={act.id}
               type="button"
+              aria-label={act.title}
               onClick={act.onClick}
-              className="group flex flex-col items-center text-center p-3.5 sm:p-4 rounded-2xl bg-slate-50/70 hover:bg-white border border-slate-200/60 hover:border-brand-300 shadow-2xs hover:shadow-subtle transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[90px] justify-center"
+              className={`group flex items-start justify-between gap-3 px-3.5 py-3 rounded-xl border border-transparent hover:border-[#DCE8E0] hover:bg-[#F5FAF7] transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 ${
+                act.isFullWidth ? 'sm:col-span-2 border-t-[#EEF3F0]' : ''
+              }`}
             >
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center border mb-2 group-hover:scale-105 transition-transform ${act.bg}`}
-              >
-                <Icon className="w-5 h-5" />
+              <div className="flex items-start gap-3 min-w-0">
+                <Icon
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#076839] shrink-0 mt-0.5"
+                />
+                <div className="min-w-0">
+                  <span className="text-[13px] font-semibold text-[#1E272B] group-hover:text-[#075D30] transition-colors block leading-snug">
+                    {act.title}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="text-[11.5px] text-[#64737B] block mt-0.5 leading-snug"
+                  >
+                    {act.description}
+                  </span>
+                </div>
               </div>
-              <span className="text-xs font-bold text-navy-950 group-hover:text-brand-600 transition-colors leading-tight">
-                {act.title}
-              </span>
+
+              <ChevronRight
+                aria-hidden="true"
+                className="w-4 h-4 text-[#A4B3AA] group-hover:text-[#075D30] group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5"
+              />
             </button>
           );
         })}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Users, Sparkles, ChevronRight } from 'lucide-react';
+import { FileText, Users, FileSearch } from 'lucide-react';
 import { DashboardStats, DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
@@ -20,97 +20,60 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
 }) => {
   const t = TRANSLATIONS[language];
 
+  const cards = [
+    {
+      id: 'reports',
+      title: t.cardReportsTitle,
+      value: stats.totalReports,
+      icon: FileText,
+      onClick: onReportsCardClick,
+    },
+    {
+      id: 'family',
+      title: t.cardFamilyTitle,
+      value: stats.familyMembersCount,
+      icon: Users,
+      onClick: onFamilyCardClick,
+    },
+    {
+      id: 'ai',
+      title: t.cardAITitle,
+      value: stats.aiExplanationsCount,
+      icon: FileSearch,
+      onClick: onAICardClick,
+    },
+  ];
+
   return (
-    <section aria-label="Health Summary Metrics" className="space-y-2">
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        {/* Card 1: My Medical Reports */}
-        <button
-          type="button"
-          onClick={onReportsCardClick}
-          className="group text-left p-5 sm:p-6 rounded-3xl bg-white border border-brand-border hover:border-brand-300 shadow-subtle hover:shadow-card transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500 relative flex items-center justify-between"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 group-hover:scale-105 transition-transform shrink-0">
-              <FileText className="w-6 h-6 text-brand-500" />
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-brand-muted block">
-                {t.cardReportsTitle}
-              </span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl sm:text-3xl font-extrabold text-navy-950">
-                  {stats.totalReports}
+    <section aria-label="Health Summary Metrics">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={card.onClick}
+              className="group bg-white rounded-[18px] p-5 border border-[#E7EDE9] shadow-landing-card hover:shadow-landing-card-hover hover:border-[#CFE2D5] transition-all duration-200 flex items-center gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40"
+            >
+              <div
+                aria-hidden="true"
+                className="w-12 h-12 rounded-[14px] bg-[#EFF7F1] border border-[#DFEFE3] group-hover:bg-[#E6F4EB] transition-colors flex items-center justify-center text-[#077A45] shrink-0"
+              >
+                <Icon className="w-5 h-5 stroke-[1.9]" />
+              </div>
+
+              <div className="min-w-0">
+                <span className="text-[26px] leading-none font-extrabold text-[#252D31] tabular-nums tracking-tight block">
+                  {card.value}
                 </span>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                  +{stats.reportsDelta}
+                <span className="text-[13px] font-medium text-[#53616A] group-hover:text-[#075D30] transition-colors block mt-1.5 truncate">
+                  {card.title}
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 mt-0.5 block">
-                {t.cardReportsSubtitle}
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-        </button>
-
-        {/* Card 2: Shared With Family */}
-        <button
-          type="button"
-          onClick={onFamilyCardClick}
-          className="group text-left p-5 sm:p-6 rounded-3xl bg-white border border-brand-border hover:border-brand-300 shadow-subtle hover:shadow-card transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500 relative flex items-center justify-between"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-105 transition-transform shrink-0">
-              <Users className="w-6 h-6 text-brand-500" />
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-brand-muted block">
-                {t.cardFamilyTitle}
-              </span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl sm:text-3xl font-extrabold text-navy-950">
-                  {stats.familyMembersCount}
-                </span>
-              </div>
-              <span className="text-[11px] text-slate-400 mt-0.5 block">
-                {t.cardFamilySubtitle}
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-        </button>
-
-        {/* Card 3: AI Explanations */}
-        <button
-          type="button"
-          onClick={onAICardClick}
-          className="group text-left p-5 sm:p-6 rounded-3xl bg-white border border-brand-border hover:border-brand-300 shadow-subtle hover:shadow-card transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500 relative flex items-center justify-between"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 group-hover:scale-105 transition-transform shrink-0">
-              <Sparkles className="w-6 h-6 text-brand-500" />
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-brand-muted block">{t.cardAITitle}</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl sm:text-3xl font-extrabold text-navy-950">
-                  {stats.aiExplanationsCount}
-                </span>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                  +{stats.explanationsDelta}
-                </span>
-              </div>
-              <span className="text-[11px] text-slate-400 mt-0.5 block">{t.cardAISubtitle}</span>
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-        </button>
-      </div>
-
-      {/* Synthetic Metric Attribution Disclaimer */}
-      <div className="text-right">
-        <span className="text-[10px] text-slate-400 italic">* {t.demoDataNotice}</span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

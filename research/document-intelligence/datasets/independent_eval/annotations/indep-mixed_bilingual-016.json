@@ -1,0 +1,71 @@
+{
+  "document_id": "indep-mixed_bilingual-016",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u0932\u0941\u092e\u094d\u092c\u093f\u0928\u0940 \u092a\u094d\u0930\u093e\u0926\u0947\u0936\u093f\u0915 \u0905\u0938\u094d\u092a\u0924\u093e\u0932 \u092a\u094d\u0930\u092f\u094b\u0917\u0936\u093e\u0932\u093e (Lumbini Provincial Hospital Lab)",
+  "report_date": "2026-11-02",
+  "patient_identifier": "UHID-737683",
+  "lab_results": [
+    {
+      "test_name_raw": "Serum Potassium",
+      "test_name_normalized": "Potassium",
+      "extracted_numerical_value_raw": "4.4",
+      "extracted_numerical_value": 4.4,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "3.5 - 5.1",
+      "reference_low": 3.5,
+      "reference_high": 5.1,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Chloride",
+      "test_name_normalized": "Chloride",
+      "extracted_numerical_value_raw": "99.7",
+      "extracted_numerical_value": 99.7,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "96 - 106",
+      "reference_low": 96.0,
+      "reference_high": 106.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Sodium",
+      "test_name_normalized": "Sodium",
+      "extracted_numerical_value_raw": "139.7",
+      "extracted_numerical_value": 139.7,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "135 - 145",
+      "reference_low": 135.0,
+      "reference_high": 145.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

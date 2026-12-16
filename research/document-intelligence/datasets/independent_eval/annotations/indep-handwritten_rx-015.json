@@ -1,0 +1,44 @@
+{
+  "document_id": "indep-handwritten_rx-015",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Pokhara Regional Health Sciences Academy",
+  "report_date": "2026-11-08",
+  "patient_identifier": "UHID-373872",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

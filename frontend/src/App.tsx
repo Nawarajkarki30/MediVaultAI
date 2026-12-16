@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/auth/LoginPage';
@@ -11,6 +11,11 @@ import { PatientDashboardPage } from './pages/patient/PatientDashboardPage';
 import { PatientVaultPage } from './pages/patient/PatientVaultPage';
 import { PatientDocumentDetailPage } from './pages/patient/PatientDocumentDetailPage';
 import { PatientDocumentIntelligencePage } from './pages/patient/PatientDocumentIntelligencePage';
+import { PatientAIExplanationDetailPage } from './pages/patient/PatientAIExplanationDetailPage';
+import { PatientFamilySharingPage } from './pages/patient/PatientFamilySharingPage';
+import { PatientFamilyInvitePage } from './pages/patient/PatientFamilyInvitePage';
+import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
+import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -33,7 +38,7 @@ export const App: React.FC = () => {
           <Route
             path="/patient/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['PATIENT']}>
                 <PatientDashboardPage />
               </ProtectedRoute>
             }
@@ -43,7 +48,7 @@ export const App: React.FC = () => {
           <Route
             path="/patient/vault"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['PATIENT']}>
                 <PatientVaultPage />
               </ProtectedRoute>
             }
@@ -51,7 +56,7 @@ export const App: React.FC = () => {
           <Route
             path="/patient/vault/:documentId"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['PATIENT']}>
                 <PatientDocumentDetailPage />
               </ProtectedRoute>
             }
@@ -60,7 +65,7 @@ export const App: React.FC = () => {
           <Route
             path="/patient/vault/:documentId/intelligence"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['PATIENT']}>
                 <PatientDocumentIntelligencePage />
               </ProtectedRoute>
             }
@@ -68,10 +73,111 @@ export const App: React.FC = () => {
           <Route
             path="/patient/intelligence"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['PATIENT']}>
                 <PatientDocumentIntelligencePage />
               </ProtectedRoute>
             }
+          />
+
+          {/* AI Explanation Detail (Screen 02 - Dual Mode 3D Body + Normal Explanation) */}
+          <Route
+            path="/patient/explanations/:documentId"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientAIExplanationDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patient/explanations"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientAIExplanationDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patient/vault/:documentId/explanation"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientAIExplanationDetailPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Direct Demonstration Route for Screen 02 Viva / Prototype Presentation */}
+          <Route
+            path="/demo/explanation/:documentId"
+            element={<PatientAIExplanationDetailPage />}
+          />
+          <Route path="/demo/explanation" element={<PatientAIExplanationDetailPage />} />
+
+          {/* Family Sharing Overview (Screen 03) */}
+          <Route
+            path="/patient/family-sharing"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientFamilySharingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patient/family"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientFamilySharingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Family Sharing Document Invite Wizard (Screen 04) */}
+          <Route
+            path="/patient/family-sharing/invite"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientFamilyInvitePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/patient/family/invite"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientFamilyInvitePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Family Invitation Acceptance Gateway (Screen 05 — Checkpoint 3) */}
+          <Route path="/family/invitation" element={<FamilyInvitationPage />} />
+          <Route path="/family-sharing/invite/accept" element={<FamilyInvitationPage />} />
+
+          {/* Recipient Shared Documents Workspace (Screen 06 — Checkpoint 3) */}
+          <Route
+            path="/family/shared-with-me"
+            element={
+              <ProtectedRoute>
+                <SharedWithMePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/family/shared"
+            element={<Navigate to="/family/shared-with-me" replace />}
+          />
+
+          {/* Direct Demonstration Route for Screen 03, 04 & 06 Viva / Prototype Presentation */}
+          <Route path="/demo/family-sharing" element={<PatientFamilySharingPage />} />
+          <Route path="/demo/family" element={<PatientFamilySharingPage />} />
+          <Route path="/demo/family-sharing/invite" element={<PatientFamilyInvitePage />} />
+          <Route path="/demo/family/invite" element={<PatientFamilyInvitePage />} />
+          <Route
+            path="/demo/family/shared-with-me"
+            element={<SharedWithMePage isDemo={true} />}
+          />
+          <Route
+            path="/demo/shared-with-me"
+            element={<SharedWithMePage isDemo={true} />}
           />
 
           {/* 404 Fallback */}

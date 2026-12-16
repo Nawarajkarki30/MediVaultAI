@@ -1,0 +1,44 @@
+{
+  "document_id": "indep-handwritten_rx-016",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Dharan Healthcare Laboratory Services",
+  "report_date": "2026-11-01",
+  "patient_identifier": "UHID-989172",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Montelukast Sodium",
+      "medication_name_normalized": "Montelukast",
+      "strength_raw": "10 mg",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily in the evening",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

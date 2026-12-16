@@ -1,0 +1,123 @@
+{
+  "document_id": "mv-pdf_native-011",
+  "category": "native_digital_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "City Medical Center",
+  "report_date": "2026-10-14",
+  "patient_identifier": "PAT-94567",
+  "lab_results": [
+    {
+      "test_name_raw": "WBC Count",
+      "test_name_normalized": "WBC",
+      "extracted_numerical_value_raw": "5.7",
+      "extracted_numerical_value": 5.7,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "4.0 - 11.0",
+      "reference_low": 4.0,
+      "reference_high": 11.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "RBC Count",
+      "test_name_normalized": "RBC",
+      "extracted_numerical_value_raw": "5.1",
+      "extracted_numerical_value": 5.1,
+      "unit_raw": "x10^6/uL",
+      "unit_normalized": "x10^6/ul",
+      "reference_interval_raw": "4.5 - 5.9",
+      "reference_low": 4.5,
+      "reference_high": 5.9,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Platelets",
+      "test_name_normalized": "Platelets",
+      "extracted_numerical_value_raw": "236.6",
+      "extracted_numerical_value": 236.6,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "150 - 400",
+      "reference_low": 150.0,
+      "reference_high": 400.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hemoglobin",
+      "test_name_normalized": "Hemoglobin",
+      "extracted_numerical_value_raw": "13.7",
+      "extracted_numerical_value": 13.7,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "13.0 - 17.0",
+      "reference_low": 13.0,
+      "reference_high": 17.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hematocrit",
+      "test_name_normalized": "Hematocrit",
+      "extracted_numerical_value_raw": "42.1",
+      "extracted_numerical_value": 42.1,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "38.0 - 50.0",
+      "reference_low": 38.0,
+      "reference_high": 50.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Warfarin Sodium",
+      "medication_name_normalized": "Warfarin",
+      "strength_raw": "2.5 mg / 5 mg alternating",
+      "dosage_quantity": 2.5,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take daily as directed post INR test",
+      "frequency_raw": "Daily",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Levothyroxine Sodium",
+      "medication_name_normalized": "Levothyroxine",
+      "strength_raw": "50 mcg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Take 1 tablet in the morning on an empty stomach",
+      "frequency_raw": "QAM",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "fully_legible",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

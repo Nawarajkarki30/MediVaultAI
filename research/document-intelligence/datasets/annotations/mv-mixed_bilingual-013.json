@@ -1,0 +1,84 @@
+{
+  "document_id": "mv-mixed_bilingual-013",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "ne",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "त्रिवि शिक्षण अस्पताल (T.U. Teaching Hospital Diagnostic Center)",
+  "report_date": "2026-10-02",
+  "patient_identifier": "PAT-38814",
+  "lab_results": [
+    {
+      "test_name_raw": "HDL Cholesterol",
+      "test_name_normalized": "HDL",
+      "extracted_numerical_value_raw": "52.2",
+      "extracted_numerical_value": 52.2,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "> 40",
+      "reference_low": 40.0,
+      "reference_high": null,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Triglycerides",
+      "test_name_normalized": "Triglycerides",
+      "extracted_numerical_value_raw": "164.9",
+      "extracted_numerical_value": 164.9,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 150",
+      "reference_low": null,
+      "reference_high": 150.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "LDL Cholesterol",
+      "test_name_normalized": "LDL",
+      "extracted_numerical_value_raw": "103.7",
+      "extracted_numerical_value": 103.7,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 130",
+      "reference_low": null,
+      "reference_high": 130.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Total Cholesterol",
+      "test_name_normalized": "Total Cholesterol",
+      "extracted_numerical_value_raw": "197.2",
+      "extracted_numerical_value": 197.2,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 200",
+      "reference_low": null,
+      "reference_high": 200.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Paracetamol",
+      "medication_name_normalized": "Paracetamol",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1-2 tablets every 6 hours PRN for fever",
+      "frequency_raw": "Q6H PRN",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

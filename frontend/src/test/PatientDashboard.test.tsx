@@ -47,7 +47,7 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
     ).toBeInTheDocument();
 
     expect(screen.getAllByRole('button', { name: /Upload Report/i })[0]).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Explore My Vault/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Explore My Vault/i })).not.toBeInTheDocument();
   });
 
   it('2. renders the three Summary Cards matching wireframe metrics', () => {
@@ -166,12 +166,16 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
     expect(screen.getByText(/यो रिपोर्टले तपाईंको रगतमा चिनीको मात्रा/i)).toBeInTheDocument();
   });
 
-  it('10. renders Quick Actions matching wireframe', () => {
+  it('10. keeps the workspace uncluttered without duplicate Quick Actions and opens Hospital Companions roadmap modal from sidebar', () => {
     renderWithAuth(<PatientDashboardPage />);
 
-    expect(screen.getByRole('heading', { level: 2, name: /Quick Actions/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Find Caregiver/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^AI Explanation$/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: /Quick Actions/i })).not.toBeInTheDocument();
+
+    const companionNavBtn = screen.getByRole('button', { name: /Hospital Companions/i });
+    fireEvent.click(companionNavBtn);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hospital Companions/i })).toBeInTheDocument();
   });
 
   it('11. renders Family Sharing overview with synthetic relatives', () => {
@@ -192,5 +196,35 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
         /AI explanations are informational only and do not replace professional medical advice/i
       )[0]
     ).toBeInTheDocument();
+  });
+
+  it('13. supports clearing search, Escape popover dismissal, and inline download toast without window.alert', () => {
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    renderWithAuth(<PatientDashboardPage />);
+
+    // Search and clear via dedicated Clear search button
+    const searchInput = screen.getByLabelText(/Search medical reports/i) as HTMLInputElement;
+    fireEvent.change(searchInput, { target: { value: 'Chest' } });
+    expect(searchInput.value).toBe('Chest');
+
+    const clearBtn = screen.getByRole('button', { name: /Clear search/i });
+    fireEvent.click(clearBtn);
+    expect(searchInput.value).toBe('');
+
+    // Open row menu and click Download Demo PDF — uses inline toast, never window.alert
+    const optionsBtn = screen.getByRole('button', { name: /Options for Blood Test Report/i });
+    fireEvent.click(optionsBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Download Demo PDF/i }));
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent(/Blood Test Report/i);
+
+    // Notifications popover dismisses on Escape
+    const notifBtn = screen.getByRole('button', { name: /Notifications/i });
+    fireEvent.click(notifBtn);
+    expect(screen.getByRole('button', { name: /Mark all as read/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: /Mark all as read/i })).not.toBeInTheDocument();
+
+    alertSpy.mockRestore();
   });
 });

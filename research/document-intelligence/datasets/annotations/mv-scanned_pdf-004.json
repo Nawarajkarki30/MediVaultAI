@@ -1,0 +1,84 @@
+{
+  "document_id": "mv-scanned_pdf-004",
+  "category": "scanned_printed_pdf",
+  "split": "calibration_dev",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Kathmandu Valley Hospital",
+  "report_date": "2026-10-07",
+  "patient_identifier": "PAT-70039",
+  "lab_results": [
+    {
+      "test_name_raw": "Blood Urea Nitrogen",
+      "test_name_normalized": "BUN",
+      "extracted_numerical_value_raw": "13.8",
+      "extracted_numerical_value": 13.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "7 - 20",
+      "reference_low": 7.0,
+      "reference_high": 20.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Uric Acid",
+      "test_name_normalized": "Uric Acid",
+      "extracted_numerical_value_raw": "3.8",
+      "extracted_numerical_value": 3.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "3.4 - 7.0",
+      "reference_low": 3.4,
+      "reference_high": 7.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Creatinine",
+      "test_name_normalized": "Creatinine",
+      "extracted_numerical_value_raw": "0.9",
+      "extracted_numerical_value": 0.9,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "0.6 - 1.2",
+      "reference_low": 0.6,
+      "reference_high": 1.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Levothyroxine Sodium",
+      "medication_name_normalized": "Levothyroxine",
+      "strength_raw": "50 mcg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Take 1 tablet in the morning on an empty stomach",
+      "frequency_raw": "QAM",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

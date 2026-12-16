@@ -47,4 +47,19 @@ backups/
 *.enc
 *.tmp
 
+# Python & Research Benchmarking Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+research/**/models/
+research/**/weights/
+research/**/checkpoints/
+research/**/.venv/
+*.onnx
+*.bin
+*.safetensors
+
+
 

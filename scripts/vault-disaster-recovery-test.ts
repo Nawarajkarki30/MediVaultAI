@@ -2,7 +2,8 @@
 // MediVault AI — Complete Disaster Recovery & Restoration Verification Test
 // Performs a full PostgreSQL dump + encrypted file archive, restores into a disposable
 // test database (medivault_restore_test) and scratch storage root, verifies cryptographic
-// integrity and ownership against original fixtures, and completely cleans up.
+// integrity and ownership against original fixtures (including Document Intelligence Jobs,
+// Results, and Review Revisions), and completely cleans up.
 // NEVER resets or alters medivault_dev.
 
 import 'dotenv/config';
@@ -11,12 +12,23 @@ import path from 'path';
 import crypto from 'crypto';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { PrismaClient, Role, DocumentCategory, DocumentStatus } from '@medivault/database';
+import {
+  PrismaClient,
+  Role,
+  DocumentCategory,
+  DocumentStatus,
+  IntelligenceJobStatus,
+  IntelligenceEngine,
+} from '@medivault/database';
 import {
   encryptDocument,
   decryptDocumentVerified,
   getMasterKek,
 } from '../backend/src/utils/vaultCrypto';
+import {
+  encryptIntelligencePayload,
+  decryptIntelligencePayload,
+} from '../backend/src/services/intelligence/intelligence.crypto';
 import { vaultStorageService } from '../backend/src/services/storage.service';
 
 const execAsync = promisify(exec);
@@ -27,7 +39,7 @@ const CONTAINER_NAME = 'medivault-postgres';
 
 async function runDisasterRecoveryTest(): Promise<void> {
   console.log('================================================================');
-  console.log('MediVault AI — Phase 2C.4 Full Disaster Recovery Test');
+  console.log('MediVault AI — Disaster Recovery & Document Intelligence Test');
   console.log('================================================================');
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -56,69 +68,126 @@ async function runDisasterRecoveryTest(): Promise<void> {
     const masterKek = getMasterKek();
 
     // -------------------------------------------------------------
-    // Step 1: Ensure at least one verified fixture exists in dev DB
+    // Step 1: Ensure verified fixtures exist in dev DB (including Intelligence)
     // -------------------------------------------------------------
     console.log(
-      '\n[Step 1/5] Verifying existing data baseline or seeding synthetic test fixture...'
+      '\n[Step 1/5] Verifying existing data baseline and seeding synthetic fixture with intelligence...'
     );
-    const existingCount = await devPrisma.medicalDocument.count({ where: { deletedAt: null } });
 
-    if (existingCount === 0) {
-      console.log(
-        '  No existing documents found. Seeding synthetic test patient and document in medivault_dev...'
-      );
-      const testUser = await devPrisma.user.create({
-        data: {
-          fullName: 'DR Synthetic Patient',
-          email: `dr.patient.${Date.now()}@example.com`,
-          passwordHash: 'dummyArgon2idHashForTest',
-          role: Role.PATIENT,
-        },
-      });
-      testUserId = testUser.id;
-      testDocId = crypto.randomUUID();
-      testStorageKey = crypto.randomUUID();
+    const testUser = await devPrisma.user.create({
+      data: {
+        fullName: 'DR Synthetic Patient With Intelligence',
+        email: `dr.patient.${Date.now()}@example.com`,
+        passwordHash: 'dummyArgon2idHashForTest',
+        role: Role.PATIENT,
+      },
+    });
+    testUserId = testUser.id;
+    testDocId = crypto.randomUUID();
+    testStorageKey = crypto.randomUUID();
 
-      const enc = encryptDocument(
-        Buffer.from(testPlaintextContent, 'utf8'),
-        testDocId,
-        testUserId,
-        masterKek,
-        1
-      );
+    const enc = encryptDocument(
+      Buffer.from(testPlaintextContent, 'utf8'),
+      testDocId,
+      testUserId,
+      masterKek,
+      1
+    );
 
-      await vaultStorageService.writeEncryptedBlob(testStorageKey, enc.ciphertext);
+    await vaultStorageService.writeEncryptedBlob(testStorageKey, enc.ciphertext);
 
-      await devPrisma.medicalDocument.create({
-        data: {
-          id: testDocId,
-          ownerId: testUserId,
-          title: 'Disaster Recovery Synthetic Report',
-          originalFileName: 'dr-report.pdf',
-          mimeType: 'application/pdf',
-          category: DocumentCategory.LABORATORY_REPORT,
-          fileSize: Buffer.byteLength(testPlaintextContent),
-          status: DocumentStatus.ACTIVE,
-          storageMetadata: {
-            create: {
-              storageKey: testStorageKey,
-              storageVersion: 1,
-              keyVersion: 1,
-              encryptedDek: enc.wrappedDek.encryptedDek,
-              dekNonce: enc.wrappedDek.dekNonce,
-              dekAuthTag: enc.wrappedDek.dekAuthTag,
-              fileNonce: enc.fileNonce,
-              fileAuthTag: enc.fileAuthTag,
-              sha256Checksum: enc.sha256Checksum,
-              ciphertextBytes: enc.ciphertext.length,
-            },
+    const seededDoc = await devPrisma.medicalDocument.create({
+      data: {
+        id: testDocId,
+        ownerId: testUserId,
+        title: 'Disaster Recovery Synthetic Report With Intelligence',
+        originalFileName: 'dr-report-intel.pdf',
+        mimeType: 'application/pdf',
+        category: DocumentCategory.LABORATORY_REPORT,
+        fileSize: Buffer.byteLength(testPlaintextContent),
+        status: DocumentStatus.ACTIVE,
+        storageMetadata: {
+          create: {
+            storageKey: testStorageKey,
+            storageVersion: 1,
+            keyVersion: 1,
+            encryptedDek: enc.wrappedDek.encryptedDek,
+            dekNonce: enc.wrappedDek.dekNonce,
+            dekAuthTag: enc.wrappedDek.dekAuthTag,
+            fileNonce: enc.fileNonce,
+            fileAuthTag: enc.fileAuthTag,
+            sha256Checksum: enc.sha256Checksum,
+            ciphertextBytes: enc.ciphertext.length,
           },
         },
-      });
-      console.log(`  ✔ Seeded synthetic test document (${testDocId}) for patient ${testUserId}`);
-    } else {
-      console.log(`  ✔ Found ${existingCount} existing active document(s) in medivault_dev.`);
-    }
+      },
+    });
+
+    const seededJob = await devPrisma.documentIntelligenceJob.create({
+      data: {
+        documentId: seededDoc.id,
+        status: IntelligenceJobStatus.REVIEW_REQUIRED,
+        engine: IntelligenceEngine.LOCAL_HYBRID_V1,
+        startedAt: new Date(Date.now() - 5000),
+        completedAt: new Date(),
+      },
+    });
+
+    const sampleClinicalPayload = {
+      documentType: 'LABORATORY_REPORT',
+      patient: { name: { value: 'DR Synthetic Patient', confidence: 0.99, page: 1 } },
+      labResults: [
+        {
+          testName: { value: 'Hemoglobin', confidence: 0.97, page: 1 },
+          value: { value: '14.5', confidence: 0.97, page: 1 },
+          unit: { value: 'g/dL', confidence: 0.97, page: 1 },
+        },
+      ],
+      verificationStatus: 'unverified',
+    };
+    const resultEnc = encryptIntelligencePayload(sampleClinicalPayload, seededDoc.id, testUserId);
+
+    await devPrisma.documentIntelligenceResult.create({
+      data: {
+        jobId: seededJob.id,
+        documentId: seededDoc.id,
+        schemaVersion: 1,
+        encryptedPayload: resultEnc.encryptedPayload,
+        encryptedDek: resultEnc.encryptedDek,
+        dekNonce: resultEnc.dekNonce,
+        dekAuthTag: resultEnc.dekAuthTag,
+        payloadNonce: resultEnc.payloadNonce,
+        payloadAuthTag: resultEnc.payloadAuthTag,
+        summaryJson: JSON.stringify({ fieldCount: 4, status: 'REVIEW_REQUIRED' }),
+      },
+    });
+
+    const sampleReviewChanges = {
+      patient: {
+        name: { value: 'DR Synthetic Patient Confirmed', reviewStatus: 'patient-confirmed' },
+      },
+      patientNotes: 'Disaster recovery verified notes.',
+    };
+    const revEnc = encryptIntelligencePayload(sampleReviewChanges, seededDoc.id, testUserId);
+
+    await devPrisma.documentReviewRevision.create({
+      data: {
+        documentId: seededDoc.id,
+        revisionNumber: 1,
+        editorId: testUserId,
+        encryptedChanges: revEnc.encryptedPayload,
+        encryptedDek: revEnc.encryptedDek,
+        dekNonce: revEnc.dekNonce,
+        dekAuthTag: revEnc.dekAuthTag,
+        payloadNonce: revEnc.payloadNonce,
+        payloadAuthTag: revEnc.payloadAuthTag,
+        changeSummaryJson: JSON.stringify({ fieldsChanged: 1, revision: 1 }),
+      },
+    });
+
+    console.log(
+      `  ✔ Seeded synthetic test document (${testDocId}) with job, result, and revision.`
+    );
 
     // -------------------------------------------------------------
     // Step 2: Full PostgreSQL dump and encrypted blob snapshot
@@ -248,7 +317,12 @@ async function runDisasterRecoveryTest(): Promise<void> {
     try {
       const restoredDocs = await restorePrisma.medicalDocument.findMany({
         where: { deletedAt: null },
-        include: { storageMetadata: true },
+        include: {
+          storageMetadata: true,
+          intelligenceJobs: true,
+          intelligenceResults: true,
+          reviewRevisions: true,
+        },
       });
 
       if (restoredDocs.length !== manifestItems.length) {
@@ -260,8 +334,8 @@ async function runDisasterRecoveryTest(): Promise<void> {
         `  ✔ Restored database contains expected ${restoredDocs.length} active documents.`
       );
 
+      // Verify restored file blobs
       let verifiedFiles = 0;
-
       for (const doc of restoredDocs) {
         const meta = doc.storageMetadata;
         if (!meta) throw new Error(`Missing storage metadata for restored document ${doc.id}`);
@@ -295,7 +369,6 @@ async function runDisasterRecoveryTest(): Promise<void> {
           throw new Error(`SHA-256 verification failed on restored document ${doc.id}`);
         }
 
-        // If this is our synthetic test doc, verify exact plaintext contents
         if (testDocId && doc.id === testDocId) {
           const restoredText = plaintext.toString('utf8');
           if (restoredText !== testPlaintextContent) {
@@ -304,12 +377,79 @@ async function runDisasterRecoveryTest(): Promise<void> {
           console.log('  ✔ Synthetic test document content verified byte-for-byte.');
         }
 
-        plaintext.fill(0); // Memory scrub
+        plaintext.fill(0);
         verifiedFiles++;
       }
-
       console.log(
         `  ✔ Cryptographically decrypted and verified ${verifiedFiles}/${manifestItems.length} documents.`
+      );
+
+      // Verify restored intelligence jobs
+      const restoredJobs = await restorePrisma.documentIntelligenceJob.findMany();
+      console.log(`  ✔ Restored ${restoredJobs.length} document intelligence jobs in PostgreSQL.`);
+
+      // Verify restored intelligence results with AES-256-GCM authenticated decryption
+      const restoredResults = await restorePrisma.documentIntelligenceResult.findMany({
+        include: { document: true },
+      });
+      console.log(
+        `  ✔ Restored ${restoredResults.length} document intelligence results in PostgreSQL.`
+      );
+
+      let verifiedResults = 0;
+      for (const res of restoredResults) {
+        const decrypted = decryptIntelligencePayload<Record<string, unknown>>(
+          {
+            encryptedPayload: res.encryptedPayload,
+            encryptedDek: res.encryptedDek,
+            dekNonce: res.dekNonce,
+            dekAuthTag: res.dekAuthTag,
+            payloadNonce: res.payloadNonce,
+            payloadAuthTag: res.payloadAuthTag,
+          },
+          res.documentId,
+          res.document.ownerId
+        );
+
+        if (!decrypted || typeof decrypted !== 'object') {
+          throw new Error(`Restored intelligence result ${res.id} decrypted to invalid data`);
+        }
+        verifiedResults++;
+      }
+      console.log(
+        `  ✔ Authenticated decryption verified on ${verifiedResults}/${restoredResults.length} intelligence results.`
+      );
+
+      // Verify restored review revisions with AES-256-GCM authenticated decryption
+      const restoredRevisions = await restorePrisma.documentReviewRevision.findMany({
+        include: { document: true },
+      });
+      console.log(
+        `  ✔ Restored ${restoredRevisions.length} document review revisions in PostgreSQL.`
+      );
+
+      let verifiedRevisions = 0;
+      for (const rev of restoredRevisions) {
+        const decrypted = decryptIntelligencePayload<Record<string, unknown>>(
+          {
+            encryptedPayload: rev.encryptedChanges,
+            encryptedDek: rev.encryptedDek,
+            dekNonce: rev.dekNonce,
+            dekAuthTag: rev.dekAuthTag,
+            payloadNonce: rev.payloadNonce,
+            payloadAuthTag: rev.payloadAuthTag,
+          },
+          rev.documentId,
+          rev.document.ownerId
+        );
+
+        if (!decrypted || typeof decrypted !== 'object') {
+          throw new Error(`Restored review revision ${rev.id} decrypted to invalid data`);
+        }
+        verifiedRevisions++;
+      }
+      console.log(
+        `  ✔ Authenticated decryption verified on ${verifiedRevisions}/${restoredRevisions.length} review revisions.`
       );
     } finally {
       await restorePrisma.$disconnect();
@@ -327,7 +467,7 @@ async function runDisasterRecoveryTest(): Promise<void> {
     await fs.rm(restoreScratchDir, { recursive: true, force: true });
     console.log('  ✔ Removed scratch restore directory');
 
-    // Clean synthetic fixture from medivault_dev if we seeded it
+    // Clean synthetic fixture from medivault_dev
     if (testUserId) {
       await devPrisma.user.delete({ where: { id: testUserId } });
       if (testStorageKey) {

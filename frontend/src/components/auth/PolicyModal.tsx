@@ -9,15 +9,46 @@ interface PolicyModalProps {
 
 export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose }) => {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
+      const previouslyFocused = document.activeElement as HTMLElement | null;
       closeBtnRef.current?.focus();
+
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onClose();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onClose();
+          return;
+        }
+
+        if (e.key === 'Tab' && dialogCardRef.current) {
+          const focusable = Array.from(
+            dialogCardRef.current.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+            )
+          );
+          if (focusable.length === 0) return;
+
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       };
+
       window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+        previouslyFocused?.focus?.();
+      };
     }
   }, [isOpen, onClose]);
 
@@ -27,55 +58,57 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/50 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="policy-modal-title"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
+        ref={dialogCardRef}
+        className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#DCE5DF] max-h-[85vh] flex flex-col text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between pb-4 border-b border-[#E9F0EB] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-brand-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF5EC] border border-[#CFE3D6] text-[#075D30] flex items-center justify-center">
               {isTerms ? <FileText className="w-5 h-5" /> : <Shield className="w-5 h-5" />}
             </div>
             <div>
-              <h3 id="policy-modal-title" className="text-xl font-bold text-navy-950">
+              <h3 id="policy-modal-title" className="text-xl font-bold text-[#252D31]">
                 {isTerms ? 'Terms of Service' : 'Privacy Policy'}
               </h3>
-              <p className="text-xs text-slate-500">Effective Date: October 2026</p>
+              <p className="text-xs text-[#64737B]">Effective Date: October 2026</p>
             </div>
           </div>
           <button
             ref={closeBtnRef}
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-10 h-10 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-brand-500"
+            className="w-10 h-10 rounded-full text-[#687880] hover:text-[#252D31] hover:bg-[#EFF5F1] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="overflow-y-auto py-6 space-y-4 text-sm text-slate-600 leading-relaxed pr-2">
+        <div className="overflow-y-auto py-6 space-y-4 text-sm text-[#53616A] leading-relaxed pr-2">
           {isTerms ? (
             <>
-              <h4 className="font-bold text-navy-950 text-base">
+              <h4 className="font-bold text-[#252D31] text-base">
                 1. Informational Health Service Notice
               </h4>
               <p>
                 MediVault AI provides an AI-assisted health document organization and explanation
                 platform. The explanations, summaries, and translations provided are strictly
                 informational and educational in nature and{' '}
-                <strong>do not constitute medical advice</strong>, diagnosis, or treatment. Always
-                consult a qualified medical professional for health concerns.
+                <strong className="text-[#252D31]">do not constitute medical advice</strong>,
+                diagnosis, or treatment. Always consult a qualified medical professional for health
+                concerns.
               </p>
 
-              <h4 className="font-bold text-navy-950 text-base">
+              <h4 className="font-bold text-[#252D31] text-base">
                 2. Patient Account Responsibilities
               </h4>
               <p>
@@ -84,7 +117,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
                 notify MediVault AI of any unauthorized access or security breach.
               </p>
 
-              <h4 className="font-bold text-navy-950 text-base">3. Acceptable Use</h4>
+              <h4 className="font-bold text-[#252D31] text-base">3. Acceptable Use</h4>
               <p>
                 You agree not to upload fraudulent medical records, malicious files, or materials
                 that infringe upon the intellectual property or privacy rights of any third party.
@@ -92,7 +125,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
             </>
           ) : (
             <>
-              <h4 className="font-bold text-navy-950 text-base">
+              <h4 className="font-bold text-[#252D31] text-base">
                 1. Health Data Protection Commitment
               </h4>
               <p>
@@ -101,31 +134,31 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
                 third parties.
               </p>
 
-              <h4 className="font-bold text-navy-950 text-base">
-                2. Encryption & Security Controls
+              <h4 className="font-bold text-[#252D31] text-base">
+                2. Encryption &amp; Security Controls
               </h4>
               <p>
                 All data in transit is protected using TLS 1.3 encryption. Passwords and session
-                tokens are hashed with memory-hard Argon2id and SHA-256 algorithms. Medical
-                documents are stored in dedicated, encrypted health storage vaults.
+                tokens are hashed with Argon2id and SHA-256 algorithms, and medical documents are
+                encrypted with AES-256-GCM before storage.
               </p>
 
-              <h4 className="font-bold text-navy-950 text-base">3. Sharing Permissions</h4>
+              <h4 className="font-bold text-[#252D31] text-base">3. Sharing Permissions</h4>
               <p>
                 You retain complete ownership over your health documents. Information is shared with
-                family members or verified caregivers only upon your explicit authorization and
-                invitation.
+                family members only upon your explicit authorization and invitation, and can be
+                revoked at any time.
               </p>
             </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-slate-100 flex justify-end shrink-0">
+        <div className="pt-4 border-t border-[#E9F0EB] flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-brand-500 text-white font-medium hover:bg-brand-600 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 min-h-[44px]"
+            className="px-6 h-10 rounded-full bg-[#075D30] hover:bg-[#054B26] text-white text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50"
           >
             I Understand
           </button>

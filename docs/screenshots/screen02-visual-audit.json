@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "viewport": "screen02-desktop-1440px-3d",
+      "dimensions": "1440x900",
+      "overflow": {
+        "bodyScrollWidth": 1440,
+        "windowInnerWidth": 1440,
+        "hasOverflow": false
+      },
+      "sidebarStatus": {
+        "aiButtonFound": true,
+        "aiButtonActive": true,
+        "dashButtonFound": true,
+        "dashButtonActive": false
+      }
+    },
+    {
+      "viewport": "screen02-desktop-1440px-normal",
+      "dimensions": "1440x900",
+      "overflow": {
+        "bodyScrollWidth": 1440,
+        "windowInnerWidth": 1440,
+        "hasOverflow": false
+      },
+      "sidebarStatus": {
+        "aiButtonFound": true,
+        "aiButtonActive": true,
+        "dashButtonFound": true,
+        "dashButtonActive": false
+      }
+    },
+    {
+      "viewport": "screen02-mobile-390px-3d",
+      "dimensions": "390x844",
+      "overflow": {
+        "bodyScrollWidth": 390,
+        "windowInnerWidth": 390,
+        "hasOverflow": false
+      },
+      "sidebarStatus": {
+        "aiButtonFound": true,
+        "aiButtonActive": true,
+        "dashButtonFound": true,
+        "dashButtonActive": false
+      }
+    },
+    {
+      "viewport": "screen02-mobile-390px-normal",
+      "dimensions": "390x844",
+      "overflow": {
+        "bodyScrollWidth": 390,
+        "windowInnerWidth": 390,
+        "hasOverflow": false
+      },
+      "sidebarStatus": {
+        "aiButtonFound": true,
+        "aiButtonActive": true,
+        "dashButtonFound": true,
+        "dashButtonActive": false
+      }
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+}

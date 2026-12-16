@@ -1,0 +1,13 @@
+Model Candidate,Document Category,Doc Count,Total GT Fields,Matched Fields,Exact Match Acc,Correctly Auto-Accepted,Incorrectly Auto-Accepted,Auto-Accepted GT Fields,Auto-Accepted Acc,Field Auto Coverage,Doc Auto Coverage,Missing Fields (Omissions),Hallucinated Fields,Medication Errors,Critical Errors,Avg Latency (ms),Peak RAM (MB)
+Candidate_A_PyMuPDF,native_digital_pdf,20,122,118,96.72% (118/122),118,4,122,96.72% (118/122),100.00%,100.00%,0,0,4,4,499.3,35.0
+Candidate_A_PyMuPDF,scanned_printed_pdf,20,111,0,0.00% (0/111),0,0,0,0.00% (0/0),0.00%,0.00%,111,0,38,111,31.2,0.0
+Candidate_A_PyMuPDF,handwritten_prescription,20,39,0,0.00% (0/39),0,0,0,0.00% (0/0),0.00%,0.00%,39,0,39,39,16.1,0.0
+Candidate_A_PyMuPDF,mixed_english_nepali,20,106,0,0.00% (0/106),0,0,0,0.00% (0/0),0.00%,0.00%,106,0,35,106,21.2,0.0
+Candidate_D_RapidOCR_Baseline,native_digital_pdf,20,122,117,95.90% (117/122),117,5,122,95.90% (117/122),100.00%,100.00%,1,0,1,4,5167.4,145.0
+Candidate_D_RapidOCR_Baseline,scanned_printed_pdf,20,111,90,81.08% (90/111),90,21,111,81.08% (90/111),100.00%,100.00%,13,0,4,20,10852.8,145.0
+Candidate_D_RapidOCR_Baseline,handwritten_prescription,20,39,0,0.00% (0/39),0,0,0,0.00% (0/0),0.00%,0.00%,39,0,39,39,3071.7,145.0
+Candidate_D_RapidOCR_Baseline,mixed_english_nepali,20,106,73,68.87% (73/106),73,33,106,68.87% (73/106),100.00%,100.00%,17,0,5,30,4904.9,145.0
+Candidate_E_Hybrid_Pipeline,native_digital_pdf,20,122,118,96.72% (118/122),55,0,55,100.00% (55/55),45.08%,50.00%,0,0,4,4,417.0,45.0
+Candidate_E_Hybrid_Pipeline,scanned_printed_pdf,20,111,90,81.08% (90/111),41,16,57,71.93% (41/57),51.35%,55.00%,13,0,4,20,12.8,155.0
+Candidate_E_Hybrid_Pipeline,handwritten_prescription,20,39,0,0.00% (0/39),0,0,0,0.00% (0/0),0.00%,0.00%,39,0,39,39,5.2,155.0
+Candidate_E_Hybrid_Pipeline,mixed_english_nepali,20,106,73,68.87% (73/106),39,22,61,63.93% (39/61),57.55%,60.00%,17,0,5,30,12.2,155.0

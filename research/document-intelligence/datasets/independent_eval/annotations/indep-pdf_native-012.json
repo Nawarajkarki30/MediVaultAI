@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-pdf_native-012",
+  "category": "native_digital_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Gandaki Specialized Pathology Laboratory",
+  "report_date": "2026-11-22",
+  "patient_identifier": "UHID-853700",
+  "lab_results": [
+    {
+      "test_name_raw": "ALT (SGPT)",
+      "test_name_normalized": "ALT",
+      "extracted_numerical_value_raw": "62.3",
+      "extracted_numerical_value": 62.3,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "7 - 56",
+      "reference_low": 7.0,
+      "reference_high": 56.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "AST (SGOT)",
+      "test_name_normalized": "AST",
+      "extracted_numerical_value_raw": "42.4",
+      "extracted_numerical_value": 42.4,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "10 - 40",
+      "reference_low": 10.0,
+      "reference_high": 40.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Albumin",
+      "test_name_normalized": "Albumin",
+      "extracted_numerical_value_raw": "3.9",
+      "extracted_numerical_value": 3.9,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "3.5 - 5.0",
+      "reference_low": 3.5,
+      "reference_high": 5.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Total Bilirubin",
+      "test_name_normalized": "Bilirubin",
+      "extracted_numerical_value_raw": "0.7",
+      "extracted_numerical_value": 0.7,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "0.2 - 1.2",
+      "reference_low": 0.2,
+      "reference_high": 1.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Montelukast Sodium",
+      "medication_name_normalized": "Montelukast",
+      "strength_raw": "10 mg",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily in the evening",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "fully_legible",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

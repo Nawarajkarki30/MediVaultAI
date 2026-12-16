@@ -1,0 +1,120 @@
+{
+  "auditResults": [
+    {
+      "viewport": "screen02-final-desktop-1440px-3d",
+      "dimensions": "1440x900",
+      "mode": "3d-body",
+      "overflow": {
+        "bodyScrollWidth": 1440,
+        "windowInnerWidth": 1440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "screen02-final-desktop-1440px-normal",
+      "dimensions": "1440x900",
+      "mode": "normal",
+      "overflow": {
+        "bodyScrollWidth": 1440,
+        "windowInnerWidth": 1440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "screen02-final-mobile-390px-3d",
+      "dimensions": "390x844",
+      "mode": "3d-body",
+      "overflow": {
+        "bodyScrollWidth": 390,
+        "windowInnerWidth": 390,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "screen02-final-mobile-390px-normal",
+      "dimensions": "390x844",
+      "mode": "normal",
+      "overflow": {
+        "bodyScrollWidth": 390,
+        "windowInnerWidth": 390,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "screen02-final-mobile-440px-3d",
+      "dimensions": "440x956",
+      "mode": "3d-body",
+      "overflow": {
+        "bodyScrollWidth": 440,
+        "windowInnerWidth": 440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "screen02-final-mobile-440px-normal",
+      "dimensions": "440x956",
+      "mode": "normal",
+      "overflow": {
+        "bodyScrollWidth": 440,
+        "windowInnerWidth": 440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 320,
+      "overflow": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "hasOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 375,
+      "overflow": {
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "hasOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 430,
+      "overflow": {
+        "scrollWidth": 430,
+        "innerWidth": 430,
+        "hasOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 768,
+      "overflow": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "hasOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 1024,
+      "overflow": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "hasOverflow": false
+      }
+    },
+    {
+      "testType": "responsive-breakpoint-check",
+      "width": 1920,
+      "overflow": {
+        "scrollWidth": 1920,
+        "innerWidth": 1920,
+        "hasOverflow": false
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "totalErrors": 0
+}

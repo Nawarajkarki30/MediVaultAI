@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Home,
   FileText,
-  Sparkles,
+  FileSearch,
   Users,
   MoreHorizontal,
-  UserCheck,
-  Bell,
+  HeartHandshake,
   Settings,
   LogOut,
   X,
@@ -29,12 +28,20 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onSelectTab,
   language,
   onLanguageChange,
-  unreadCount,
 }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const t = TRANSLATIONS[language];
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isMoreOpen]);
 
   const handleLogout = async () => {
     try {
@@ -47,7 +54,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const mainTabs = [
     { id: 'dashboard' as DashboardNavTab, label: t.tabHome, icon: Home },
     { id: 'vault' as DashboardNavTab, label: t.tabVault, icon: FileText },
-    { id: 'ai' as DashboardNavTab, label: t.tabAI, icon: Sparkles },
+    { id: 'ai' as DashboardNavTab, label: t.tabAI, icon: FileSearch },
     { id: 'family' as DashboardNavTab, label: t.tabFamily, icon: Users },
   ];
 
@@ -56,25 +63,25 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       {/* Mobile Slide-Up "More" Sheet */}
       {isMoreOpen && (
         <div
-          className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex flex-col justify-end lg:hidden animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm flex flex-col justify-end lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="More options menu"
         >
           <div className="fixed inset-0" onClick={() => setIsMoreOpen(false)} aria-hidden="true" />
 
-          <div className="relative bg-white rounded-t-3xl border-t border-brand-border p-6 space-y-4 z-10 max-h-[80vh] overflow-y-auto">
+          <div className="relative bg-white rounded-t-2xl border-t border-[#DCE5DF] p-5 space-y-4 z-10 max-h-[80vh] overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             {/* Sheet Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-[#E9F0EB] pb-3">
               <div>
-                <span className="text-xs font-bold text-navy-950">{user?.fullName}</span>
-                <span className="text-[11px] text-slate-400 block">{t.patientAccount}</span>
+                <span className="text-sm font-semibold text-[#1E272B]">{user?.fullName}</span>
+                <span className="text-[11px] text-[#64737B] block">{t.patientAccount}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMoreOpen(false)}
                 aria-label={t.closeModal}
-                className="p-2 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 rounded-xl text-[#687880] hover:text-[#1E272B] hover:bg-[#EFF5F1] min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -88,29 +95,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   onSelectTab('caregivers');
                   setIsMoreOpen(false);
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[44px]"
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-[#2D3A40] hover:bg-[#F3F8F5] min-h-[44px]"
               >
-                <UserCheck className="w-4 h-4 text-brand-500" />
-                <span>{t.navCaregivers}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectTab('notifications');
-                  setIsMoreOpen(false);
-                }}
-                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[44px]"
-              >
-                <div className="flex items-center gap-3">
-                  <Bell className="w-4 h-4 text-brand-500" />
-                  <span>{t.navNotifications}</span>
-                </div>
-                {unreadCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                    {unreadCount}
-                  </span>
-                )}
+                <span className="flex items-center gap-3">
+                  <HeartHandshake className="w-4 h-4 text-[#076839]" />
+                  <span>{t.navCaregivers}</span>
+                </span>
+                <span className="text-[11px] text-[#7A8A91]">
+                  {language === 'en' ? 'Roadmap' : 'आगामी'}
+                </span>
               </button>
 
               <button
@@ -119,15 +112,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   onSelectTab('settings');
                   setIsMoreOpen(false);
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[44px]"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-[#2D3A40] hover:bg-[#F3F8F5] min-h-[44px]"
               >
-                <Settings className="w-4 h-4 text-brand-500" />
+                <Settings className="w-4 h-4 text-[#076839]" />
                 <span>{t.navSettings}</span>
               </button>
 
               {/* Language Switcher inside More */}
-              <div className="pt-2 pb-1 border-t border-slate-100">
-                <span className="text-[11px] font-semibold text-slate-400 px-3.5 block mb-2">
+              <div className="pt-3 pb-1 border-t border-[#E9F0EB]">
+                <span className="text-[11px] font-medium text-[#64737B] px-3 block mb-2">
                   Language / भाषा
                 </span>
                 <div className="grid grid-cols-2 gap-2 px-1">
@@ -137,10 +130,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                       onLanguageChange('en');
                       setIsMoreOpen(false);
                     }}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
                       language === 'en'
-                        ? 'bg-brand-50 border-brand-300 text-brand-600'
-                        : 'bg-white border-slate-200 text-slate-700'
+                        ? 'bg-[#EAF5EC] border-[#078353] text-[#075D30]'
+                        : 'bg-white border-[#DCE5DF] text-[#44545B]'
                     }`}
                   >
                     English
@@ -151,10 +144,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                       onLanguageChange('ne');
                       setIsMoreOpen(false);
                     }}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors ${
                       language === 'ne'
-                        ? 'bg-brand-50 border-brand-300 text-brand-600'
-                        : 'bg-white border-slate-200 text-slate-700'
+                        ? 'bg-[#EAF5EC] border-[#078353] text-[#075D30]'
+                        : 'bg-white border-[#DCE5DF] text-[#44545B]'
                     }`}
                   >
                     नेपाली
@@ -163,11 +156,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               </div>
 
               {/* Logout Button */}
-              <div className="pt-2 border-t border-slate-100">
+              <div className="pt-2 border-t border-[#E9F0EB]">
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-semibold text-rose-600 hover:bg-rose-50 min-h-[44px]"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-rose-700 hover:bg-rose-50 min-h-[44px]"
                 >
                   <LogOut className="w-4 h-4 text-rose-500" />
                   <span>{t.navLogout}</span>
@@ -181,7 +174,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       {/* Fixed Bottom Bar on Mobile */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-brand-border px-2 py-1.5 flex items-center justify-around lg:hidden shadow-lg"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[#FEFDFB]/95 backdrop-blur-md border-t border-[#E3EAE5] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-around lg:hidden shadow-[0_-2px_10px_rgba(16,36,26,0.05)]"
       >
         {mainTabs.map((tab) => {
           const Icon = tab.icon;
@@ -195,13 +188,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 onSelectTab(tab.id);
                 setIsMoreOpen(false);
               }}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors min-h-[44px] min-w-[56px] focus:outline-hidden focus:ring-2 focus:ring-brand-500 ${
-                isActive ? 'text-brand-500 font-bold' : 'text-slate-400 hover:text-navy-950'
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors min-h-[44px] min-w-[56px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 ${
+                isActive ? 'text-[#075D30] font-semibold' : 'text-[#6B7A82] hover:text-[#1E272B]'
               }`}
             >
-              <Icon className="w-5 h-5 mb-0.5" />
-              <span className="text-[10px] leading-none">{tab.label}</span>
-              {isActive && <span className="w-1 h-1 rounded-full bg-brand-500 mt-1" />}
+              <Icon className="w-[19px] h-[19px] mb-0.5" />
+              <span className="text-[10.5px] leading-none">{tab.label}</span>
+              {isActive && <span className="w-4 h-0.5 rounded-full bg-[#075D30] mt-1" />}
             </button>
           );
         })}
@@ -212,13 +205,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           onClick={() => setIsMoreOpen((prev) => !prev)}
           aria-expanded={isMoreOpen}
           aria-label="Open more menu"
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors min-h-[44px] min-w-[56px] focus:outline-hidden focus:ring-2 focus:ring-brand-500 ${
-            isMoreOpen ? 'text-brand-500 font-bold' : 'text-slate-400 hover:text-navy-950'
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors min-h-[44px] min-w-[56px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 ${
+            isMoreOpen ? 'text-[#075D30] font-semibold' : 'text-[#6B7A82] hover:text-[#1E272B]'
           }`}
         >
-          <MoreHorizontal className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] leading-none">{t.tabMore}</span>
-          {isMoreOpen && <span className="w-1 h-1 rounded-full bg-brand-500 mt-1" />}
+          <MoreHorizontal className="w-[19px] h-[19px] mb-0.5" />
+          <span className="text-[10.5px] leading-none">{t.tabMore}</span>
+          {isMoreOpen && <span className="w-4 h-0.5 rounded-full bg-[#075D30] mt-1" />}
         </button>
       </nav>
     </>

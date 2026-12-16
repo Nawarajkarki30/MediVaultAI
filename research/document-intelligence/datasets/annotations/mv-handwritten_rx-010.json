@@ -1,0 +1,31 @@
+{
+  "document_id": "mv-handwritten_rx-010",
+  "category": "handwritten_prescription",
+  "split": "calibration_dev",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Metropolitan Pathology Laboratory",
+  "report_date": "2026-10-06",
+  "patient_identifier": "PAT-53798",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Amoxicillin",
+      "medication_name_normalized": "Amoxicillin",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 3 times daily with water",
+      "frequency_raw": "TID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

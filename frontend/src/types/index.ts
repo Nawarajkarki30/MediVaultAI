@@ -8,7 +8,9 @@ export interface BenefitItem {
   id: string;
   title: string;
   description: string;
-  iconName: 'Lock' | 'FileText' | 'Users' | 'ShieldCheck';
+  iconName: 'Lock' | 'FileText' | 'Users' | 'ShieldCheck' | 'Bell' | 'ScanText';
+  status?: 'live' | 'planned';
+  statusLabel?: string;
 }
 
 export interface StepItem {

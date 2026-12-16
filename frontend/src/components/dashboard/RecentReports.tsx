@@ -1,5 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FileText, MoreVertical, Eye, Download, Share2, Inbox, RotateCcw } from 'lucide-react';
+import {
+  FileText,
+  ScanLine,
+  ClipboardList,
+  Stethoscope,
+  MoreVertical,
+  Eye,
+  Download,
+  Share2,
+  Inbox,
+  RotateCcw,
+} from 'lucide-react';
 import { DashboardReport, ReportCategory, DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
@@ -9,6 +20,8 @@ interface RecentReportsProps {
   onSelectCategory: (category: ReportCategory) => void;
   language: DashboardLanguage;
   onViewReport: (report: DashboardReport) => void;
+  onDownloadReport?: (report: DashboardReport) => void;
+  onShareReport?: (report: DashboardReport) => void;
   onViewAllClick: () => void;
   onResetFilters: () => void;
   isFiltered: boolean;
@@ -20,6 +33,8 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
   onSelectCategory,
   language,
   onViewReport,
+  onDownloadReport,
+  onShareReport,
   onViewAllClick,
   onResetFilters,
   isFiltered,
@@ -34,8 +49,15 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
         setActiveMenuReportId(null);
       }
     };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveMenuReportId(null);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
   }, []);
 
   const filterButtons = [
@@ -46,42 +68,47 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
     { id: 'checkup' as ReportCategory, label: t.filterCheckup },
   ];
 
-  const getCategoryBadgeClass = (category: ReportCategory) => {
+  const getCategoryIcon = (category: ReportCategory) => {
     switch (category) {
-      case 'blood-test':
-        return 'bg-blue-50 text-brand-600 border-blue-200';
       case 'x-ray':
-        return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+        return ScanLine;
       case 'prescription':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return ClipboardList;
       case 'checkup':
-        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        return Stethoscope;
       default:
-        return 'bg-slate-50 text-slate-700 border-slate-200';
+        return FileText;
     }
   };
 
   return (
     <section
       aria-label="Recent Medical Reports"
-      className="bg-white rounded-3xl border border-brand-border p-5 sm:p-6 shadow-subtle space-y-5"
+      className="bg-white rounded-[20px] border border-[#E7EDE9] shadow-landing-card overflow-hidden text-left"
     >
       {/* Header Row */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-base sm:text-lg font-bold text-navy-950">{t.recentReportsTitle}</h2>
+      <div className="px-5 pt-5 pb-3.5 sm:px-6 flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <h2 className="text-[15.5px] sm:text-[17px] font-bold text-[#252D31] leading-snug">
+            {t.recentReportsTitle}
+          </h2>
+          <span className="hidden sm:inline text-[11px] font-medium text-[#7B8B92] shrink-0">
+            {language === 'en' ? 'Sample' : 'नमुना'}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={onViewAllClick}
-          className="text-xs font-semibold text-brand-500 hover:text-brand-600 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 rounded-lg px-2 py-1 min-h-[36px] flex items-center"
+          className="text-xs font-semibold text-[#075D30] hover:bg-[#EFF7F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 rounded-full px-3 py-1.5 shrink-0"
         >
           {t.viewAllLink}
         </button>
       </div>
 
-      {/* Filter Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        {/* Category Pills (Horizontal scroll on very small screens) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar">
+      {/* Soft Pill Filter Strip */}
+      <div className="px-5 sm:px-6 pb-4 border-b border-[#EDF2EE] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar">
           {filterButtons.map((btn) => {
             const isActive = selectedCategory === btn.id;
             return (
@@ -89,11 +116,11 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
                 key={btn.id}
                 type="button"
                 onClick={() => onSelectCategory(btn.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 min-h-[36px] ${
+                className={`px-3.5 py-1.5 rounded-full text-xs transition-colors shrink-0 border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 ${
                   isActive
-                    ? 'bg-brand-500 text-white shadow-2xs'
-                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-navy-950 border border-slate-200/60'
-                } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+                    ? 'bg-[#EAF5EC] border-[#C9E2D1] text-[#075D30] font-semibold'
+                    : 'bg-transparent border-transparent text-[#53616A] hover:bg-[#F3F8F5] hover:text-[#252D31] font-medium'
+                }`}
               >
                 {btn.label}
               </button>
@@ -101,12 +128,11 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
           })}
         </div>
 
-        {/* Search status or reset indicator if filtered */}
         {isFiltered && (
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 text-xs text-brand-600 hover:text-brand-700 font-semibold px-2 py-1 rounded-lg hover:bg-brand-50 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-[#075D30] hover:underline font-medium shrink-0 py-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.resetFiltersBtn}</span>
@@ -116,222 +142,130 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
 
       {/* Empty State */}
       {reports.length === 0 ? (
-        <div className="py-12 text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center border border-slate-200">
-            <Inbox className="w-6 h-6" />
+        <div className="py-12 px-5 text-center space-y-3">
+          <div className="w-11 h-11 mx-auto rounded-2xl bg-[#EFF7F1] text-[#077A45] flex items-center justify-center border border-[#DFEFE3]">
+            <Inbox className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-bold text-navy-950">{t.emptyReportsTitle}</p>
-            <p className="text-xs text-slate-400 max-w-xs mx-auto">{t.emptyReportsDesc}</p>
+            <p className="text-sm font-semibold text-[#252D31]">{t.emptyReportsTitle}</p>
+            <p className="text-xs text-[#64737B] max-w-xs mx-auto">{t.emptyReportsDesc}</p>
           </div>
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-brand-600 bg-brand-50 hover:bg-brand-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#075D30] bg-[#EAF5EC] hover:bg-[#DFF0E3] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.resetFiltersBtn}</span>
           </button>
         </div>
       ) : (
-        <>
-          {/* Desktop Table View (Visible >= md) */}
-          <div className="hidden md:block overflow-x-auto" ref={menuRef}>
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th scope="col" className="pb-3 font-semibold">
-                    {t.thDocumentName}
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold">
-                    {t.thCategory}
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold">
-                    {t.thDateUploaded}
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold">
-                    {t.thStatus}
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold text-right">
-                    {t.thAction}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {reports.map((report) => {
-                  const isMenuOpen = activeMenuReportId === report.id;
-                  const categoryLabel =
-                    language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
+        /* Clean, Inviting Document List (Zero Spreadsheet Headers / Zero Repeated Processed Dots) */
+        <div className="divide-y divide-[#EEF3EF]" ref={menuRef}>
+          {reports.map((report) => {
+            const isMenuOpen = activeMenuReportId === report.id;
+            const categoryLabel =
+              language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
+            const RowIcon = getCategoryIcon(report.category);
 
-                  return (
-                    <tr key={report.id} className="hover:bg-slate-50/70 transition-colors group">
-                      {/* Document Name & Facility */}
-                      <td className="py-3.5 pr-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-brand-50/80 border border-brand-100 flex items-center justify-center text-brand-500 shrink-0">
-                            <FileText className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="font-bold text-navy-950 block truncate group-hover:text-brand-600 transition-colors">
-                              {report.name}
-                            </span>
-                            <span className="text-[11px] text-slate-400 block truncate">
-                              {report.facility}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Category Badge */}
-                      <td className="py-3.5 pr-4 whitespace-nowrap">
-                        <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border ${getCategoryBadgeClass(
-                            report.category
-                          )}`}
-                        >
-                          {categoryLabel}
-                        </span>
-                      </td>
-
-                      {/* Date Uploaded */}
-                      <td className="py-3.5 pr-4 whitespace-nowrap text-slate-500">
-                        {report.dateUploaded}
-                      </td>
-
-                      {/* Status */}
-                      <td className="py-3.5 pr-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          {t.statusProcessed}
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="py-3.5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2 relative">
-                          <button
-                            type="button"
-                            onClick={() => onViewReport(report)}
-                            className="text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline px-2.5 py-1 rounded-lg transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[36px]"
-                          >
-                            {t.actionView}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setActiveMenuReportId((prev) =>
-                                prev === report.id ? null : report.id
-                              )
-                            }
-                            aria-label={`Options for ${report.name}`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-navy-950 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[36px] min-w-[36px] flex items-center justify-center"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-
-                          {/* Options Popover */}
-                          {isMenuOpen && (
-                            <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-2xl shadow-xl border border-brand-border p-1.5 z-40 text-left space-y-1 animate-in fade-in duration-100">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuReportId(null);
-                                  onViewReport(report);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                              >
-                                <Eye className="w-3.5 h-3.5 text-brand-500" />
-                                <span>{t.actionView}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuReportId(null);
-                                  alert(`Demonstration PDF download for ${report.name}`);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                              >
-                                <Download className="w-3.5 h-3.5 text-brand-500" />
-                                <span>{t.actionDownload}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveMenuReportId(null);
-                                  alert(`Family sharing link for ${report.name}`);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                              >
-                                <Share2 className="w-3.5 h-3.5 text-brand-500" />
-                                <span>{t.actionShare}</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Card List View (Visible < md, strictly matching 375px mobile wireframe!) */}
-          <div className="block md:hidden space-y-3">
-            {reports.map((report) => {
-              const categoryLabel =
-                language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
-
-              return (
-                <div
-                  key={report.id}
-                  className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-brand-500 shrink-0">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-xs font-bold text-navy-950 truncate">{report.name}</h3>
-                        <p className="text-[11px] text-slate-500 truncate">{report.facility}</p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onViewReport(report)}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-brand-200 text-brand-600 font-bold text-xs hover:bg-brand-50 transition-colors shrink-0 min-h-[38px]"
-                    >
-                      {t.actionView}
-                    </button>
+            return (
+              <div
+                key={report.id}
+                className="px-5 py-4 sm:px-6 flex items-center justify-between gap-4 hover:bg-[#FAFDFB] transition-colors group"
+              >
+                {/* Left: Soft Sage Document Tile + Title + Clinic & Date */}
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    aria-hidden="true"
+                    className="w-10 h-10 rounded-[13px] bg-[#EFF7F1] border border-[#E0EFE4] flex items-center justify-center text-[#077A45] shrink-0"
+                  >
+                    <RowIcon className="w-[18px] h-[18px] stroke-[1.9]" />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200/60">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-500">{report.dateUploaded}</span>
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getCategoryBadgeClass(
-                          report.category
-                        )}`}
-                      >
-                        {categoryLabel}
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] sm:text-[14px] font-bold text-[#252D31] leading-snug group-hover:text-[#075D30] transition-colors">
+                      {report.name}
+                    </h3>
+                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#64737B] mt-0.5">
+                      <span>{report.facility}</span>
+                      <span aria-hidden="true" className="text-[#C2CFC7]">
+                        &middot;
                       </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      {t.statusProcessed}
-                    </span>
+                      <span className="tabular-nums">{report.dateUploaded}</span>
+                    </p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </>
+
+                {/* Right: Quiet Category Tag + Pill View Button + Options Menu */}
+                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 relative">
+                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F4F7F5] text-[#53616A]">
+                    {categoryLabel}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => onViewReport(report)}
+                    className="px-3.5 py-1.5 rounded-full bg-[#EFF7F1] hover:bg-[#E1F1E5] text-[#075D30] font-semibold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 min-h-[32px]"
+                  >
+                    {t.actionView}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveMenuReportId((prev) => (prev === report.id ? null : report.id))
+                    }
+                    aria-expanded={isMenuOpen}
+                    aria-label={`Options for ${report.name}`}
+                    className="w-8 h-8 rounded-full text-[#75858D] hover:text-[#252D31] hover:bg-[#EFF5F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 flex items-center justify-center"
+                  >
+                    <MoreVertical className="w-4 h-4" />
+                  </button>
+
+                  {isMenuOpen && (
+                    <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-2xl shadow-lg border border-[#DCE5DF] p-1.5 z-40 text-left space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveMenuReportId(null);
+                          onViewReport(report);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
+                      >
+                        <Eye className="w-3.5 h-3.5 text-[#076839]" />
+                        <span>{t.actionView}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveMenuReportId(null);
+                          onDownloadReport?.(report);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#076839]" />
+                        <span>{t.actionDownload}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveMenuReportId(null);
+                          onShareReport?.(report);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
+                      >
+                        <Share2 className="w-3.5 h-3.5 text-[#076839]" />
+                        <span>{t.actionShare}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
     </section>
   );

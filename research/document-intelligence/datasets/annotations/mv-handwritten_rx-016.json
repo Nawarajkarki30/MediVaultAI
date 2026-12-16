@@ -1,0 +1,31 @@
+{
+  "document_id": "mv-handwritten_rx-016",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "National Reference Laboratory",
+  "report_date": "2026-10-16",
+  "patient_identifier": "PAT-85011",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Warfarin Sodium",
+      "medication_name_normalized": "Warfarin",
+      "strength_raw": "2.5 mg / 5 mg alternating",
+      "dosage_quantity": 2.5,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take daily as directed post INR test",
+      "frequency_raw": "Daily",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

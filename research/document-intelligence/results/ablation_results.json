@@ -1,0 +1,46 @@
+[
+  {
+    "configuration": "Baseline (Phase 2D.2 Legacy Hybrid)",
+    "description": "Regex line scanning, static dictionary ranges & units",
+    "matched_fields": 104,
+    "total_gt_fields": 183,
+    "exact_match_acc": 0.5683,
+    "hallucinations": 14,
+    "omissions": 65,
+    "medication_errors": 42,
+    "critical_errors": 79
+  },
+  {
+    "configuration": "Exp A: Layout-Aware Native Table Extraction",
+    "description": "PyMuPDF find_tables() with strict cell isolation",
+    "matched_fields": 52,
+    "total_gt_fields": 183,
+    "exact_match_acc": 0.2842,
+    "hallucinations": 0,
+    "omissions": 126,
+    "medication_errors": 65,
+    "critical_errors": 131
+  },
+  {
+    "configuration": "Exp B & C: Row Clustering & Unit Normalization",
+    "description": "2D bounding box clustering + space & comparator standardization",
+    "matched_fields": 126,
+    "total_gt_fields": 183,
+    "exact_match_acc": 0.6885,
+    "hallucinations": 0,
+    "omissions": 39,
+    "medication_errors": 27,
+    "critical_errors": 54
+  },
+  {
+    "configuration": "Exp D: Full Combined Hybrid Pipeline v2.1.0",
+    "description": "Vector routing + find_tables + row clustering + parser",
+    "matched_fields": 125,
+    "total_gt_fields": 183,
+    "exact_match_acc": 0.6831,
+    "hallucinations": 0,
+    "omissions": 37,
+    "medication_errors": 31,
+    "critical_errors": 55
+  }
+]

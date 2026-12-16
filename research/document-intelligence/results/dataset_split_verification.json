@@ -1,0 +1,33 @@
+{
+  "dev_document_count": 40,
+  "test_document_count": 80,
+  "total_document_count": 120,
+  "document_id_overlap_count": 0,
+  "categories_evaluated": [
+    "handwritten_prescription",
+    "mixed_english_nepali",
+    "native_digital_pdf",
+    "scanned_printed_pdf"
+  ],
+  "categories_count": 4,
+  "claimed_categories_count": 6,
+  "missing_categories_from_dataset": [
+    "photographed_mobile_report",
+    "handwritten_clinical_notes"
+  ],
+  "dev_categories_distribution": {
+    "native_digital_pdf": 10,
+    "scanned_printed_pdf": 10,
+    "handwritten_prescription": 10,
+    "mixed_english_nepali": 10
+  },
+  "test_categories_distribution": {
+    "native_digital_pdf": 20,
+    "scanned_printed_pdf": 20,
+    "handwritten_prescription": 20,
+    "mixed_english_nepali": 20
+  },
+  "shared_patient_ids_count": 0,
+  "identical_records_overlap_count": 0,
+  "verdict": "ZERO_LEAKAGE_CONFIRMED__4_CATEGORIES_EVALUATED"
+}

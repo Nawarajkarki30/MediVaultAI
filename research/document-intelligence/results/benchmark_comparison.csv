@@ -1,0 +1,11 @@
+Model Candidate,Split,Execution Status,Total Docs,Total GT Fields,Matched Fields,Exact Match Acc,Correctly Auto-Accepted,Incorrectly Auto-Accepted,Auto-Accepted GT Fields,Auto-Accepted Acc,Field Auto Coverage,Doc Auto Coverage,Missing Fields (Omissions),Hallucinated Fields,Medication Errors,Critical Field Errors,Manual Review Rate,Avg Latency (ms),Peak RAM (MB),Peak VRAM (MB)
+Candidate_A_PyMuPDF,dev,EXECUTED,40,183,52,28.42% (52/183),52,5,57,91.23% (52/57),31.15%,25.00%,126,0,65,131,75.00%,217.6,35.0,0.0
+Candidate_D_RapidOCR_Baseline,dev,EXECUTED,40,183,126,68.85% (126/183),126,37,163,77.30% (126/163),89.07%,75.00%,39,0,27,54,25.00%,7830.0,145.0,0.0
+Candidate_E_Hybrid_Pipeline,dev,EXECUTED,40,183,125,68.31% (125/183),51,24,75,68.00% (51/75),40.98%,37.50%,37,0,31,55,62.50%,142.1,155.0,0.0
+Candidate_B_PaddleOCR_VL_1_6,dev,NOT TESTED (Hardware Blocked: requires >= 8 GB VRAM; host has 4.0 GB),40,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A
+Candidate_C_Qwen_VL_7B,dev,NOT TESTED (Hardware Blocked: requires >= 6.5 GB VRAM; host has 4.0 GB),40,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A
+Candidate_A_PyMuPDF,test,EXECUTED,80,378,118,31.22% (118/378),118,4,122,96.72% (118/122),32.28%,25.00%,256,0,116,260,75.00%,142.0,35.0,0.0
+Candidate_D_RapidOCR_Baseline,test,EXECUTED,80,378,280,74.07% (280/378),280,59,339,82.60% (280/339),89.68%,75.00%,70,0,49,93,25.00%,5999.2,145.0,0.0
+Candidate_E_Hybrid_Pipeline,test,EXECUTED,80,378,281,74.34% (281/378),135,38,173,78.03% (135/173),45.77%,41.25%,69,0,52,93,58.75%,111.8,155.0,0.0
+Candidate_B_PaddleOCR_VL_1_6,test,NOT TESTED (Hardware Blocked: requires >= 8 GB VRAM; host has 4.0 GB),80,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A
+Candidate_C_Qwen_VL_7B,test,NOT TESTED (Hardware Blocked: requires >= 6.5 GB VRAM; host has 4.0 GB),80,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A

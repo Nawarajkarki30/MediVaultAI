@@ -3,10 +3,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   FileText,
-  Sparkles,
+  FileSearch,
   Users,
-  UserCheck,
-  Bell,
+  HeartHandshake,
   Settings,
   LogOut,
 } from 'lucide-react';
@@ -19,7 +18,7 @@ interface DashboardSidebarProps {
   activeTab: DashboardNavTab;
   onSelectTab: (tab: DashboardNavTab) => void;
   language: DashboardLanguage;
-  unreadCount: number;
+  unreadCount?: number;
   className?: string;
 }
 
@@ -27,10 +26,9 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   activeTab,
   onSelectTab,
   language,
-  unreadCount,
   className = '',
 }) => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const t = TRANSLATIONS[language];
@@ -43,132 +41,169 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     }
   };
 
-  const navItems = [
-    { id: 'dashboard' as DashboardNavTab, label: t.navDashboard, icon: LayoutDashboard },
-    { id: 'vault' as DashboardNavTab, label: t.navVault, icon: FileText },
-    { id: 'ai' as DashboardNavTab, label: t.navAI, icon: Sparkles },
-    { id: 'family' as DashboardNavTab, label: t.navFamily, icon: Users },
-    { id: 'caregivers' as DashboardNavTab, label: t.navCaregivers, icon: UserCheck },
-    {
-      id: 'notifications' as DashboardNavTab,
-      label: t.navNotifications,
-      icon: Bell,
-      badge: unreadCount > 0 ? unreadCount : undefined,
-    },
-    { id: 'settings' as DashboardNavTab, label: t.navSettings, icon: Settings },
+  const coreNavItems: Array<{
+    id: DashboardNavTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'dashboard', label: t.navDashboard, icon: LayoutDashboard },
+    { id: 'vault', label: t.navVault, icon: FileText },
+    { id: 'ai', label: t.navAI, icon: FileSearch },
+    { id: 'family', label: t.navFamily, icon: Users },
   ];
 
-  const displayName = user?.fullName || 'Sita Sharma';
-  const initial = displayName.charAt(0).toUpperCase();
+  const isExplanationRoute =
+    location.pathname.includes('/explanations') ||
+    location.pathname.includes('/explanation');
+  const isFamilyRoute =
+    !isExplanationRoute &&
+    (location.pathname.includes('/family-sharing') ||
+      location.pathname.includes('/family'));
+  const isVaultRoute =
+    !isExplanationRoute &&
+    !isFamilyRoute &&
+    (location.pathname.includes('/vault') || location.pathname.includes('/intelligence'));
+  const isDashboardRoute =
+    !isExplanationRoute &&
+    !isFamilyRoute &&
+    !isVaultRoute &&
+    location.pathname === '/patient/dashboard';
+
+  const getIsActive = (id: DashboardNavTab) => {
+    if (isExplanationRoute) return id === 'ai';
+    if (isFamilyRoute) return id === 'family';
+    if (isVaultRoute) return id === 'vault';
+    if (isDashboardRoute) return id === 'dashboard';
+    return activeTab === id;
+  };
 
   return (
     <aside
-      className={`bg-white border-r border-brand-border flex flex-col justify-between p-5 min-h-screen select-none ${className}`}
+      className={`bg-[#FEFDFB] border-r border-[#E8EEE9] flex flex-col justify-between min-h-screen select-none ${className}`}
       aria-label="Main Navigation"
     >
-      {/* Top Section: Logo & Nav List */}
-      <div className="space-y-6">
-        {/* Brand Logo */}
-        <div className="px-2 pt-1 pb-2">
-          <Logo />
+      {/* Top Section: Brand Header Aligned with 64px Topbar + Core Navigation */}
+      <div className="flex flex-col">
+        <div className="h-16 px-5 flex items-center border-b border-[#EEF3EF]">
+          <Logo variant="emerald" size="md" />
         </div>
 
-        {/* Navigation Items */}
-        <nav className="space-y-1.5" aria-label="Dashboard Menu">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
+        <div className="px-3.5 pt-5 space-y-6">
+          <nav className="space-y-1" aria-label="Dashboard Menu">
+            {coreNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = getIsActive(item.id);
+              const isVaultOpen =
+                item.id === 'vault' &&
+                (location.pathname.includes('/vault') || location.pathname.includes('/intelligence'));
+              const isIntelligenceActive = location.pathname.includes('/intelligence');
 
-            const isVaultOpen =
-              item.id === 'vault' &&
-              (location.pathname.includes('/vault') || location.pathname.includes('/intelligence'));
-            const isIntelligenceActive = location.pathname.includes('/intelligence');
-
-            return (
-              <div key={item.id} className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => onSelectTab(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all min-h-[44px] ${
-                    isActive
-                      ? 'bg-brand-50 text-brand-600 font-bold shadow-2xs'
-                      : 'text-brand-muted hover:text-brand-navy hover:bg-slate-50'
-                  } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
-                >
-                  <div className="flex items-center gap-3">
+              return (
+                <div key={item.id} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50 ${
+                      isActive
+                        ? 'bg-[#EAF5EC] text-[#075D30] font-semibold'
+                        : 'text-[#4A5960] hover:text-[#252D31] hover:bg-[#F3F8F5] font-medium'
+                    }`}
+                  >
                     <Icon
-                      className={`w-4 h-4 transition-colors ${
-                        isActive ? 'text-brand-500' : 'text-slate-400'
+                      className={`w-[17px] h-[17px] shrink-0 transition-colors ${
+                        isActive ? 'text-[#076839]' : 'text-[#6A7B82]'
                       }`}
                     />
-                    <span>{item.label}</span>
-                  </div>
+                    <span className="truncate">{item.label}</span>
+                  </button>
 
-                  {item.badge !== undefined && (
-                    <span className="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-xs">
-                      {item.badge}
-                    </span>
+                  {/* Vault Submenu */}
+                  {isVaultOpen && (
+                    <div className="pl-7 pr-1.5 py-1 space-y-0.5 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/patient/vault')}
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
+                          !isIntelligenceActive && location.pathname.startsWith('/patient/vault')
+                            ? 'text-[#075D30] font-semibold bg-[#EAF5EC]'
+                            : 'text-[#53616A] hover:text-[#1E272B] hover:bg-[#F2F7F4]'
+                        }`}
+                        data-testid="sidebar-my-documents"
+                      >
+                        <span>My Documents</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/patient/vault/doc-01/intelligence')}
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
+                          isIntelligenceActive
+                            ? 'text-[#075D30] font-semibold bg-[#EAF5EC]'
+                            : 'text-[#53616A] hover:text-[#1E272B] hover:bg-[#F2F7F4]'
+                        }`}
+                        data-testid="sidebar-doc-intelligence"
+                      >
+                        <span className="truncate">{t.intelligenceTitle}</span>
+                        <span className="text-[10px] font-semibold text-[#076839]">
+                          {t.betaBadge}
+                        </span>
+                      </button>
+                    </div>
                   )}
-                </button>
+                </div>
+              );
+            })}
+          </nav>
 
-                {/* Vault Submenu (matching Wireframe) */}
-                {isVaultOpen && (
-                  <div className="pl-6 pr-2 py-1 space-y-1 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => navigate('/patient/vault')}
-                      className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl font-medium transition-colors ${
-                        !isIntelligenceActive && location.pathname.startsWith('/patient/vault')
-                          ? 'text-[#2675F5] font-bold bg-blue-50/50'
-                          : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                      data-testid="sidebar-my-documents"
-                    >
-                      <span>My Documents</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/patient/vault/doc-01/intelligence')}
-                      className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl font-medium transition-colors ${
-                        isIntelligenceActive
-                          ? 'text-[#2675F5] font-bold bg-blue-50 shadow-2xs'
-                          : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                      data-testid="sidebar-doc-intelligence"
-                    >
-                      <span className="truncate">{t.intelligenceTitle}</span>
-                      <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-md bg-blue-100 text-[#2675F5]">
-                        {t.betaBadge}
-                      </span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Bottom Section: Authenticated Patient Card & Logout */}
-      <div className="pt-4 border-t border-slate-100 space-y-3">
-        {/* Patient Profile Snapshot */}
-        <div className="p-2.5 rounded-2xl bg-slate-50/80 border border-slate-200/60 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-500 to-sky-400 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-white">
-            {initial}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-navy-950 truncate">{displayName}</p>
-            <p className="text-[11px] text-brand-muted truncate">{t.patientAccount}</p>
+          {/* Quiet Upcoming Scope Group (Consistent Single-Line Item Height) */}
+          <div className="pt-4 border-t border-[#EEF3EF] space-y-1.5">
+            <span className="block px-3.5 text-[11px] font-medium text-[#7A8A91]">
+              {language === 'en' ? 'Upcoming' : 'आगामी सेवा'}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectTab('caregivers')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50 ${
+                getIsActive('caregivers')
+                  ? 'bg-[#EAF5EC] text-[#075D30] font-semibold'
+                  : 'text-[#4A5960] hover:text-[#252D31] hover:bg-[#F3F8F5] font-medium'
+              }`}
+            >
+              <HeartHandshake
+                className={`w-[17px] h-[17px] shrink-0 transition-colors ${
+                  getIsActive('caregivers') ? 'text-[#076839]' : 'text-[#6A7B82]'
+                }`}
+              />
+              <span className="truncate">{t.navCaregivers}</span>
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* Real Logout Button */}
+      {/* Bottom Footer: Profile & Settings + Log Out */}
+      <div className="px-3.5 py-3.5 border-t border-[#EEF3EF] space-y-1">
+        <button
+          type="button"
+          onClick={() => onSelectTab('settings')}
+          className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50 ${
+            getIsActive('settings')
+              ? 'bg-[#EAF5EC] text-[#075D30] font-semibold'
+              : 'text-[#4A5960] hover:text-[#252D31] hover:bg-[#F3F8F5] font-medium'
+          }`}
+        >
+          <Settings
+            className={`w-[17px] h-[17px] shrink-0 transition-colors ${
+              getIsActive('settings') ? 'text-[#076839]' : 'text-[#6A7B82]'
+            }`}
+          />
+          <span className="truncate">{t.navSettings}</span>
+        </button>
+
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors focus:outline-hidden focus:ring-2 focus:ring-rose-500 min-h-[44px]"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium text-[#53616A] hover:text-rose-700 hover:bg-rose-50/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 min-h-[40px]"
         >
-          <LogOut className="w-4 h-4 text-slate-400 group-hover:text-rose-500" />
+          <LogOut className="w-[17px] h-[17px] shrink-0 text-[#74848B]" />
           <span>{t.navLogout}</span>
         </button>
       </div>

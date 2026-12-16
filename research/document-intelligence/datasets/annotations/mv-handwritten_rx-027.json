@@ -1,0 +1,31 @@
+{
+  "document_id": "mv-handwritten_rx-027",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Patan Community Health Center",
+  "report_date": "2026-10-09",
+  "patient_identifier": "PAT-44953",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Pantoprazole",
+      "medication_name_normalized": "Pantoprazole",
+      "strength_raw": "40 mg",
+      "dosage_quantity": 40.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

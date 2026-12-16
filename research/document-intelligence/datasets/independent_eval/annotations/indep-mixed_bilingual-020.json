@@ -1,0 +1,84 @@
+{
+  "document_id": "indep-mixed_bilingual-020",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u091a\u093f\u0924\u0935\u0928 \u092e\u0947\u0921\u093f\u0915\u0932 \u0915\u0932\u0947\u091c \u0936\u093f\u0915\u094d\u0937\u0923 \u0905\u0938\u094d\u092a\u0924\u093e\u0932 (Chitwan Medical College)",
+  "report_date": "2026-11-26",
+  "patient_identifier": "UHID-665090",
+  "lab_results": [
+    {
+      "test_name_raw": "Serum Potassium",
+      "test_name_normalized": "Potassium",
+      "extracted_numerical_value_raw": "3.5",
+      "extracted_numerical_value": 3.5,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "3.5 - 5.1",
+      "reference_low": 3.5,
+      "reference_high": 5.1,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Chloride",
+      "test_name_normalized": "Chloride",
+      "extracted_numerical_value_raw": "99.0",
+      "extracted_numerical_value": 99.0,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "96 - 106",
+      "reference_low": 96.0,
+      "reference_high": 106.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Sodium",
+      "test_name_normalized": "Sodium",
+      "extracted_numerical_value_raw": "134.3",
+      "extracted_numerical_value": 134.3,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "135 - 145",
+      "reference_low": 135.0,
+      "reference_high": 145.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

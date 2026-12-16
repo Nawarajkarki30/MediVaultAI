@@ -4,4 +4,6 @@ build
 .tsbuildinfo
 package-lock.json
 database/prisma/migrations
-
+.pytest_cache
+storage_vault
+research

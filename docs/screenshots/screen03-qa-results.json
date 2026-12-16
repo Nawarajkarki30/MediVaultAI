@@ -1,0 +1,126 @@
+{
+  "timestamp": "2026-11-02T17:13:17.184Z",
+  "consoleErrorsCount": 0,
+  "consoleErrors": [],
+  "screenshots": [
+    {
+      "file": "screen03-desktop-1440px-shared.png",
+      "viewport": "1440x900",
+      "description": "Desktop 1440px — Shared With (Active)",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 1440,
+        "clientWidth": 1440,
+        "bodyWidth": 1440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "file": "screen03-desktop-1440px-pending.png",
+      "viewport": "1440x900",
+      "description": "Desktop 1440px — Pending Invitations",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 1440,
+        "clientWidth": 1440,
+        "bodyWidth": 1440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "file": "screen03-desktop-1440px-empty.png",
+      "viewport": "1440x900",
+      "description": "Desktop 1440px — Empty State in Live Patient Mode",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 1440,
+        "clientWidth": 1440,
+        "bodyWidth": 1440,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "file": "screen03-mobile-390px-shared.png",
+      "viewport": "390x844",
+      "description": "Mobile 390px — Shared With",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 390,
+        "clientWidth": 390,
+        "bodyWidth": 390,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "file": "screen03-mobile-390px-pending.png",
+      "viewport": "390x844",
+      "description": "Mobile 390px — Pending Invitations",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 390,
+        "clientWidth": 390,
+        "bodyWidth": 390,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "file": "screen03-mobile-440px-shared.png",
+      "viewport": "440x956",
+      "description": "Mobile 440px (iPhone 16 Pro Max) — Shared With",
+      "overflow": "PASSED (0px overflow)",
+      "metrics": {
+        "docWidth": 440,
+        "clientWidth": 440,
+        "bodyWidth": 440,
+        "hasHorizontalOverflow": false
+      }
+    }
+  ],
+  "responsiveViewports": [
+    {
+      "device": "iPhone SE",
+      "dimensions": "320x568",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "iPhone 13 Mini",
+      "dimensions": "375x667",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "iPhone 15 Pro",
+      "dimensions": "390x844",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "Pixel 7",
+      "dimensions": "430x932",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "iPhone 16 Pro Max",
+      "dimensions": "440x956",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "iPad Mini",
+      "dimensions": "768x1024",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "Desktop Standard",
+      "dimensions": "1024x768",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "Desktop FHD",
+      "dimensions": "1440x900",
+      "overflow": "PASS (0px)"
+    },
+    {
+      "device": "Desktop 4K",
+      "dimensions": "1920x1080",
+      "overflow": "PASS (0px)"
+    }
+  ]
+}

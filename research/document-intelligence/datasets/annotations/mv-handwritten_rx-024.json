@@ -1,0 +1,44 @@
+{
+  "document_id": "mv-handwritten_rx-024",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Metropolitan Pathology Laboratory",
+  "report_date": "2026-10-07",
+  "patient_identifier": "PAT-48702",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Azithromycin",
+      "medication_name_normalized": "Azithromycin",
+      "strength_raw": "250 mg",
+      "dosage_quantity": 250.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 2 tablets day 1 then 1 daily for 4 days",
+      "frequency_raw": "Daily",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Warfarin Sodium",
+      "medication_name_normalized": "Warfarin",
+      "strength_raw": "2.5 mg / 5 mg alternating",
+      "dosage_quantity": 2.5,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take daily as directed post INR test",
+      "frequency_raw": "Daily",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

@@ -1,0 +1,84 @@
+{
+  "document_id": "indep-scanned_pdf-017",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Pokhara Regional Health Sciences Academy",
+  "report_date": "2026-11-12",
+  "patient_identifier": "UHID-724198",
+  "lab_results": [
+    {
+      "test_name_raw": "HbA1c (Glycated Hemoglobin)",
+      "test_name_normalized": "HbA1c",
+      "extracted_numerical_value_raw": "4.9",
+      "extracted_numerical_value": 4.9,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "4.0 - 5.6",
+      "reference_low": 4.0,
+      "reference_high": 5.6,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Fasting Blood Sugar",
+      "test_name_normalized": "Glucose Fasting",
+      "extracted_numerical_value_raw": "77.2",
+      "extracted_numerical_value": 77.2,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "70 - 99",
+      "reference_low": 70.0,
+      "reference_high": 99.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Postprandial Blood Sugar",
+      "test_name_normalized": "Glucose PP",
+      "extracted_numerical_value_raw": "175.1",
+      "extracted_numerical_value": 175.1,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 140",
+      "reference_low": null,
+      "reference_high": 140.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

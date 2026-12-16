@@ -1,0 +1,110 @@
+{
+  "document_id": "indep-mixed_bilingual-024",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u0917\u0923\u094d\u0921\u0915\u0940 \u0938\u094d\u0935\u093e\u0938\u094d\u0925\u094d\u092f \u0935\u093f\u091c\u094d\u091e\u093e\u0928 \u092a\u094d\u0930\u0924\u093f\u0937\u094d\u0920\u093e\u0928 (Gandaki Academy of Health Sciences)",
+  "report_date": "2026-11-24",
+  "patient_identifier": "UHID-403989",
+  "lab_results": [
+    {
+      "test_name_raw": "ALT (SGPT)",
+      "test_name_normalized": "ALT",
+      "extracted_numerical_value_raw": "31.4",
+      "extracted_numerical_value": 31.4,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "7 - 56",
+      "reference_low": 7.0,
+      "reference_high": 56.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "AST (SGOT)",
+      "test_name_normalized": "AST",
+      "extracted_numerical_value_raw": "37.2",
+      "extracted_numerical_value": 37.2,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "10 - 40",
+      "reference_low": 10.0,
+      "reference_high": 40.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Total Bilirubin",
+      "test_name_normalized": "Bilirubin",
+      "extracted_numerical_value_raw": "1.4",
+      "extracted_numerical_value": 1.4,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "0.2 - 1.2",
+      "reference_low": 0.2,
+      "reference_high": 1.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Albumin",
+      "test_name_normalized": "Albumin",
+      "extracted_numerical_value_raw": "3.8",
+      "extracted_numerical_value": 3.8,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "3.5 - 5.0",
+      "reference_low": 3.5,
+      "reference_high": 5.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Omeprazole Delayed-Release",
+      "medication_name_normalized": "Omeprazole",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Metoprolol Tartrate",
+      "medication_name_normalized": "Metoprolol",
+      "strength_raw": "25 mg",
+      "dosage_quantity": 25.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet twice daily with food",
+      "frequency_raw": "BID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

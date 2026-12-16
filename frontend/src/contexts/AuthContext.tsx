@@ -7,6 +7,7 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<SafeUser>;
+  loginDemo?: (userOverride?: SafeUser) => SafeUser;
   register: (payload: {
     fullName: string;
     email: string;
@@ -17,6 +18,17 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   refreshUser: () => Promise<SafeUser | null>;
 }
+
+export const DEMO_USER: SafeUser = {
+  id: 'usr-demo-suman',
+  fullName: 'Suman Poudel',
+  email: 'suman.poudel@example.com',
+  role: 'PATIENT',
+  emailVerified: true,
+  emailVerifiedAt: '2026-10-30T00:00:00.000Z',
+  createdAt: '2026-10-30T00:00:00.000Z',
+  updatedAt: '2026-10-30T00:00:00.000Z',
+};
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -32,8 +44,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // Restore session from HttpOnly cookie on page load / reload
+  // Restore session strictly from backend HttpOnly cookie on page load / reload.
+  // Never trust or restore client-side localStorage demo user objects as authenticated identities.
   const refreshUser = useCallback(async (): Promise<SafeUser | null> => {
+    if (typeof window !== 'undefined') {
+      // Remove any legacy client-side demo user artifact so it can never unlock ProtectedRoute
+      localStorage.removeItem('medivault_demo_user');
+    }
+
+    // Only query the backend HttpOnly cookie if a live session flag is active.
+    // This avoids net::ERR_CONNECTION_REFUSED on unauthenticated visits when the backend is offline.
+    if (
+      typeof window !== 'undefined' &&
+      localStorage.getItem('medivault_live_session') !== 'true'
+    ) {
+      setUser(null);
+      setIsLoading(false);
+      return null;
+    }
+
+    // Query backend HttpOnly cookie for live authenticated sessions
     try {
       const response = await authApi.getMe();
       if (!isMountedRef.current || typeof window === 'undefined') return null;
@@ -41,9 +71,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(response.data.user);
         return response.data.user;
       }
+      localStorage.removeItem('medivault_live_session');
       setUser(null);
       return null;
     } catch {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('medivault_live_session');
+      }
       if (isMountedRef.current && typeof window !== 'undefined') {
         setUser(null);
       }
@@ -59,12 +93,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshUser();
   }, [refreshUser]);
 
+  // Revalidate session immediately if browser restores a page from Back-Forward Cache (BFCache)
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsLoading(true);
+        refreshUser();
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [refreshUser]);
+
   const login = async (email: string, password: string): Promise<SafeUser> => {
     setIsLoading(true);
     try {
       const response = await authApi.login({ email, password });
       if (!response.data?.user) {
         throw new Error(response.message || 'Login failed');
+      }
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('medivault_live_session', 'true');
+        localStorage.removeItem('medivault_demo_user');
       }
       setUser(response.data.user);
       return response.data.user;
@@ -99,6 +150,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Clean local state regardless
     } finally {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('medivault_demo_user');
+        localStorage.removeItem('medivault_live_session');
+      }
       setUser(null);
     }
   };

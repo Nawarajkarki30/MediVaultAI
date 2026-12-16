@@ -1,0 +1,84 @@
+{
+  "document_id": "mv-scanned_pdf-016",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Everest Care Medical Institute",
+  "report_date": "2026-10-10",
+  "patient_identifier": "PAT-57961",
+  "lab_results": [
+    {
+      "test_name_raw": "Hematocrit",
+      "test_name_normalized": "Hematocrit",
+      "extracted_numerical_value_raw": "40.8",
+      "extracted_numerical_value": 40.8,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "38.0 - 50.0",
+      "reference_low": 38.0,
+      "reference_high": 50.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "WBC Count",
+      "test_name_normalized": "WBC",
+      "extracted_numerical_value_raw": "4.6",
+      "extracted_numerical_value": 4.6,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "4.0 - 11.0",
+      "reference_low": 4.0,
+      "reference_high": 11.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "RBC Count",
+      "test_name_normalized": "RBC",
+      "extracted_numerical_value_raw": "5.0",
+      "extracted_numerical_value": 5.0,
+      "unit_raw": "x10^6/uL",
+      "unit_normalized": "x10^6/ul",
+      "reference_interval_raw": "4.5 - 5.9",
+      "reference_low": 4.5,
+      "reference_high": 5.9,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Platelets",
+      "test_name_normalized": "Platelets",
+      "extracted_numerical_value_raw": "186.1",
+      "extracted_numerical_value": 186.1,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "150 - 400",
+      "reference_low": 150.0,
+      "reference_high": 400.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

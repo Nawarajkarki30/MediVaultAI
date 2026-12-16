@@ -1,0 +1,73 @@
+{
+  "viewportsTested": [
+    {
+      "name": "320px-mobile-small",
+      "width": 320,
+      "height": 568,
+      "hasOverflow": false
+    },
+    {
+      "name": "375px-mobile-se",
+      "width": 375,
+      "height": 667,
+      "hasOverflow": false
+    },
+    {
+      "name": "390px-mobile-iphone13",
+      "width": 390,
+      "height": 844,
+      "hasOverflow": false
+    },
+    {
+      "name": "430px-mobile-promax",
+      "width": 430,
+      "height": 932,
+      "hasOverflow": false
+    },
+    {
+      "name": "440px-mobile-large",
+      "width": 440,
+      "height": 956,
+      "hasOverflow": false
+    },
+    {
+      "name": "768px-tablet-ipad",
+      "width": 768,
+      "height": 1024,
+      "hasOverflow": false
+    },
+    {
+      "name": "1024px-tablet-landscape",
+      "width": 1024,
+      "height": 768,
+      "hasOverflow": false
+    },
+    {
+      "name": "1440px-desktop-laptop",
+      "width": 1440,
+      "height": 900,
+      "hasOverflow": false
+    },
+    {
+      "name": "1920px-desktop-fhd",
+      "width": 1920,
+      "height": 1080,
+      "hasOverflow": false
+    }
+  ],
+  "overflowPassed": true,
+  "consoleErrors": [],
+  "screenshotsCaptured": [
+    "screen05-desktop-1440px-signin.png",
+    "screen05-desktop-1440px-register.png",
+    "screen05-mobile-390px-signin.png",
+    "screen05-mobile-390px-register.png",
+    "screen05-desktop-invalid-token.png",
+    "screen05-desktop-account-mismatch.png",
+    "screen05-desktop-email-unverified.png",
+    "screen05-checkpoint4-ready.png"
+  ],
+  "touchTargetsPassed": true,
+  "bilingualPassed": true,
+  "timestamp": "2026-11-03T09:50:32.587Z"
+}

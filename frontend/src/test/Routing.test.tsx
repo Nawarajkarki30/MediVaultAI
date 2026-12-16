@@ -20,7 +20,7 @@ describe('MediVault AI Frontend Routing Tests', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /Your Personal Health Information/i
+      /Manage Your\s*Health Records\s*Smarter\s*with AI/i
     );
   });
 

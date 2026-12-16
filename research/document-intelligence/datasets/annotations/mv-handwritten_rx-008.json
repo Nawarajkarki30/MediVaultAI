@@ -1,0 +1,44 @@
+{
+  "document_id": "mv-handwritten_rx-008",
+  "category": "handwritten_prescription",
+  "split": "calibration_dev",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Patan Community Health Center",
+  "report_date": "2026-10-23",
+  "patient_identifier": "PAT-41031",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Levothyroxine Sodium",
+      "medication_name_normalized": "Levothyroxine",
+      "strength_raw": "50 mcg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Take 1 tablet in the morning on an empty stomach",
+      "frequency_raw": "QAM",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

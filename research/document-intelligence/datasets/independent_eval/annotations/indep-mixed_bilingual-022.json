@@ -1,0 +1,71 @@
+{
+  "document_id": "indep-mixed_bilingual-022",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u0932\u0941\u092e\u094d\u092c\u093f\u0928\u0940 \u092a\u094d\u0930\u093e\u0926\u0947\u0936\u093f\u0915 \u0905\u0938\u094d\u092a\u0924\u093e\u0932 \u092a\u094d\u0930\u092f\u094b\u0917\u0936\u093e\u0932\u093e (Lumbini Provincial Hospital Lab)",
+  "report_date": "2026-11-18",
+  "patient_identifier": "UHID-746574",
+  "lab_results": [
+    {
+      "test_name_raw": "Free T3",
+      "test_name_normalized": "FT3",
+      "extracted_numerical_value_raw": "2.9",
+      "extracted_numerical_value": 2.9,
+      "unit_raw": "pg/mL",
+      "unit_normalized": "pg/ml",
+      "reference_interval_raw": "2.3 - 4.2",
+      "reference_low": 2.3,
+      "reference_high": 4.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "TSH (Thyroid Stimulating Hormone)",
+      "test_name_normalized": "TSH",
+      "extracted_numerical_value_raw": "2.2",
+      "extracted_numerical_value": 2.2,
+      "unit_raw": "uIU/mL",
+      "unit_normalized": "uiu/ml",
+      "reference_interval_raw": "0.40 - 4.50",
+      "reference_low": 0.4,
+      "reference_high": 4.5,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Free T4",
+      "test_name_normalized": "FT4",
+      "extracted_numerical_value_raw": "1.0",
+      "extracted_numerical_value": 1.0,
+      "unit_raw": "ng/dL",
+      "unit_normalized": "ng/dl",
+      "reference_interval_raw": "0.8 - 1.8",
+      "reference_low": 0.8,
+      "reference_high": 1.8,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

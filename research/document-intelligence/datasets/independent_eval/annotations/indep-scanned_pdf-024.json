@@ -1,0 +1,84 @@
+{
+  "document_id": "indep-scanned_pdf-024",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Lumbini Provincial Diagnostic Center",
+  "report_date": "2026-11-24",
+  "patient_identifier": "UHID-866000",
+  "lab_results": [
+    {
+      "test_name_raw": "Serum Chloride",
+      "test_name_normalized": "Chloride",
+      "extracted_numerical_value_raw": "97.3",
+      "extracted_numerical_value": 97.3,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "96 - 106",
+      "reference_low": 96.0,
+      "reference_high": 106.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Potassium",
+      "test_name_normalized": "Potassium",
+      "extracted_numerical_value_raw": "3.6",
+      "extracted_numerical_value": 3.6,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "3.5 - 5.1",
+      "reference_low": 3.5,
+      "reference_high": 5.1,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Sodium",
+      "test_name_normalized": "Sodium",
+      "extracted_numerical_value_raw": "132.5",
+      "extracted_numerical_value": 132.5,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "135 - 145",
+      "reference_low": 135.0,
+      "reference_high": 145.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Ciprofloxacin HCl",
+      "medication_name_normalized": "Ciprofloxacin",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet every 12 hours for 7 days",
+      "frequency_raw": "Q12H",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

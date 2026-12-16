@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-scanned_pdf-005",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Dharan Healthcare Laboratory Services",
+  "report_date": "2026-11-22",
+  "patient_identifier": "UHID-780118",
+  "lab_results": [
+    {
+      "test_name_raw": "Free T3",
+      "test_name_normalized": "FT3",
+      "extracted_numerical_value_raw": "3.9",
+      "extracted_numerical_value": 3.9,
+      "unit_raw": "pg/mL",
+      "unit_normalized": "pg/ml",
+      "reference_interval_raw": "2.3 - 4.2",
+      "reference_low": 2.3,
+      "reference_high": 4.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Free T4",
+      "test_name_normalized": "FT4",
+      "extracted_numerical_value_raw": "1.8",
+      "extracted_numerical_value": 1.8,
+      "unit_raw": "ng/dL",
+      "unit_normalized": "ng/dl",
+      "reference_interval_raw": "0.8 - 1.8",
+      "reference_low": 0.8,
+      "reference_high": 1.8,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "TSH (Thyroid Stimulating Hormone)",
+      "test_name_normalized": "TSH",
+      "extracted_numerical_value_raw": "0.8",
+      "extracted_numerical_value": 0.8,
+      "unit_raw": "uIU/mL",
+      "unit_normalized": "uiu/ml",
+      "reference_interval_raw": "0.40 - 4.50",
+      "reference_low": 0.4,
+      "reference_high": 4.5,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Omeprazole Delayed-Release",
+      "medication_name_normalized": "Omeprazole",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Montelukast Sodium",
+      "medication_name_normalized": "Montelukast",
+      "strength_raw": "10 mg",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily in the evening",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

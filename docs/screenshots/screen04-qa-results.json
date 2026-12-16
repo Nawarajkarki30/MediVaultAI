@@ -1,0 +1,67 @@
+{
+  "viewports": [
+    {
+      "name": "mobile-320px",
+      "width": 320,
+      "height": 568,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-mobile-320px-step1.png"
+    },
+    {
+      "name": "mobile-375px",
+      "width": 375,
+      "height": 667,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-mobile-375px-step1.png"
+    },
+    {
+      "name": "mobile-390px",
+      "width": 390,
+      "height": 844,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-mobile-390px-step1.png"
+    },
+    {
+      "name": "mobile-440px",
+      "width": 440,
+      "height": 956,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-mobile-440px-step1.png"
+    },
+    {
+      "name": "tablet-768px",
+      "width": 768,
+      "height": 1024,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-tablet-768px-step1.png"
+    },
+    {
+      "name": "desktop-1024px",
+      "width": 1024,
+      "height": 768,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-desktop-1024px-step1.png"
+    },
+    {
+      "name": "desktop-1920px",
+      "width": 1920,
+      "height": 1080,
+      "hasHorizontalOverflow": false,
+      "screenshot": "screen04-desktop-1920px-step1.png"
+    }
+  ],
+  "ctaTransitionPassed": true,
+  "keyboardNavPassed": true,
+  "languageTogglePassed": true,
+  "stepsCaptured": [
+    "Step 1 (Select Documents) 1440px",
+    "Step 2 (Choose Recipient) 1440px",
+    "Step 3 (Set Permissions) 1440px",
+    "Step 4 (Review & Confirm) 1440px",
+    "Success State 1440px",
+    "Discard Dialog 1440px"
+  ],
+  "consoleErrorsCount": 0,
+  "timestamp": "2026-11-02T22:00:50.740Z",
+  "consoleErrors": []
+}

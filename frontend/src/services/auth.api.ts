@@ -1,6 +1,6 @@
 import { SafeUser, AuthResponse, LoginResult, RegisterResult } from '../types/auth';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
 // In-memory CSRF token cache
 let cachedCsrfToken: string | null = null;
@@ -33,6 +33,41 @@ export async function fetchCsrfToken(): Promise<string | null> {
     // Non-blocking in dev
   }
   return null;
+}
+
+function extractApiErrorMessage(data: Record<string, unknown>, status: number): string {
+  const errObj = data?.error as
+    | {
+        code?: string;
+        details?: {
+          fieldErrors?: Record<string, string[] | undefined>;
+          formErrors?: string[];
+        };
+      }
+    | string
+    | undefined;
+
+  if (errObj && typeof errObj === 'object' && errObj.details) {
+    const { fieldErrors, formErrors } = errObj.details;
+    if (fieldErrors && typeof fieldErrors === 'object') {
+      for (const messages of Object.values(fieldErrors)) {
+        if (Array.isArray(messages) && messages.length > 0 && messages[0]) {
+          return messages[0];
+        }
+      }
+    }
+    if (Array.isArray(formErrors) && formErrors.length > 0 && formErrors[0]) {
+      return formErrors[0];
+    }
+  }
+
+  if (typeof data?.message === 'string' && data.message) {
+    return data.message;
+  }
+  if (typeof errObj === 'string' && errObj) {
+    return errObj;
+  }
+  return `Request failed with status ${status}`;
 }
 
 /**
@@ -70,11 +105,12 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   if (!response.ok) {
-    const errorMessage =
-      data?.message || data?.error || `Request failed with status ${response.status}`;
+    const errorMessage = extractApiErrorMessage(data as Record<string, unknown>, response.status);
     const error = new Error(errorMessage);
+    const errCode =
+      (typeof data?.error === 'object' && data?.error?.code) || data?.code || undefined;
     (error as unknown as { status: number; code?: string }).status = response.status;
-    (error as unknown as { code?: string }).code = data?.code;
+    (error as unknown as { code?: string }).code = errCode;
     throw error;
   }
 

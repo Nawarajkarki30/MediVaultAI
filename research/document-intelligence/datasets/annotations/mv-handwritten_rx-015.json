@@ -1,0 +1,44 @@
+{
+  "document_id": "mv-handwritten_rx-015",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Sunrise Specialized Clinic",
+  "report_date": "2026-10-27",
+  "patient_identifier": "PAT-60762",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Paracetamol",
+      "medication_name_normalized": "Paracetamol",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1-2 tablets every 6 hours PRN for fever",
+      "frequency_raw": "Q6H PRN",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

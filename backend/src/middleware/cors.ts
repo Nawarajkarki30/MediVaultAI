@@ -1,5 +1,6 @@
 import cors, { CorsOptions } from 'cors';
 import { env } from '../config/env';
+import { AppError } from '../utils/appError';
 
 const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
@@ -8,11 +9,12 @@ const corsOptions: CorsOptions = {
       return callback(null, true);
     }
 
-    if (env.ALLOWED_ORIGINS.includes(origin) || env.NODE_ENV === 'development') {
+    // Strictly enforce explicit allowlist across all environments (including credentialed requests)
+    if (env.ALLOWED_ORIGINS.includes(origin)) {
       return callback(null, true);
     }
 
-    return callback(new Error(`Origin ${origin} not allowed by CORS policy`));
+    return callback(new AppError('Origin not allowed by CORS policy', 403, 'CORS_ORIGIN_FORBIDDEN'));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: [

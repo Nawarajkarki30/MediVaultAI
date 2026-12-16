@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-scanned_pdf-020",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "B.P. Koirala Institute of Health Sciences Diagnostics",
+  "report_date": "2026-11-05",
+  "patient_identifier": "UHID-306197",
+  "lab_results": [
+    {
+      "test_name_raw": "Total Bilirubin",
+      "test_name_normalized": "Bilirubin",
+      "extracted_numerical_value_raw": "0.8",
+      "extracted_numerical_value": 0.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "0.2 - 1.2",
+      "reference_low": 0.2,
+      "reference_high": 1.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "AST (SGOT)",
+      "test_name_normalized": "AST",
+      "extracted_numerical_value_raw": "22.7",
+      "extracted_numerical_value": 22.7,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "10 - 40",
+      "reference_low": 10.0,
+      "reference_high": 40.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "ALT (SGPT)",
+      "test_name_normalized": "ALT",
+      "extracted_numerical_value_raw": "54.0",
+      "extracted_numerical_value": 54.0,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "7 - 56",
+      "reference_low": 7.0,
+      "reference_high": 56.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Albumin",
+      "test_name_normalized": "Albumin",
+      "extracted_numerical_value_raw": "4.6",
+      "extracted_numerical_value": 4.6,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "3.5 - 5.0",
+      "reference_low": 3.5,
+      "reference_high": 5.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Omeprazole Delayed-Release",
+      "medication_name_normalized": "Omeprazole",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

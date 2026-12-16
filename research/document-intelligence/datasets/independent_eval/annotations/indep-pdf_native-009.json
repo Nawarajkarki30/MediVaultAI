@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-pdf_native-009",
+  "category": "native_digital_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "B.P. Koirala Institute of Health Sciences Diagnostics",
+  "report_date": "2026-11-19",
+  "patient_identifier": "UHID-453213",
+  "lab_results": [
+    {
+      "test_name_raw": "Fasting Blood Sugar",
+      "test_name_normalized": "Glucose Fasting",
+      "extracted_numerical_value_raw": "119.8",
+      "extracted_numerical_value": 119.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "70 - 99",
+      "reference_low": 70.0,
+      "reference_high": 99.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "HbA1c (Glycated Hemoglobin)",
+      "test_name_normalized": "HbA1c",
+      "extracted_numerical_value_raw": "4.6",
+      "extracted_numerical_value": 4.6,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "4.0 - 5.6",
+      "reference_low": 4.0,
+      "reference_high": 5.6,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Postprandial Blood Sugar",
+      "test_name_normalized": "Glucose PP",
+      "extracted_numerical_value_raw": "170.2",
+      "extracted_numerical_value": 170.2,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 140",
+      "reference_low": null,
+      "reference_high": 140.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Montelukast Sodium",
+      "medication_name_normalized": "Montelukast",
+      "strength_raw": "10 mg",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily in the evening",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "fully_legible",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

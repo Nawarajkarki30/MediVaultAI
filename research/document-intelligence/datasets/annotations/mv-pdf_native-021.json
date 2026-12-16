@@ -1,0 +1,97 @@
+{
+  "document_id": "mv-pdf_native-021",
+  "category": "native_digital_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Patan Community Health Center",
+  "report_date": "2026-10-22",
+  "patient_identifier": "PAT-85408",
+  "lab_results": [
+    {
+      "test_name_raw": "Hematocrit",
+      "test_name_normalized": "Hematocrit",
+      "extracted_numerical_value_raw": "46.2",
+      "extracted_numerical_value": 46.2,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "38.0 - 50.0",
+      "reference_low": 38.0,
+      "reference_high": 50.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Platelets",
+      "test_name_normalized": "Platelets",
+      "extracted_numerical_value_raw": "257.5",
+      "extracted_numerical_value": 257.5,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "150 - 400",
+      "reference_low": 150.0,
+      "reference_high": 400.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hemoglobin",
+      "test_name_normalized": "Hemoglobin",
+      "extracted_numerical_value_raw": "16.2",
+      "extracted_numerical_value": 16.2,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "13.0 - 17.0",
+      "reference_low": 13.0,
+      "reference_high": 17.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Azithromycin",
+      "medication_name_normalized": "Azithromycin",
+      "strength_raw": "250 mg",
+      "dosage_quantity": 250.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 2 tablets day 1 then 1 daily for 4 days",
+      "frequency_raw": "Daily",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Pantoprazole",
+      "medication_name_normalized": "Pantoprazole",
+      "strength_raw": "40 mg",
+      "dosage_quantity": 40.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Amoxicillin",
+      "medication_name_normalized": "Amoxicillin",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 3 times daily with water",
+      "frequency_raw": "TID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "fully_legible",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

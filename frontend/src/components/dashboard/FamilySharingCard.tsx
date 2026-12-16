@@ -17,83 +17,77 @@ export const FamilySharingCard: React.FC<FamilySharingCardProps> = ({
   onManageClick,
 }) => {
   const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
 
   return (
     <section
       aria-label="Family Sharing Section"
-      className="bg-white rounded-3xl border border-brand-border p-5 sm:p-6 shadow-subtle space-y-4"
+      className="bg-white rounded-[20px] border border-[#E7EDE9] shadow-landing-card p-5 sm:p-6 space-y-3 text-left"
     >
       {/* Header Row */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-base sm:text-lg font-bold text-navy-950">{t.familySharingTitle}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[16px] font-bold text-[#252D31]">{t.familySharingTitle}</h2>
+
         <button
           type="button"
           onClick={onManageClick}
-          className="text-xs font-semibold text-brand-500 hover:text-brand-600 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 rounded-lg px-2 py-1 min-h-[36px] flex items-center"
+          className="text-xs font-semibold text-[#075D30] hover:bg-[#EFF7F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 rounded-full px-3 py-1 shrink-0"
         >
           {t.manageLink}
         </button>
       </div>
 
-      <p className="text-xs text-brand-muted leading-relaxed">{t.familySubtitle}</p>
-
-      {/* Avatars Row matching Wireframe */}
-      <div className="flex items-start gap-4 overflow-x-auto pb-1 no-scrollbar pt-2">
+      {/* Compact Family Access Rows */}
+      <div className="divide-y divide-[#EEF3EF]">
         {familyMembers.map((member) => {
-          const relationship = language === 'en' ? member.relationshipEn : member.relationshipNe;
-
+          const relationship = isEn ? member.relationshipEn : member.relationshipNe;
           const isCanView = member.permissionStatus === 'can_view';
 
           return (
             <div
               key={member.id}
-              className="flex flex-col items-center text-center space-y-1.5 shrink-0 min-w-[72px]"
+              className="py-2.5 flex items-center justify-between gap-3"
             >
-              {/* Avatar circle */}
-              <div
-                className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-xs border shadow-2xs ${member.avatarColor}`}
-              >
-                {member.initials}
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  aria-hidden="true"
+                  className="w-8 h-8 rounded-full bg-[#EFF7F1] border border-[#DFEFE3] text-[#075D30] flex items-center justify-center font-semibold text-[11px] shrink-0"
+                >
+                  {member.initials}
+                </div>
+
+                <div className="flex items-baseline gap-1.5 min-w-0">
+                  <span className="text-[13.5px] font-semibold text-[#252D31] truncate">
+                    {member.name}
+                  </span>
+                  <span aria-hidden="true" className="text-[#B8C6BD] text-xs">
+                    &middot;
+                  </span>
+                  <span className="text-xs text-[#64737B] shrink-0">{relationship}</span>
+                </div>
               </div>
 
-              {/* Name & Relation */}
-              <div className="space-y-0.5">
-                <span className="text-xs font-bold text-navy-950 block leading-tight">
-                  {member.name}
-                </span>
-                <span className="text-[10px] text-slate-400 block">{relationship}</span>
-              </div>
-
-              {/* Permission Badge */}
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${
-                  isCanView
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                className={`text-[11.5px] font-medium shrink-0 ${
+                  isCanView ? 'text-[#076839]' : 'text-[#8B6A2B]'
                 }`}
               >
-                {!isCanView && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
                 {isCanView ? t.canViewStatus : t.pendingStatus}
               </span>
             </div>
           );
         })}
+      </div>
 
-        {/* Invite Family Button */}
+      {/* Pill Invite Action */}
+      <div className="pt-1">
         <button
           type="button"
           onClick={onInviteClick}
-          className="flex flex-col items-center text-center space-y-1.5 shrink-0 min-w-[72px] group focus:outline-hidden focus:ring-2 focus:ring-brand-500 rounded-2xl p-1"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-full bg-white hover:bg-[#F3F8F5] text-[#075D30] font-semibold text-xs border border-[#CFE3D6] hover:border-[#B4D3BF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40"
         >
-          <div className="w-12 h-12 rounded-full border-2 border-dashed border-brand-300 group-hover:border-brand-500 group-hover:bg-brand-50/50 flex items-center justify-center text-brand-500 transition-colors">
-            <Plus className="w-5 h-5" />
-          </div>
-          <div className="space-y-0.5">
-            <span className="text-xs font-bold text-brand-600 group-hover:underline block leading-tight">
-              {t.inviteFamilyBtn}
-            </span>
-            <span className="text-[10px] text-slate-400 block">+ New</span>
-          </div>
+          <Plus className="w-3.5 h-3.5" />
+          <span>{t.inviteFamilyBtn}</span>
         </button>
       </div>
     </section>

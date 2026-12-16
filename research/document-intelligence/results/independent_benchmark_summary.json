@@ -1,0 +1,252 @@
+{
+  "benchmark_name": "MediVault AI Phase 2D.3B Independent Paired Benchmark",
+  "date": "2026-11-02",
+  "dataset_name": "independent_eval",
+  "standard_cohort_100_docs": {
+    "engine_a_baseline": {
+      "adapter_id": "Engine_A_Phase2D2_Baseline",
+      "document_count": 100,
+      "total_gt_fields": 444,
+      "total_matched_fields": 36,
+      "exact_match_acc": "8.11% (36/444)",
+      "ci_95": "[5.91%, 11.02%]",
+      "precision": 0.2647,
+      "recall": 0.0811,
+      "lab_accuracy": "14.57% (36/247)",
+      "lab_numeric_match": "31.98% (79/247)",
+      "lab_unit_match": "37.65% (93/247)",
+      "lab_ref_range_match": "18.22% (45/247)",
+      "med_accuracy": "0.0% (0/197)",
+      "med_name_match": "82.23% (162/197)",
+      "med_strength_match": "14.21% (28/197)",
+      "med_instruction_match": "0.0% (0/197)",
+      "med_frequency_match": "39.09% (77/197)",
+      "omissions_total": 189,
+      "hallucinations_total": 100,
+      "critical_errors_total": 508,
+      "latency_stats_ms": {
+        "mean": 5017.26,
+        "median": 5097.69,
+        "p95": 14853.58,
+        "min": 7.44,
+        "max": 19301.74
+      },
+      "per_category": {
+        "native_digital_pdf": {
+          "doc_count": 25,
+          "total_gt_fields": 128,
+          "matched_fields": 14,
+          "exact_match_acc": "10.94% (14/128)",
+          "ci_95": "[6.63%, 17.52%]",
+          "omissions": 56,
+          "hallucinations": 28,
+          "critical_errors": 142,
+          "avg_latency_ms": 11.0
+        },
+        "scanned_printed_pdf": {
+          "doc_count": 25,
+          "total_gt_fields": 136,
+          "matched_fields": 11,
+          "exact_match_acc": "8.09% (11/136)",
+          "ci_95": "[4.58%, 13.90%]",
+          "omissions": 59,
+          "hallucinations": 17,
+          "critical_errors": 142,
+          "avg_latency_ms": 10113.4
+        },
+        "mixed_english_nepali": {
+          "doc_count": 25,
+          "total_gt_fields": 132,
+          "matched_fields": 11,
+          "exact_match_acc": "8.33% (11/132)",
+          "ci_95": "[4.72%, 14.31%]",
+          "omissions": 60,
+          "hallucinations": 27,
+          "critical_errors": 148,
+          "avg_latency_ms": 6045.8
+        },
+        "handwritten_prescription": {
+          "doc_count": 25,
+          "total_gt_fields": 48,
+          "matched_fields": 0,
+          "exact_match_acc": "0.00% (0/48)",
+          "ci_95": "[0.00%, 7.41%]",
+          "omissions": 14,
+          "hallucinations": 28,
+          "critical_errors": 76,
+          "avg_latency_ms": 3898.85
+        }
+      }
+    },
+    "engine_b_v2_1": {
+      "adapter_id": "Engine_B_Hybrid_Pipeline_v2.1.0",
+      "document_count": 100,
+      "total_gt_fields": 444,
+      "total_matched_fields": 69,
+      "exact_match_acc": "15.54% (69/444)",
+      "ci_95": "[12.47%, 19.20%]",
+      "precision": 0.4035,
+      "recall": 0.1554,
+      "lab_accuracy": "17.41% (43/247)",
+      "lab_numeric_match": "18.22% (45/247)",
+      "lab_unit_match": "17.41% (43/247)",
+      "lab_ref_range_match": "18.22% (45/247)",
+      "med_accuracy": "13.2% (26/197)",
+      "med_name_match": "27.41% (54/197)",
+      "med_strength_match": "27.41% (54/197)",
+      "med_instruction_match": "13.71% (27/197)",
+      "med_frequency_match": "25.89% (51/197)",
+      "omissions_total": 345,
+      "hallucinations_total": 102,
+      "critical_errors_total": 477,
+      "latency_stats_ms": {
+        "mean": 4129.4,
+        "median": 3497.71,
+        "p95": 12467.57,
+        "min": 732.87,
+        "max": 16398.75
+      },
+      "per_category": {
+        "native_digital_pdf": {
+          "doc_count": 25,
+          "total_gt_fields": 128,
+          "matched_fields": 30,
+          "exact_match_acc": "23.44% (30/128)",
+          "ci_95": "[16.94%, 31.48%]",
+          "omissions": 98,
+          "hallucinations": 98,
+          "critical_errors": 196,
+          "avg_latency_ms": 1091.06
+        },
+        "scanned_printed_pdf": {
+          "doc_count": 25,
+          "total_gt_fields": 136,
+          "matched_fields": 23,
+          "exact_match_acc": "16.91% (23/136)",
+          "ci_95": "[11.54%, 24.10%]",
+          "omissions": 98,
+          "hallucinations": 2,
+          "critical_errors": 115,
+          "avg_latency_ms": 8338.1
+        },
+        "mixed_english_nepali": {
+          "doc_count": 25,
+          "total_gt_fields": 132,
+          "matched_fields": 16,
+          "exact_match_acc": "12.12% (16/132)",
+          "ci_95": "[7.60%, 18.78%]",
+          "omissions": 101,
+          "hallucinations": 2,
+          "critical_errors": 118,
+          "avg_latency_ms": 5063.78
+        },
+        "handwritten_prescription": {
+          "doc_count": 25,
+          "total_gt_fields": 48,
+          "matched_fields": 0,
+          "exact_match_acc": "0.00% (0/48)",
+          "ci_95": "[0.00%, 7.41%]",
+          "omissions": 48,
+          "hallucinations": 0,
+          "critical_errors": 48,
+          "avg_latency_ms": 2024.68
+        }
+      }
+    }
+  },
+  "exploratory_mobile_photo_10_docs": {
+    "engine_a_baseline": {
+      "adapter_id": "Engine_A_Phase2D2_Baseline (Mobile Photo)",
+      "document_count": 10,
+      "total_gt_fields": 56,
+      "total_matched_fields": 5,
+      "exact_match_acc": "8.93% (5/56)",
+      "ci_95": "[3.87%, 19.26%]",
+      "precision": 0.4167,
+      "recall": 0.0893,
+      "lab_accuracy": "14.29% (5/35)",
+      "lab_numeric_match": "42.86% (15/35)",
+      "lab_unit_match": "48.57% (17/35)",
+      "lab_ref_range_match": "14.29% (5/35)",
+      "med_accuracy": "0.0% (0/21)",
+      "med_name_match": "90.48% (19/21)",
+      "med_strength_match": "14.29% (3/21)",
+      "med_instruction_match": "0.0% (0/21)",
+      "med_frequency_match": "42.86% (9/21)",
+      "omissions_total": 20,
+      "hallucinations_total": 7,
+      "critical_errors_total": 58,
+      "latency_stats_ms": {
+        "mean": 6605.42,
+        "median": 6454.79,
+        "p95": 7554.03,
+        "min": 5806.98,
+        "max": 7642.06
+      },
+      "per_category": {
+        "photographed_report": {
+          "doc_count": 10,
+          "total_gt_fields": 56,
+          "matched_fields": 5,
+          "exact_match_acc": "8.93% (5/56)",
+          "ci_95": "[3.87%, 19.26%]",
+          "omissions": 20,
+          "hallucinations": 7,
+          "critical_errors": 58,
+          "avg_latency_ms": 6605.42
+        }
+      }
+    },
+    "engine_b_v2_1": {
+      "adapter_id": "Engine_B_Hybrid_Pipeline_v2.1.0 (Mobile Photo)",
+      "document_count": 10,
+      "total_gt_fields": 56,
+      "total_matched_fields": 5,
+      "exact_match_acc": "8.93% (5/56)",
+      "ci_95": "[3.87%, 19.26%]",
+      "precision": 1.0,
+      "recall": 0.0893,
+      "lab_accuracy": "8.57% (3/35)",
+      "lab_numeric_match": "8.57% (3/35)",
+      "lab_unit_match": "8.57% (3/35)",
+      "lab_ref_range_match": "8.57% (3/35)",
+      "med_accuracy": "9.52% (2/21)",
+      "med_name_match": "33.33% (7/21)",
+      "med_strength_match": "28.57% (6/21)",
+      "med_instruction_match": "9.52% (2/21)",
+      "med_frequency_match": "14.29% (3/21)",
+      "omissions_total": 45,
+      "hallucinations_total": 0,
+      "critical_errors_total": 51,
+      "latency_stats_ms": {
+        "mean": 5382.58,
+        "median": 5117.37,
+        "p95": 6608.4,
+        "min": 4032.85,
+        "max": 6767.15
+      },
+      "per_category": {
+        "photographed_report": {
+          "doc_count": 10,
+          "total_gt_fields": 56,
+          "matched_fields": 5,
+          "exact_match_acc": "8.93% (5/56)",
+          "ci_95": "[3.87%, 19.26%]",
+          "omissions": 45,
+          "hallucinations": 0,
+          "critical_errors": 51,
+          "avg_latency_ms": 5382.58
+        }
+      }
+    }
+  },
+  "critical_error_taxonomy_engine_b": {
+    "missing_analyte_omission": 202,
+    "hallucinated_analyte": 69,
+    "missing_medication_omission": 143,
+    "hallucinated_medication": 33,
+    "wrong_unit": 2,
+    "medication_instruction_bleed_or_error": 27,
+    "medication_frequency_error": 3
+  }
+}

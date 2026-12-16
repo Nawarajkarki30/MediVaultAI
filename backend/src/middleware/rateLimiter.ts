@@ -131,6 +131,13 @@ export const tokenRequestRateLimiter = createRateLimiter({
   code: 'TOKEN_RATE_LIMIT_EXCEEDED',
 });
 
+export const tokenVerificationRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many token verification attempts. Please wait before trying again.',
+  code: 'TOKEN_VERIFY_RATE_LIMIT_EXCEEDED',
+});
+
 /**
  * Dedicated upload rate limiter enforcing dual controls:
  * 1. Account-level quota (per authenticated user) to prevent storage and crypto exhaustion.
@@ -243,3 +250,138 @@ export function createUploadRateLimiter(): RateLimiterMiddleware {
 }
 
 export const uploadRateLimiter = createUploadRateLimiter();
+
+/**
+ * Dual-tier rate limiter for document intelligence extraction requests:
+ * - 3 extractions per hour per authenticated patient account
+ * - 10 extractions per hour per IP address
+ */
+export function createIntelligenceRateLimiter(): RateLimiterMiddleware {
+  const userStore = new Map<string, RateLimitRecord>();
+  const ipStore = new Map<string, RateLimitRecord>();
+  const windowMs = 60 * 60 * 1000; // 1 hour
+  const userMax = 3;
+  const ipMax = 10;
+
+  const cleanupInterval = setInterval(() => {
+    const now = Date.now();
+    for (const [key, record] of userStore.entries()) {
+      if (now > record.resetTime) userStore.delete(key);
+    }
+    for (const [key, record] of ipStore.entries()) {
+      if (now > record.resetTime) ipStore.delete(key);
+    }
+  }, 60000);
+
+  if (cleanupInterval.unref) {
+    cleanupInterval.unref();
+  }
+
+  const middleware = ((req: Request, res: Response, next: NextFunction) => {
+    const clientIp = getClientIp(req);
+    const userId = (req as any).user?.id as string | undefined;
+    const now = Date.now();
+
+    // 1. IP check
+    const ipRecord = ipStore.get(clientIp);
+    if (ipRecord && now <= ipRecord.resetTime && ipRecord.count >= ipMax) {
+      const retryAfter = Math.ceil((ipRecord.resetTime - now) / 1000);
+      res.setHeader('Retry-After', retryAfter);
+      res.setHeader('RateLimit-Limit', ipMax);
+      res.setHeader('RateLimit-Remaining', 0);
+      return next(
+        new AppError(
+          'Document intelligence request limit exceeded. Please try again later.',
+          429,
+          'INTELLIGENCE_RATE_LIMIT_EXCEEDED'
+        )
+      );
+    }
+
+    // 2. User account-level check
+    if (userId) {
+      const userRecord = userStore.get(userId);
+      if (userRecord && now <= userRecord.resetTime && userRecord.count >= userMax) {
+        const retryAfter = Math.ceil((userRecord.resetTime - now) / 1000);
+        res.setHeader('Retry-After', retryAfter);
+        res.setHeader('RateLimit-Limit', userMax);
+        res.setHeader('RateLimit-Remaining', 0);
+        return next(
+          new AppError(
+            'Document intelligence request limit exceeded for your account. Please wait before processing more documents.',
+            429,
+            'INTELLIGENCE_RATE_LIMIT_EXCEEDED'
+          )
+        );
+      }
+    }
+
+    // Update IP record
+    if (!ipRecord || now > ipRecord.resetTime) {
+      ipStore.set(clientIp, { count: 1, resetTime: now + windowMs });
+    } else {
+      ipRecord.count += 1;
+    }
+
+    // Update User record
+    if (userId) {
+      const userRecord = userStore.get(userId);
+      if (!userRecord || now > userRecord.resetTime) {
+        userStore.set(userId, { count: 1, resetTime: now + windowMs });
+      } else {
+        userRecord.count += 1;
+      }
+      res.setHeader('RateLimit-Limit', userMax);
+      res.setHeader(
+        'RateLimit-Remaining',
+        Math.max(0, userMax - (userStore.get(userId)?.count || 1))
+      );
+    } else {
+      res.setHeader('RateLimit-Limit', ipMax);
+      res.setHeader(
+        'RateLimit-Remaining',
+        Math.max(0, ipMax - (ipStore.get(clientIp)?.count || 1))
+      );
+    }
+
+    next();
+  }) as RateLimiterMiddleware;
+
+  middleware.reset = () => {
+    userStore.clear();
+    ipStore.clear();
+  };
+
+  allRateLimiters.push(middleware);
+  return middleware;
+}
+
+export const intelligenceRateLimiter = createIntelligenceRateLimiter();
+
+/**
+ * Rate limiter for family sharing invitation creation:
+ * Maximum 5 invitations per patient per 24 hours.
+ */
+export const sharingInviteRateLimiter = createRateLimiter({
+  windowMs: 24 * 60 * 60 * 1000, // 24 hours
+  max: 5,
+  message:
+    'You have reached the maximum number of invitations allowed today (5). Please try again tomorrow.',
+  code: 'SHARING_RATE_LIMIT_EXCEEDED',
+  keyGenerator: (req: Request) =>
+    req.user?.id ? `sharing_user_${req.user.id}` : `sharing_ip_${getClientIp(req)}`,
+});
+
+/**
+ * Rate limiter for family sharing invitation resend:
+ * Maximum 3 resend requests per patient per 15 minutes.
+ */
+export const sharingResendRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 3,
+  message:
+    'Too many invitation resend attempts. Please wait 15 minutes before resending another invitation.',
+  code: 'SHARING_RESEND_RATE_LIMIT_EXCEEDED',
+  keyGenerator: (req: Request) =>
+    req.user?.id ? `sharing_resend_user_${req.user.id}` : `sharing_resend_ip_${getClientIp(req)}`,
+});

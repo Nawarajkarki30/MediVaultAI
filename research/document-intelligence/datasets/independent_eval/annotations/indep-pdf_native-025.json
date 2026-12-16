@@ -1,0 +1,71 @@
+{
+  "document_id": "indep-pdf_native-025",
+  "category": "native_digital_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Gandaki Specialized Pathology Laboratory",
+  "report_date": "2026-11-08",
+  "patient_identifier": "UHID-425433",
+  "lab_results": [
+    {
+      "test_name_raw": "WBC Count",
+      "test_name_normalized": "WBC",
+      "extracted_numerical_value_raw": "8.8",
+      "extracted_numerical_value": 8.8,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "4.5 - 11.0",
+      "reference_low": 4.5,
+      "reference_high": 11.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hemoglobin",
+      "test_name_normalized": "Hemoglobin",
+      "extracted_numerical_value_raw": "13.1",
+      "extracted_numerical_value": 13.1,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "12.0 - 16.0",
+      "reference_low": 12.0,
+      "reference_high": 16.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Platelets",
+      "test_name_normalized": "Platelets",
+      "extracted_numerical_value_raw": "341.4",
+      "extracted_numerical_value": 341.4,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "150 - 450",
+      "reference_low": 150.0,
+      "reference_high": 450.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "fully_legible",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

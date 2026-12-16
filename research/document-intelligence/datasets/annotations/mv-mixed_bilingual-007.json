@@ -1,0 +1,84 @@
+{
+  "document_id": "mv-mixed_bilingual-007",
+  "category": "mixed_english_nepali",
+  "split": "calibration_dev",
+  "language": "ne",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "कान्ति बाल अस्पताल प्रयोगशाला (Kanti Children's Hospital Lab)",
+  "report_date": "2026-10-27",
+  "patient_identifier": "PAT-97754",
+  "lab_results": [
+    {
+      "test_name_raw": "LDL Cholesterol",
+      "test_name_normalized": "LDL",
+      "extracted_numerical_value_raw": "152.9",
+      "extracted_numerical_value": 152.9,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 130",
+      "reference_low": null,
+      "reference_high": 130.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "HDL Cholesterol",
+      "test_name_normalized": "HDL",
+      "extracted_numerical_value_raw": "45.1",
+      "extracted_numerical_value": 45.1,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "> 40",
+      "reference_low": 40.0,
+      "reference_high": null,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Triglycerides",
+      "test_name_normalized": "Triglycerides",
+      "extracted_numerical_value_raw": "166.9",
+      "extracted_numerical_value": 166.9,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 150",
+      "reference_low": null,
+      "reference_high": 150.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Levothyroxine Sodium",
+      "medication_name_normalized": "Levothyroxine",
+      "strength_raw": "50 mcg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Take 1 tablet in the morning on an empty stomach",
+      "frequency_raw": "QAM",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Paracetamol",
+      "medication_name_normalized": "Paracetamol",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1-2 tablets every 6 hours PRN for fever",
+      "frequency_raw": "Q6H PRN",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

@@ -8,6 +8,7 @@ import { authenticate, requireRole } from '../middleware/authenticate';
 import { csrfProtection } from '../middleware/csrf';
 import { requestTimeout } from '../middleware/requestTimeout';
 import { uploadRateLimiter } from '../middleware/rateLimiter';
+import intelligenceRouter from './intelligence.routes';
 
 const router = Router();
 
@@ -17,6 +18,10 @@ router.use(requestTimeout());
 // All medical vault routes strictly require an authenticated PATIENT session
 router.use(authenticate);
 router.use(requireRole(Role.PATIENT));
+
+// Document Intelligence routes (supporting both /:documentId/intelligence and /documents/:documentId/intelligence)
+router.use('/:documentId/intelligence', intelligenceRouter);
+router.use('/documents/:documentId/intelligence', intelligenceRouter);
 
 // Document upload (rate-limited, requires valid CSRF token on state change)
 router.post('/upload', uploadRateLimiter, csrfProtection, (req, res, next) =>

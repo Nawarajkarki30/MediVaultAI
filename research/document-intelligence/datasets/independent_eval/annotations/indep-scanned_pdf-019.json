@@ -1,0 +1,71 @@
+{
+  "document_id": "indep-scanned_pdf-019",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "B.P. Koirala Institute of Health Sciences Diagnostics",
+  "report_date": "2026-11-12",
+  "patient_identifier": "UHID-242149",
+  "lab_results": [
+    {
+      "test_name_raw": "Serum Chloride",
+      "test_name_normalized": "Chloride",
+      "extracted_numerical_value_raw": "104.6",
+      "extracted_numerical_value": 104.6,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "96 - 106",
+      "reference_low": 96.0,
+      "reference_high": 106.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Potassium",
+      "test_name_normalized": "Potassium",
+      "extracted_numerical_value_raw": "5.0",
+      "extracted_numerical_value": 5.0,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "3.5 - 5.1",
+      "reference_low": 3.5,
+      "reference_high": 5.1,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Sodium",
+      "test_name_normalized": "Sodium",
+      "extracted_numerical_value_raw": "136.3",
+      "extracted_numerical_value": 136.3,
+      "unit_raw": "mEq/L",
+      "unit_normalized": "meq/l",
+      "reference_interval_raw": "135 - 145",
+      "reference_low": 135.0,
+      "reference_high": 145.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

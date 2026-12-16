@@ -1,142 +1,147 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Logo } from '../common/Logo';
-import { ShieldCheck, Heart } from 'lucide-react';
+import { LandingCopy } from '../../data/landingTranslations';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  copy: LandingCopy['footer'];
+  navCopy: LandingCopy['nav'];
+  onOpenPolicy?: (type: 'privacy' | 'terms') => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ copy, navCopy, onOpenPolicy }) => {
   const currentYear = new Date().getFullYear();
+
+  const handleBackToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <footer
-      className="bg-white border-t border-brand-border/80 text-brand-navy"
+      className="bg-white border-t border-[#E4ECE6] text-[#252D31]"
       aria-label="Site Footer"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 mb-12">
-          {/* Brand Info */}
-          <div className="lg:col-span-2 text-left space-y-4">
-            <Logo size="md" />
-            <p className="text-sm text-brand-muted max-w-sm leading-relaxed">
-              MediVault AI is an AI-powered personal healthcare platform designed to simplify
-              medical reports, facilitate family coordination, and support verified caregiver
-              assistance.
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-14">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-10">
+          {/* Brand Summary (Clean Prose, No Status Pill Clutter) */}
+          <div className="col-span-2 lg:col-span-5 text-left space-y-3.5">
+            <Logo variant="emerald" size="md" />
+            <p className="text-[13.5px] sm:text-sm text-[#53616A] max-w-md leading-[1.65]">
+              {copy.description}
             </p>
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-brand-600 bg-brand-50 border border-brand-200/70 px-3 py-1.5 rounded-xl">
-              <ShieldCheck className="w-4 h-4 text-brand-500" />
-              <span>Phase 1: Project Foundation &amp; Landing Page</span>
-            </div>
           </div>
 
-          {/* Column 1: Navigation */}
-          <div className="text-left space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy">
-              Navigation
-            </h4>
-            <ul className="space-y-2 text-sm text-brand-muted">
+          {/* Column 1: Navigate */}
+          <div className="col-span-1 lg:col-span-2 text-left space-y-3">
+            <h3 className="text-xs font-semibold text-[#252D31] tracking-wide">
+              {copy.colNav}
+            </h3>
+            <ul className="space-y-2 text-sm text-[#53616A]">
               <li>
-                <a href="#home" className="hover:text-brand-500 transition-colors">
-                  Home
+                <a href="#home" className="hover:text-[#075D30] transition-colors">
+                  {navCopy.home}
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-brand-500 transition-colors">
-                  Features
+                <a href="#features" className="hover:text-[#075D30] transition-colors">
+                  {navCopy.features}
                 </a>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-brand-500 transition-colors">
-                  How It Works
+                <a href="#how-it-works" className="hover:text-[#075D30] transition-colors">
+                  {navCopy.howItWorks}
                 </a>
               </li>
               <li>
-                <a href="#for-families" className="hover:text-brand-500 transition-colors">
-                  For Families
+                <a href="#security" className="hover:text-[#075D30] transition-colors">
+                  {navCopy.security}
                 </a>
               </li>
               <li>
-                <a href="#caregivers" className="hover:text-brand-500 transition-colors">
-                  Caregivers
+                <a href="#about" className="hover:text-[#075D30] transition-colors">
+                  {navCopy.about}
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 2: Platform & Vision */}
-          <div className="text-left space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy">
-              Platform Vision
-            </h4>
-            <ul className="space-y-2 text-sm text-brand-muted">
-              <li>
-                <a href="#about" className="hover:text-brand-500 transition-colors">
-                  About Project
-                </a>
-              </li>
-              <li>
-                <span className="text-slate-400">OCR Pipeline (Phase 2)</span>
-              </li>
-              <li>
-                <span className="text-slate-400">Nepali NLP (Phase 2)</span>
-              </li>
-              <li>
-                <span className="text-slate-400">Caregiver Vetting (Phase 3)</span>
-              </li>
+          {/* Column 2: Capabilities */}
+          <div className="col-span-1 lg:col-span-3 text-left space-y-3">
+            <h3 className="text-xs font-semibold text-[#252D31] tracking-wide">
+              {copy.colCapabilities}
+            </h3>
+            <ul className="space-y-2 text-sm text-[#53616A]">
+              {copy.capabilities.map((item) => (
+                <li key={item.label}>
+                  <a href={item.href} className="hover:text-[#075D30] transition-colors">
+                    {item.label}
+                  </a>
+                  {item.note && (
+                    <span className="text-xs text-[#78878E] ml-1.5">({item.note})</span>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 3: Architecture & Docs */}
-          <div className="text-left space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-navy">
-              Documentation
-            </h4>
-            <ul className="space-y-2 text-sm text-brand-muted">
+          {/* Column 3: Account & Legal */}
+          <div className="col-span-2 sm:col-span-1 lg:col-span-2 text-left space-y-3">
+            <h3 className="text-xs font-semibold text-[#252D31] tracking-wide">
+              {copy.colLegal}
+            </h3>
+            <ul className="space-y-2 text-sm text-[#53616A]">
               <li>
-                <span className="hover:text-brand-500 transition-colors cursor-pointer">
-                  Architecture Specs
-                </span>
+                <Link to="/auth/login" className="hover:text-[#075D30] transition-colors">
+                  {copy.signIn}
+                </Link>
               </li>
               <li>
-                <span className="hover:text-brand-500 transition-colors cursor-pointer">
-                  Database Schema
-                </span>
+                <Link to="/auth/register" className="hover:text-[#075D30] transition-colors">
+                  {copy.createAccount}
+                </Link>
               </li>
               <li>
-                <span className="hover:text-brand-500 transition-colors cursor-pointer">
-                  Feature Roadmap
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('privacy')}
+                  className="text-left hover:text-[#075D30] transition-colors cursor-pointer"
+                >
+                  {copy.privacyPolicy}
+                </button>
               </li>
               <li>
-                <span className="hover:text-brand-500 transition-colors cursor-pointer">
-                  API Health Status
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('terms')}
+                  className="text-left hover:text-[#075D30] transition-colors cursor-pointer"
+                >
+                  {copy.termsOfService}
+                </button>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Medical & Legal Disclaimer Banner */}
-        <div className="border-t border-slate-100 pt-8 pb-4 text-left">
-          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-xs text-brand-muted leading-relaxed">
-            <strong className="text-brand-navy font-semibold">
-              Medical Advice &amp; Operational Notice:
-            </strong>{' '}
-            MediVault AI is currently in Phase 1 (Project Foundation &amp; UI Demonstration).
-            AI-generated explanations are strictly informational summaries and must never be treated
-            as professional medical diagnosis, clinical advice, or treatment regimens. Always
-            consult qualified healthcare professionals regarding any medical condition or
-            prescription change.
-          </div>
-        </div>
-
-        {/* Bottom Bar: Copyright & Attribution */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-brand-muted gap-4">
-          <p>
-            &copy; {currentYear} MediVault AI. Academic Capstone &amp; Future Healthcare Platform.
+        {/* Calm Plain-Text Medical Disclaimer */}
+        <div className="border-t border-[#E8EFEA] pt-6 pb-5 text-left">
+          <p className="text-xs text-[#64737B] leading-relaxed max-w-5xl">
+            <strong className="font-semibold text-[#3C484E]">{copy.disclaimerStrong}</strong>{' '}
+            {copy.disclaimerBody}
           </p>
-          <div className="flex items-center gap-1">
-            <span>Built with</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-current inline" />
-            <span>for clearer, safer health management</span>
-          </div>
+        </div>
+
+        {/* Bottom Copyright & Back to Top */}
+        <div className="border-t border-[#EEF3EF] pt-5 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64737B] gap-3">
+          <p>
+            &copy; {currentYear} {copy.copyright}
+          </p>
+          <button
+            type="button"
+            onClick={handleBackToTop}
+            className="text-[#53616A] hover:text-[#075D30] font-medium transition-colors cursor-pointer"
+          >
+            {copy.backToTop}
+          </button>
         </div>
       </div>
     </footer>

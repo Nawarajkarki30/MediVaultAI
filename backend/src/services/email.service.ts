@@ -5,7 +5,7 @@ export interface DevEmailMessage {
   id: string;
   to: string;
   subject: string;
-  type: 'VERIFICATION' | 'PASSWORD_RESET';
+  type: 'VERIFICATION' | 'PASSWORD_RESET' | 'FAMILY_INVITATION';
   actionUrl: string;
   rawToken: string;
   sentAt: Date;
@@ -67,6 +67,46 @@ export class EmailService {
     }
 
     logger.info(`[EmailService] Password reset email queued for ${to} (Name: ${fullName})`);
+    return actionUrl;
+  }
+
+  /**
+   * Indicates whether an external production email delivery transport is configured.
+   * Currently MediVault AI uses an in-memory development/test outbox only.
+   */
+  isProductionTransportConfigured(): boolean {
+    return false;
+  }
+
+  /**
+   * Queue a family sharing invitation link in the development/test outbox.
+   * Never logs raw tokens.
+   */
+  async sendFamilySharingInvitationEmail(
+    to: string,
+    inviterName: string,
+    rawToken: string
+  ): Promise<string> {
+    const actionUrl = `${env.APP_URL}/family/invitations/accept?token=${rawToken}`;
+    const id = `mail-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+    const message: DevEmailMessage = {
+      id,
+      to,
+      subject: `${inviterName} shared health documents with you on MediVault AI`,
+      type: 'FAMILY_INVITATION',
+      actionUrl,
+      rawToken,
+      sentAt: new Date(),
+    };
+
+    devOutbox.push(message);
+
+    if (devOutbox.length > 100) {
+      devOutbox.shift();
+    }
+
+    logger.info(`[EmailService] Family sharing invitation queued in dev outbox for ${to}`);
     return actionUrl;
   }
 

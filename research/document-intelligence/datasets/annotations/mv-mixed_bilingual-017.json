@@ -1,0 +1,71 @@
+{
+  "document_id": "mv-mixed_bilingual-017",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "ne",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "त्रिवि शिक्षण अस्पताल (T.U. Teaching Hospital Diagnostic Center)",
+  "report_date": "2026-10-24",
+  "patient_identifier": "PAT-57449",
+  "lab_results": [
+    {
+      "test_name_raw": "WBC Count",
+      "test_name_normalized": "WBC",
+      "extracted_numerical_value_raw": "6.4",
+      "extracted_numerical_value": 6.4,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "4.0 - 11.0",
+      "reference_low": 4.0,
+      "reference_high": 11.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hemoglobin",
+      "test_name_normalized": "Hemoglobin",
+      "extracted_numerical_value_raw": "15.1",
+      "extracted_numerical_value": 15.1,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "13.0 - 17.0",
+      "reference_low": 13.0,
+      "reference_high": 17.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hematocrit",
+      "test_name_normalized": "Hematocrit",
+      "extracted_numerical_value_raw": "48.2",
+      "extracted_numerical_value": 48.2,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "38.0 - 50.0",
+      "reference_low": 38.0,
+      "reference_high": 50.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Levothyroxine Sodium",
+      "medication_name_normalized": "Levothyroxine",
+      "strength_raw": "50 mcg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Take 1 tablet in the morning on an empty stomach",
+      "frequency_raw": "QAM",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

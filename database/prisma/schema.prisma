@@ -60,6 +60,26 @@ enum DocumentAuditEventType {
   DOCUMENT_PURGED
   DOCUMENT_ACCESS_DENIED
   MALWARE_DETECTED
+  INTELLIGENCE_REQUESTED
+  INTELLIGENCE_COMPLETED
+  INTELLIGENCE_FAILED
+  INTELLIGENCE_CANCELLED
+  INTELLIGENCE_REVIEW_SAVED
+}
+
+/// Document intelligence processing lifecycle status.
+enum IntelligenceJobStatus {
+  NOT_REQUESTED
+  QUEUED
+  PROCESSING
+  REVIEW_REQUIRED
+  FAILED
+  CANCELLED
+}
+
+/// Permitted local document intelligence engines.
+enum IntelligenceEngine {
+  LOCAL_HYBRID_V1
 }
 
 /// User account entity.
@@ -78,6 +98,12 @@ model User {
   verificationTokens   VerificationToken[]
   passwordResetTokens  PasswordResetToken[]
   medicalDocuments     MedicalDocument[]
+
+  // Phase 3 Family Sharing Relations
+  patientInvitations   FamilySharingInvitation[] @relation("PatientInvitations")
+  acceptedInvitations  FamilySharingInvitation[] @relation("AcceptedInvitations")
+  patientGrants        FamilySharingGrant[]      @relation("PatientGrants")
+  recipientGrants      FamilySharingGrant[]      @relation("RecipientGrants")
 
   @@map("users")
 }
@@ -157,6 +183,13 @@ model MedicalDocument {
   owner            User                    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   storageMetadata  DocumentStorageMetadata?
   auditEvents      DocumentAuditEvent[]
+  intelligenceJobs DocumentIntelligenceJob[]
+  intelligenceResults DocumentIntelligenceResult[]
+  reviewRevisions  DocumentReviewRevision[]
+
+  // Phase 3 Family Sharing Relations
+  invitationDocuments FamilySharingInvitationDocument[]
+  documentGrants      FamilySharingDocumentGrant[]
 
   @@index([ownerId])
   @@index([ownerId, deletedAt])
@@ -209,3 +242,236 @@ model DocumentAuditEvent {
   @@index([timestamp])
   @@map("document_audit_events")
 }
+
+/// Document intelligence processing job tracking.
+model DocumentIntelligenceJob {
+  id           String                @id @default(uuid())
+  documentId   String
+  status       IntelligenceJobStatus @default(NOT_REQUESTED)
+  engine       IntelligenceEngine    @default(LOCAL_HYBRID_V1)
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  document     MedicalDocument       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  result       DocumentIntelligenceResult?
+
+  @@index([documentId])
+  @@index([status])
+  @@map("document_intelligence_jobs")
+}
+
+/// AES-256-GCM encrypted document intelligence extraction results.
+/// Zero plaintext PHI in PostgreSQL.
+model DocumentIntelligenceResult {
+  id               String                  @id @default(uuid())
+  jobId            String                  @unique
+  documentId       String
+  schemaVersion    Int                     @default(1)
+  encryptedPayload String                  // Base64 AES-256-GCM encrypted structured clinical JSON
+  encryptedDek     String                  // Base64 wrapped DEK
+  dekNonce         String                  // Base64 DEK nonce
+  dekAuthTag       String                  // Base64 DEK auth tag
+  payloadNonce     String                  // Base64 payload nonce
+  payloadAuthTag   String                  // Base64 payload auth tag
+  summaryJson      String                  // Safe non-sensitive metrics: field counts, timing, engine, status (NO PHI)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  job              DocumentIntelligenceJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  document         MedicalDocument         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("document_intelligence_results")
+}
+
+/// Patient-confirmed review revisions with optimistic concurrency.
+/// Zero plaintext PHI in PostgreSQL.
+model DocumentReviewRevision {
+  id                String          @id @default(uuid())
+  documentId        String
+  revisionNumber    Int             // Monotonically increasing revision counter per document
+  editorId          String          // User ID of reviewer
+  encryptedChanges  String          // Base64 AES-256-GCM encrypted patient corrections
+  encryptedDek      String          // Base64 wrapped DEK
+  dekNonce          String          // Base64 DEK nonce
+  dekAuthTag        String          // Base64 DEK auth tag
+  payloadNonce      String          // Base64 payload nonce
+  payloadAuthTag    String          // Base64 payload auth tag
+  changeSummaryJson String          // Counts of edited fields, timestamp (NO PHI)
+  createdAt         DateTime        @default(now())
+
+  document          MedicalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, revisionNumber])
+  @@index([documentId])
+  @@map("document_review_revisions")
+}
+
+// ============================================================================
+// Phase 3: Patient Family Sharing & Access Control Models (Screen 04 Checkpoint 2)
+// ============================================================================
+
+/// Granular permission level granted to a family member.
+enum SharingPermissionLevel {
+  VIEW_ONLY          // In-browser preview & structured summary only; raw file download prohibited
+  VIEW_AND_DOWNLOAD  // In-browser preview and decrypted file attachment download permitted
+}
+
+/// Status lifecycle for an outstanding family invitation.
+enum SharingInvitationStatus {
+  PENDING    // Token generated, awaiting recipient acceptance (ZERO access granted)
+  ACCEPTED   // Token successfully redeemed by verified recipient
+  DECLINED   // Explicitly declined by verified recipient (ZERO access granted)
+  CANCELLED  // Cancelled by patient prior to acceptance
+  EXPIRED    // 7-day token validity window lapsed
+  REVOKED    // Revoked after creation
+}
+
+/// Status lifecycle for an active family sharing grant.
+enum SharingGrantStatus {
+  ACTIVE   // Valid access active and within expiration window
+  REVOKED  // Explicitly terminated by the patient (denies all future & in-progress transfers)
+  EXPIRED  // Expiration timestamp has lapsed
+}
+
+/// Granular audit event classifications for family sharing actions.
+enum SharingAuditEventType {
+  INVITATION_CREATED
+  INVITATION_CANCELLED
+  INVITATION_EXPIRED
+  INVITATION_ACCEPTED
+  INVITATION_DECLINED
+  GRANT_ACTIVATED
+  PERMISSIONS_UPDATED
+  GRANT_REVOKED
+  DOCUMENT_ACCESSED
+}
+
+/// Secure invitation record dispatched by a patient.
+/// Starts as PENDING. Zero active grants exist until accepted.
+model FamilySharingInvitation {
+  id                String                  @id @default(uuid())
+  patientId         String                  // ID of patient issuing the invitation
+  recipientEmail    String                  // Intended recipient's verified email address (case-insensitive)
+  relationship      String?                 // Informational kinship label (e.g. "Mother")
+  invitationNote    String?                 // Privacy-safe personal note (max 250 chars)
+  tokenHash         String                  @unique // SHA-256 hash of high-entropy 256-bit token (never raw token)
+  status            SharingInvitationStatus @default(PENDING)
+  permissionLevel   SharingPermissionLevel  @default(VIEW_ONLY)
+  tokenExpiresAt    DateTime                // Invitation link expiration (strictly 7 days)
+  grantDurationDays Int                     @default(30) // Intended access duration upon acceptance
+  acceptedAt        DateTime?
+  acceptedByUserId  String?                 // Linked User ID upon successful acceptance
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  // Relations
+  patient           User                    @relation("PatientInvitations", fields: [patientId], references: [id], onDelete: Cascade)
+  acceptedByUser    User?                   @relation("AcceptedInvitations", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+  documents         FamilySharingInvitationDocument[]
+  grant             FamilySharingGrant?
+
+  @@index([patientId])
+  @@index([recipientEmail])
+  @@index([tokenHash])
+  @@index([status])
+  @@index([tokenExpiresAt])
+  @@map("family_sharing_invitations")
+}
+
+/// Specific document IDs bound to an invitation before acceptance.
+model FamilySharingInvitationDocument {
+  id           String                  @id @default(uuid())
+  invitationId String
+  documentId   String
+  createdAt    DateTime                @default(now())
+
+  invitation   FamilySharingInvitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  document     MedicalDocument         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([invitationId, documentId])
+  @@index([invitationId])
+  @@index([documentId])
+  @@map("family_sharing_invitation_documents")
+}
+
+/// Active access authorization between patient and verified family member.
+/// Exists only after successful recipient acceptance.
+/// Multiple independent grants per patient-recipient pair are supported.
+model FamilySharingGrant {
+  id              String                 @id @default(uuid())
+  patientId       String                 // Patient granting access
+  recipientUserId String                 // Verified user receiving access
+  invitationId    String                 @unique // Originating invitation (1:1 with invitation)
+  status          SharingGrantStatus     @default(ACTIVE)
+  permissionLevel SharingPermissionLevel @default(VIEW_ONLY)
+  relationship    String?                // Copied from invitation
+  expiresAt       DateTime               // Access expiration timestamp (acceptedAt + grantDurationDays)
+  revokedAt       DateTime?              // Timestamp if revoked early
+  revokedReason   String?                // Optional reason for audit log
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  // Relations
+  patient         User                   @relation("PatientGrants", fields: [patientId], references: [id], onDelete: Cascade)
+  recipientUser   User                   @relation("RecipientGrants", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  invitation      FamilySharingInvitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  documents       FamilySharingDocumentGrant[]
+  auditLogs       FamilySharingAuditLog[]
+
+  @@index([patientId])
+  @@index([recipientUserId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([patientId, recipientUserId, status])
+  @@map("family_sharing_grants")
+}
+
+/// Specific medical documents authorized under an active grant.
+model FamilySharingDocumentGrant {
+  id         String             @id @default(uuid())
+  grantId    String
+  documentId String
+  createdAt  DateTime           @default(now())
+
+  grant      FamilySharingGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  document   MedicalDocument    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([grantId, documentId])
+  @@index([grantId])
+  @@index([documentId])
+  @@map("family_sharing_document_grants")
+}
+
+/// Cryptographically chained tamper-evident audit log for sharing operations.
+/// Zero plaintext medical content, raw tokens, or encryption keys.
+model FamilySharingAuditLog {
+  id             String                @id @default(uuid())
+  grantId        String?
+  invitationId   String?
+  patientId      String
+  actorUserId    String
+  action         SharingAuditEventType
+  documentId     String?
+  ipAddress      String?
+  userAgent      String?
+  details        String?               // Safe structured JSON or notes (NO PHI or secrets)
+  sequenceNumber Int                   // Monotonically increasing sequence per patient
+  previousHash   String?               // SHA-256 hash of previous audit record in chain
+  recordHash     String                // SHA-256(sequenceNumber + previousHash + patientId + actorUserId + action + timestamp + details)
+  timestamp      DateTime              @default(now())
+
+  grant          FamilySharingGrant?   @relation(fields: [grantId], references: [id], onDelete: SetNull)
+
+  @@index([patientId])
+  @@index([actorUserId])
+  @@index([grantId])
+  @@index([invitationId])
+  @@index([action])
+  @@index([timestamp])
+  @@map("family_sharing_audit_logs")
+}
+

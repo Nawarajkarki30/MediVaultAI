@@ -1,0 +1,83 @@
+{
+  "viewportsTested": [
+    {
+      "viewport": "320px-mobile-small",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "375px-mobile-se",
+      "width": 375,
+      "height": 667,
+      "scrollWidth": 375,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "390px-mobile-iphone13",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "430px-mobile-promax",
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "440px-mobile-large",
+      "width": 440,
+      "height": 956,
+      "scrollWidth": 440,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "768px-tablet-ipad",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "1024px-tablet-landscape",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "1440px-desktop-laptop",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "hasOverflow": false
+    },
+    {
+      "viewport": "1920px-desktop-fhd",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "hasOverflow": false
+    }
+  ],
+  "overflowPassed": true,
+  "consoleErrors": [],
+  "screenshotsCaptured": [
+    "screen05-desktop-1440px-review.png",
+    "screen05-desktop-1440px-decline-modal.png",
+    "screen05-desktop-1440px-accepted.png",
+    "screen05-desktop-1440px-declined.png",
+    "screen05-desktop-1440px-invalid.png",
+    "screen05-mobile-390px-review.png",
+    "screen05-mobile-390px-decline-modal.png",
+    "screen05-mobile-390px-accepted.png",
+    "screen05-mobile-390px-declined.png",
+    "screen05-desktop-nepali-review.png"
+  ],
+  "touchTargetsPassed": true,
+  "timestamp": "2026-11-03T10:35:46.129Z"
+}

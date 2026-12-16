@@ -27,6 +27,12 @@ export interface CreateTokenData {
   expiresAt: Date;
 }
 
+export type AtomicTokenConsumptionResult =
+  | { status: 'CONSUMED'; user: User }
+  | { status: 'NOT_FOUND' }
+  | { status: 'ALREADY_USED' }
+  | { status: 'EXPIRED' };
+
 export interface IAuthRepository {
   findUserByEmail(email: string): Promise<User | null>;
   findUserById(id: string): Promise<User | null>;
@@ -42,10 +48,19 @@ export interface IAuthRepository {
   createVerificationToken(data: CreateTokenData): Promise<VerificationToken>;
   findVerificationToken(tokenHash: string): Promise<(VerificationToken & { user: User }) | null>;
   markVerificationTokenUsed(id: string): Promise<void>;
+  consumeVerificationTokenAtomically(
+    tokenHash: string,
+    now?: Date
+  ): Promise<AtomicTokenConsumptionResult>;
 
   createPasswordResetToken(data: CreateTokenData): Promise<PasswordResetToken>;
   findPasswordResetToken(tokenHash: string): Promise<(PasswordResetToken & { user: User }) | null>;
   markPasswordResetTokenUsed(id: string): Promise<void>;
+  consumePasswordResetTokenAtomically(
+    tokenHash: string,
+    newPasswordHash: string,
+    now?: Date
+  ): Promise<AtomicTokenConsumptionResult>;
 }
 
 /**
@@ -148,6 +163,47 @@ export class PrismaAuthRepository implements IAuthRepository {
     });
   }
 
+  async consumeVerificationTokenAtomically(
+    tokenHash: string,
+    now: Date = new Date()
+  ): Promise<AtomicTokenConsumptionResult> {
+    // Single-statement SQL conditional UPDATE guarantees row-level atomicity in PostgreSQL
+    // without interactive transaction pool starvation under burst concurrency.
+    const claimed = await prisma.verificationToken.updateMany({
+      where: {
+        tokenHash,
+        usedAt: null,
+        expiresAt: { gt: now },
+      },
+      data: { usedAt: now },
+    });
+
+    const record = await prisma.verificationToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!record) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    if (claimed.count === 0) {
+      if (record.usedAt !== null) {
+        return { status: 'ALREADY_USED' };
+      }
+      return { status: 'EXPIRED' };
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: record.userId },
+      data: {
+        emailVerifiedAt: record.user.emailVerifiedAt ?? now,
+      },
+    });
+
+    return { status: 'CONSUMED', user: updatedUser };
+  }
+
   async createPasswordResetToken(data: CreateTokenData): Promise<PasswordResetToken> {
     return prisma.passwordResetToken.create({
       data: {
@@ -172,6 +228,50 @@ export class PrismaAuthRepository implements IAuthRepository {
       where: { id },
       data: { usedAt: new Date() },
     });
+  }
+
+  async consumePasswordResetTokenAtomically(
+    tokenHash: string,
+    newPasswordHash: string,
+    now: Date = new Date()
+  ): Promise<AtomicTokenConsumptionResult> {
+    const claimed = await prisma.passwordResetToken.updateMany({
+      where: {
+        tokenHash,
+        usedAt: null,
+        expiresAt: { gt: now },
+      },
+      data: { usedAt: now },
+    });
+
+    const record = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!record) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    if (claimed.count === 0) {
+      if (record.usedAt !== null) {
+        return { status: 'ALREADY_USED' };
+      }
+      return { status: 'EXPIRED' };
+    }
+
+    const [updatedUser] = await prisma.$transaction([
+      prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash: newPasswordHash },
+      }),
+      prisma.session.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+    ]);
+
+    return { status: 'CONSUMED', user: updatedUser };
   }
 }
 
@@ -315,6 +415,31 @@ export class InMemoryAuthRepository implements IAuthRepository {
     }
   }
 
+  async consumeVerificationTokenAtomically(
+    tokenHash: string,
+    now: Date = new Date()
+  ): Promise<AtomicTokenConsumptionResult> {
+    for (const token of this.verificationTokens.values()) {
+      if (token.tokenHash === tokenHash) {
+        const user = this.users.get(token.userId);
+        if (!user) return { status: 'NOT_FOUND' };
+        if (token.usedAt !== null) return { status: 'ALREADY_USED' };
+        if (now > token.expiresAt) return { status: 'EXPIRED' };
+
+        // Synchronous single-event-loop mutation prevents concurrent race in memory too
+        token.usedAt = now;
+        const updated: User = {
+          ...user,
+          emailVerifiedAt: user.emailVerifiedAt ?? now,
+          updatedAt: now,
+        };
+        this.users.set(user.id, updated);
+        return { status: 'CONSUMED', user: { ...updated } };
+      }
+    }
+    return { status: 'NOT_FOUND' };
+  }
+
   async createPasswordResetToken(data: CreateTokenData): Promise<PasswordResetToken> {
     const id = `rtok-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const token: PasswordResetToken = {
@@ -347,6 +472,37 @@ export class InMemoryAuthRepository implements IAuthRepository {
     if (token) {
       token.usedAt = new Date();
     }
+  }
+
+  async consumePasswordResetTokenAtomically(
+    tokenHash: string,
+    newPasswordHash: string,
+    now: Date = new Date()
+  ): Promise<AtomicTokenConsumptionResult> {
+    for (const token of this.passwordResetTokens.values()) {
+      if (token.tokenHash === tokenHash) {
+        const user = this.users.get(token.userId);
+        if (!user) return { status: 'NOT_FOUND' };
+        if (token.usedAt !== null) return { status: 'ALREADY_USED' };
+        if (now > token.expiresAt) return { status: 'EXPIRED' };
+
+        token.usedAt = now;
+        const updated: User = {
+          ...user,
+          passwordHash: newPasswordHash,
+          updatedAt: now,
+        };
+        this.users.set(user.id, updated);
+
+        for (const session of this.sessions.values()) {
+          if (session.userId === user.id && !session.revokedAt) {
+            session.revokedAt = now;
+          }
+        }
+        return { status: 'CONSUMED', user: { ...updated } };
+      }
+    }
+    return { status: 'NOT_FOUND' };
   }
 
   clear(): void {

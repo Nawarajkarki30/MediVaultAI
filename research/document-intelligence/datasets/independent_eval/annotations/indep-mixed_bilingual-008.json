@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-mixed_bilingual-008",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u0917\u0923\u094d\u0921\u0915\u0940 \u0938\u094d\u0935\u093e\u0938\u094d\u0925\u094d\u092f \u0935\u093f\u091c\u094d\u091e\u093e\u0928 \u092a\u094d\u0930\u0924\u093f\u0937\u094d\u0920\u093e\u0928 (Gandaki Academy of Health Sciences)",
+  "report_date": "2026-11-19",
+  "patient_identifier": "UHID-554819",
+  "lab_results": [
+    {
+      "test_name_raw": "HbA1c (Glycated Hemoglobin)",
+      "test_name_normalized": "HbA1c",
+      "extracted_numerical_value_raw": "7.6",
+      "extracted_numerical_value": 7.6,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "4.0 - 5.6",
+      "reference_low": 4.0,
+      "reference_high": 5.6,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Fasting Blood Sugar",
+      "test_name_normalized": "Glucose Fasting",
+      "extracted_numerical_value_raw": "83.5",
+      "extracted_numerical_value": 83.5,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "70 - 99",
+      "reference_low": 70.0,
+      "reference_high": 99.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Postprandial Blood Sugar",
+      "test_name_normalized": "Glucose PP",
+      "extracted_numerical_value_raw": "133.3",
+      "extracted_numerical_value": 133.3,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 140",
+      "reference_low": null,
+      "reference_high": 140.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Salbutamol Inhaler",
+      "medication_name_normalized": "Salbutamol",
+      "strength_raw": "100 mcg",
+      "dosage_quantity": 100.0,
+      "dosage_unit": "mcg",
+      "instructions_as_written": "Inhale 2 puffs every 4-6 hours as needed for wheeze",
+      "frequency_raw": "PRN",
+      "route": "inhalation",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

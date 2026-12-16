@@ -48,25 +48,25 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="invite-modal-title"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-brand-border overflow-hidden z-10 flex flex-col">
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#DCE5DF] overflow-hidden z-10 flex flex-col text-left">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7EFEA] bg-[#FAFDFB]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/80 flex items-center justify-center text-brand-600">
-              <Users className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-[#EAF5EC] border border-[#CFE3D6] flex items-center justify-center text-[#075D30]">
+              <Users className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="invite-modal-title" className="text-base font-bold text-navy-950">
+              <h3 id="invite-modal-title" className="text-base font-bold text-[#1E272B]">
                 {t.inviteFamilyTitle}
               </h3>
-              <p className="text-xs text-slate-500">{t.inviteFamilySubtitle}</p>
+              <p className="text-xs text-[#64737B]">{t.inviteFamilySubtitle}</p>
             </div>
           </div>
 
@@ -75,7 +75,7 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.closeModal}
-            className="p-2 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2 rounded-xl text-[#687880] hover:text-[#1E272B] hover:bg-[#EFF5F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 min-h-[40px] min-w-[40px] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -83,16 +83,16 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 flex items-start gap-2.5 text-xs text-amber-900">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed">
-              Demonstration interface. Real invitation emails and cryptographic token permissions
-              will activate in Phase 3.
+          <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F8F5] border border-[#DCE8E0] flex items-start gap-2.5 text-xs text-[#44545B]">
+            <AlertCircle className="w-4 h-4 text-[#076839] shrink-0 mt-0.5" />
+            <p className="text-[11.5px] leading-relaxed">
+              Quick preview invitation dialog. Visit Family Sharing for full per-document
+              permissions, expiry dates, and revocation controls.
             </p>
           </div>
 
           <div>
-            <label htmlFor="fam-name" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="fam-name" className="block text-xs font-semibold text-[#2D3A40] mb-1">
               {t.inviteNameLabel}
             </label>
             <input
@@ -102,12 +102,12 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Maya Sharma"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 focus:outline-hidden focus:ring-2 focus:ring-brand-500 bg-slate-50/40"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4DFD7] text-xs text-[#1E272B] focus:outline-none focus:ring-2 focus:ring-[#078353]/25 focus:border-[#078353] bg-white"
             />
           </div>
 
           <div>
-            <label htmlFor="fam-rel" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="fam-rel" className="block text-xs font-semibold text-[#2D3A40] mb-1">
               {t.inviteRelationLabel}
             </label>
             <input
@@ -117,41 +117,39 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
               value={relationship}
               onChange={(e) => setRelationship(e.target.value)}
               placeholder="e.g. Mother / आमा"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 focus:outline-hidden focus:ring-2 focus:ring-brand-500 bg-slate-50/40"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4DFD7] text-xs text-[#1E272B] focus:outline-none focus:ring-2 focus:ring-[#078353]/25 focus:border-[#078353] bg-white"
             />
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-1">
+            <span className="block text-xs font-semibold text-[#2D3A40] mb-1">
               Access Permissions
             </span>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-700">View Shared Reports Only</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                Default
-              </span>
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#FAFDFB] border border-[#E2EAE5] flex items-center justify-between text-xs">
+              <span className="font-medium text-[#252D31]">View Shared Reports Only</span>
+              <span className="text-[11px] font-semibold text-[#076839]">Default</span>
             </div>
           </div>
 
           {sentSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Simulated invitation sent to {name}!</span>
+            <div className="p-3 rounded-xl bg-[#EAF5EC] border border-[#CFE3D6] text-[#075D30] text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#076839] shrink-0" />
+              <span>Simulated invitation sent to {name}.</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors min-h-[40px]"
+              className="px-4 h-10 rounded-xl text-xs font-semibold text-[#53616A] hover:bg-[#EFF5F1] transition-colors"
             >
               {t.closeModal}
             </button>
             <button
               type="submit"
               disabled={sentSuccess}
-              className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 transition-colors disabled:opacity-60 shadow-xs min-h-[40px]"
+              className="px-5 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054B26] transition-colors disabled:opacity-60 shadow-sm"
             >
               {t.inviteSubmit}
             </button>

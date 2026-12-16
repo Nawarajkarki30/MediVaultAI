@@ -1,0 +1,84 @@
+{
+  "document_id": "mv-mixed_bilingual-014",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "ne",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "शुक्रराज ट्रपिकल तथा सरुवा रोग अस्पताल (Teku Hospital Diagnostics)",
+  "report_date": "2026-10-25",
+  "patient_identifier": "PAT-35374",
+  "lab_results": [
+    {
+      "test_name_raw": "LDL Cholesterol",
+      "test_name_normalized": "LDL",
+      "extracted_numerical_value_raw": "99.7",
+      "extracted_numerical_value": 99.7,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 130",
+      "reference_low": null,
+      "reference_high": 130.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Triglycerides",
+      "test_name_normalized": "Triglycerides",
+      "extracted_numerical_value_raw": "124.6",
+      "extracted_numerical_value": 124.6,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 150",
+      "reference_low": null,
+      "reference_high": 150.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "HDL Cholesterol",
+      "test_name_normalized": "HDL",
+      "extracted_numerical_value_raw": "41.8",
+      "extracted_numerical_value": 41.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "> 40",
+      "reference_low": 40.0,
+      "reference_high": null,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Atorvastatin Calcium",
+      "medication_name_normalized": "Atorvastatin",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet at bedtime",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Metformin HCl",
+      "medication_name_normalized": "Metformin",
+      "strength_raw": "850 mg",
+      "dosage_quantity": 850.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet twice daily with meals",
+      "frequency_raw": "BID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

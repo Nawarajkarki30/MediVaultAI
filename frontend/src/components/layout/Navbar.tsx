@@ -1,31 +1,162 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowRight, LogIn } from 'lucide-react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Menu,
+  X,
+  ArrowRight,
+  LayoutDashboard,
+  LogOut,
+  Globe,
+  ChevronDown,
+  Check,
+} from 'lucide-react';
 import { Logo } from '../common/Logo';
-import { Button } from '../common/Button';
-import { NAV_ITEMS } from '../../lib/constants';
+import { AuthContext } from '../../contexts/AuthContext';
+import {
+  LANDING_TRANSLATIONS,
+  LandingLanguage,
+} from '../../data/landingTranslations';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  variant?: 'landing' | 'auth';
+  language?: LandingLanguage;
+  onLanguageChange?: (lang: LandingLanguage) => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  variant = 'landing',
+  language = 'en',
+  onLanguageChange,
+}) => {
+  const auth = useContext(AuthContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuthenticated = Boolean(auth?.isAuthenticated && auth?.user);
+  const dashboardPath =
+    auth?.user?.role === 'FAMILY_MEMBER' ? '/family/shared-with-me' : '/patient/dashboard';
+
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeAnchor, setActiveAnchor] = useState<string>('#home');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
+  const langTriggerRef = useRef<HTMLButtonElement>(null);
+  const langOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // Monitor scroll for subtle sticky navbar blur
+  const copy = LANDING_TRANSLATIONS[language];
+  const isAuthVariant = variant === 'auth';
+
+  const landingNavItems = [
+    { id: '#home', label: copy.nav.home, href: '#home' },
+    { id: '#features', label: copy.nav.features, href: '#features' },
+    { id: '#how-it-works', label: copy.nav.howItWorks, href: '#how-it-works' },
+    { id: '#security', label: copy.nav.security, href: '#security' },
+    { id: '#about', label: copy.nav.about, href: '#about' },
+  ];
+
+  const resolveHref = (anchorHref: string) =>
+    location.pathname === '/' ? anchorHref : `/${anchorHref}`;
+
+  // Scroll tracking for sticky header treatment and active section underline (in true DOM order)
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 16);
+
+      if (location.pathname !== '/' || isAuthVariant) return;
+
+      if (window.scrollY < 24) {
+        setActiveAnchor('#home');
+        return;
+      }
+
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48
+      ) {
+        setActiveAnchor('#about');
+        return;
+      }
+
+      // Reverse visual order on the page: Hero (#home) -> Features (#features) -> Security (#security) -> How It Works (#how-it-works) -> About (#about)
+      const orderedSectionIds = ['about', 'how-it-works', 'security', 'features', 'home'];
+      const activationLine = 148;
+      for (const id of orderedSectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= activationLine) {
+          setActiveAnchor(`#${id}`);
+          break;
+        }
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [location.pathname, isAuthVariant]);
 
-  // Close mobile menu on Escape key press
+  // Close language dropdown on outside click or Escape
   useEffect(() => {
+    if (!isLangMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsLangMenuOpen(false);
+      }
+    };
+
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsLangMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [isLangMenuOpen]);
+
+  // Focus management, Tab trap, and Escape dismissal when mobile drawer is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.key === 'Escape' || event.key === 'Esc') && isMobileMenuOpen) {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
         setIsMobileMenuOpen(false);
         menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === 'Tab' && mobileMenuRef.current) {
+        const focusable = Array.from(
+          mobileMenuRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -45,146 +176,375 @@ export const Navbar: React.FC = () => {
     };
   }, [isMobileMenuOpen]);
 
+  const handleLogout = async () => {
+    setIsMobileMenuOpen(false);
+    if (auth?.logout) {
+      await auth.logout();
+    }
+    navigate('/auth/login', { replace: true });
+  };
+
+  // Unified Warm Ivory + Deep Emerald Public & Auth Header
+  const mobileDrawer =
+    isMobileMenuOpen && typeof document !== 'undefined'
+      ? createPortal(
+          <div className="lg:hidden landing-theme">
+            <div
+              className="fixed inset-0 z-40 bg-[#1B2620]/40 backdrop-blur-sm animate-fade-in"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              ref={mobileMenuRef}
+              className="fixed top-0 right-0 bottom-0 z-50 h-dvh min-h-screen w-[84%] max-w-sm bg-[#FEFDFB] p-6 shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-[#E5EBE7]"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile Navigation"
+            >
+              <div>
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between pb-5 border-b border-[#E5EBE7]">
+                  <Logo variant="emerald" size="sm" />
+                  <button
+                    ref={closeButtonRef}
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      menuButtonRef.current?.focus();
+                    }}
+                    className="p-2 text-[#53616A] hover:text-[#252D31] rounded-full hover:bg-[#EAF5EC] min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    aria-label="Close menu"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Drawer Links */}
+                <nav className="flex flex-col gap-1 pt-5" aria-label="Mobile Menu Links">
+                  {landingNavItems.map((item) => {
+                    const isCurrent = activeAnchor === item.id;
+                    return (
+                      <a
+                        key={item.id}
+                        href={resolveHref(item.href)}
+                        onClick={() => {
+                          setActiveAnchor(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={`px-4 py-3 text-[15px] rounded-xl transition-colors min-h-[44px] flex items-center justify-between ${
+                          isCurrent
+                            ? 'bg-[#EAF5EC] text-[#075D30] font-semibold'
+                            : 'text-[#252D31] font-medium hover:bg-[#F2F7F3] hover:text-[#075D30]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                      </a>
+                    );
+                  })}
+                </nav>
+
+                {/* Mobile Language Switcher */}
+                {onLanguageChange && (
+                  <div className="mt-6 pt-5 border-t border-[#E5EBE7]">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#53616A] mb-2.5 px-1">
+                      Language / भाषा
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onLanguageChange('en')}
+                        className={`py-2.5 px-3 rounded-full text-xs font-semibold border min-h-[42px] transition-colors ${
+                          language === 'en'
+                            ? 'bg-[#EAF5EC] border-[#078353] text-[#075D30]'
+                            : 'bg-white border-[#D7E0DA] text-[#53616A]'
+                        }`}
+                      >
+                        English (EN)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onLanguageChange('ne')}
+                        className={`py-2.5 px-3 rounded-full text-xs font-semibold border min-h-[42px] transition-colors ${
+                          language === 'ne'
+                            ? 'bg-[#EAF5EC] border-[#078353] text-[#075D30]'
+                            : 'bg-white border-[#D7E0DA] text-[#53616A]'
+                        }`}
+                      >
+                        नेपाली (NP)
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Drawer Auth Actions */}
+              <div className="pt-5 border-t border-[#E5EBE7] flex flex-col gap-3">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to={dashboardPath}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-landing-cta"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      <span>{copy.nav.dashboard}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full rounded-full border border-[#366F51]/60 bg-white text-[#252D31] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 hover:bg-[#F3F8F4]"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>{copy.nav.logOut}</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/auth/login"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full rounded-full border border-[#366F51]/65 bg-white text-[#252D31] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center hover:bg-[#F3F8F4] transition-colors"
+                    >
+                      {copy.nav.logIn}
+                    </Link>
+                    <Link
+                      to="/auth/register"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-landing-cta"
+                    >
+                      <span>{copy.nav.createAccount}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-        isScrolled
-          ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-brand-border/70 py-3'
-          : 'bg-[#F8FBFF]/80 backdrop-blur-sm border-b border-transparent py-4'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center justify-between" aria-label="Main Navigation">
-          {/* Left: Brand Logo */}
-          <div className="flex-shrink-0">
-            <Logo size="md" />
-          </div>
-
-          {/* Center: Desktop Navigation Links (Switches at lg: 1024px to prevent tablet overflow) */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="px-3.5 py-2.5 text-sm font-medium text-brand-muted hover:text-brand-500 rounded-lg hover:bg-brand-50/70 transition-colors focus-visible:outline-brand-500 min-h-[44px] flex items-center"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Right: CTA / Auth Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="md"
-              to="/auth/login"
-              className="border-slate-300 text-brand-navy hover:border-brand-500 hover:text-brand-500 font-medium px-4 py-2 text-sm rounded-xl min-h-[44px]"
-            >
-              Log in
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              to="/auth/register"
-              className="bg-brand-500 text-white hover:bg-brand-600 font-medium px-4 py-2 text-sm rounded-xl shadow-sm min-h-[44px]"
-            >
-              Sign up
-            </Button>
-          </div>
-
-          {/* Mobile & Tablet Menu Hamburger Toggle */}
-          <div className="flex lg:hidden">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-brand-navy hover:text-brand-500 rounded-xl hover:bg-brand-100/50 focus-visible:outline-brand-500 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-expanded={isMobileMenuOpen}
-              aria-label={isMobileMenuOpen ? 'Close main menu' : 'Open main menu'}
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      {/* Mobile Drawer Navigation Backdrop */}
-      {isMobileMenuOpen && (
+    <>
+      <header
+        className={`sticky top-0 z-40 w-full transition-all duration-200 relative ${
+          isScrolled
+            ? 'py-2.5 border-b border-[#E5EBE7]/90 shadow-[0_2px_14px_rgba(20,45,32,0.04)]'
+            : 'py-3.5 border-b border-transparent'
+        }`}
+      >
+        {/* Dedicated background layer so fixed-position portal/children are never trapped */}
         <div
-          className="fixed inset-0 z-40 bg-brand-navy/30 backdrop-blur-sm lg:hidden animate-fade-in"
-          onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 -z-10 transition-all duration-200 ${
+            isScrolled ? 'bg-[#FEFDFB]/95 backdrop-blur-md' : 'bg-[#FEFDFB]/85 backdrop-blur-sm'
+          }`}
         />
-      )}
 
-      {/* Mobile Navigation Drawer */}
-      {isMobileMenuOpen && (
-        <div
-          ref={mobileMenuRef}
-          className="fixed top-0 right-0 z-50 h-full w-4/5 max-w-sm bg-white p-6 shadow-2xl transition-all duration-300 ease-in-out lg:hidden flex flex-col justify-between translate-x-0"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile Navigation"
-        >
-          <div>
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-6 border-b border-slate-100">
-              <Logo size="sm" />
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2 text-slate-500 hover:text-brand-navy rounded-lg hover:bg-slate-100 focus-visible:outline-brand-500 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                aria-label="Close menu"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
+          <nav className="flex items-center justify-between gap-4" aria-label="Main Navigation">
+            {/* Left: Brand Logo + Personal Health Companion Tagline */}
+            <div className="flex-shrink-0">
+              <Logo variant="emerald" size="md" tagline={copy.tagline} />
             </div>
 
-            {/* Drawer Links */}
-            <nav className="flex flex-col gap-1.5 pt-6" aria-label="Mobile Menu Links">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-4 py-3 text-base font-medium text-brand-navy hover:text-brand-500 hover:bg-brand-50 rounded-xl transition-colors min-h-[44px] flex items-center"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
+            {/* Center: Horizontal Navigation Links */}
+            <div className="hidden lg:flex items-center gap-5 xl:gap-8">
+              {landingNavItems.map((item) => {
+                const isActive = !isAuthVariant && activeAnchor === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={resolveHref(item.href)}
+                    onClick={() => {
+                      if (!isAuthVariant) setActiveAnchor(item.id);
+                    }}
+                    className={`relative py-2 text-[14.5px] transition-colors whitespace-nowrap min-h-[40px] inline-flex items-center ${
+                      isActive
+                        ? 'text-[#075D30] font-semibold'
+                        : 'text-[#2B3438] hover:text-[#075D30] font-medium'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0.5 left-0 right-0 h-[2.5px] rounded-full bg-[#076839]"
+                      />
+                    )}
+                  </a>
+                );
+              })}
+            </div>
 
-          {/* Drawer Auth Actions */}
-          <div className="pt-6 border-t border-slate-100 flex flex-col gap-3">
-            <Button
-              variant="outline"
-              size="md"
-              to="/auth/login"
-              icon={<LogIn className="w-4 h-4" />}
-              iconPosition="left"
-              fullWidth
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Log in (Phase 1 Preview)
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              to="/auth/register"
-              icon={<ArrowRight className="w-4 h-4" />}
-              fullWidth
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Sign up
-            </Button>
-            <p className="text-center text-xs text-brand-muted mt-2">
-              Phase 1: Project Foundation &amp; Preview
-            </p>
-          </div>
+            {/* Right: EN / NP Language Selector (Landing) + Log In + Create Free Account */}
+            <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 shrink-0">
+              {/* Language Selector Pill (Only shown when onLanguageChange is provided) */}
+              {onLanguageChange && (
+                <div ref={langDropdownRef} className="relative">
+                  <button
+                    ref={langTriggerRef}
+                    type="button"
+                    onClick={() => {
+                      setIsLangMenuOpen((prev) => !prev);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setIsLangMenuOpen(true);
+                        requestAnimationFrame(() => {
+                          const targetIdx = language === 'ne' ? 1 : 0;
+                          langOptionRefs.current[targetIdx]?.focus();
+                        });
+                      }
+                    }}
+                  aria-haspopup="listbox"
+                  aria-expanded={isLangMenuOpen}
+                  aria-label={copy.nav.languageLabel}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D8E1DC] bg-white hover:border-[#A9BFB2] px-3.5 py-2 text-[13px] font-semibold text-[#252D31] transition-colors min-h-[40px] shadow-[0_1px_2px_rgba(20,45,32,0.03)]"
+                >
+                  <Globe className="w-4 h-4 text-[#435158]" />
+                  <span>
+                    <span className={language === 'en' ? 'text-[#075D30] font-bold' : 'text-[#53616A]'}>
+                      EN
+                    </span>
+                    <span className="text-[#8A9890] mx-0.5">/</span>
+                    <span className={language === 'ne' ? 'text-[#075D30] font-bold' : 'text-[#53616A]'}>
+                      NP
+                    </span>
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#53616A]" />
+                </button>
+
+                {isLangMenuOpen && (
+                  <div
+                    role="listbox"
+                    aria-label={copy.nav.languageLabel}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        langOptionRefs.current[1]?.focus();
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        langOptionRefs.current[0]?.focus();
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        setIsLangMenuOpen(false);
+                        langTriggerRef.current?.focus();
+                      }
+                    }}
+                    className="absolute right-0 mt-2 w-44 rounded-2xl bg-white border border-[#DCE5DF] shadow-lg py-1.5 z-50"
+                  >
+                    <button
+                      ref={(el) => {
+                        langOptionRefs.current[0] = el;
+                      }}
+                      type="button"
+                      role="option"
+                      aria-selected={language === 'en'}
+                      onClick={() => {
+                        onLanguageChange('en');
+                        setIsLangMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                        language === 'en'
+                          ? 'bg-[#EAF5EC] text-[#075D30]'
+                          : 'text-[#252D31] hover:bg-[#F5F9F6]'
+                      }`}
+                    >
+                      <span>English (EN)</span>
+                      {language === 'en' && <Check className="w-3.5 h-3.5 text-[#076839]" />}
+                    </button>
+                    <button
+                      ref={(el) => {
+                        langOptionRefs.current[1] = el;
+                      }}
+                      type="button"
+                      role="option"
+                      aria-selected={language === 'ne'}
+                      onClick={() => {
+                        onLanguageChange('ne');
+                        setIsLangMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                        language === 'ne'
+                          ? 'bg-[#EAF5EC] text-[#075D30]'
+                          : 'text-[#252D31] hover:bg-[#F5F9F6]'
+                      }`}
+                    >
+                      <span>नेपाली (NP)</span>
+                      {language === 'ne' && <Check className="w-3.5 h-3.5 text-[#076839]" />}
+                    </button>
+                  </div>
+                )}
+              </div>
+              )}
+
+              {isAuthenticated ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="rounded-full border border-[#356E4F]/65 bg-white hover:bg-[#F2F8F4] text-[#252D31] font-semibold text-[13.5px] px-5 py-2 min-h-[40px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{copy.nav.logOut}</span>
+                  </button>
+                  <Link
+                    to={dashboardPath}
+                    className="rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] hover:from-[#0B7545] hover:to-[#054C28] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[40px] shadow-landing-cta inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    <span>{copy.nav.dashboard}</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/auth/login"
+                    className="rounded-full border border-[#2F6D4B]/70 bg-white hover:bg-[#F2F8F4] text-[#252D31] font-semibold text-[13.5px] px-5 py-2 min-h-[40px] inline-flex items-center justify-center transition-colors whitespace-nowrap"
+                  >
+                    {copy.nav.logIn}
+                  </Link>
+                  <Link
+                    to="/auth/register"
+                    className="rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] hover:from-[#0B7545] hover:to-[#054C28] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[40px] shadow-landing-cta inline-flex items-center justify-center transition-all whitespace-nowrap"
+                  >
+                    {copy.nav.createAccount}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile & Tablet Menu Toggle */}
+            <div className="flex items-center gap-2 lg:hidden">
+              {onLanguageChange && (
+                <button
+                  type="button"
+                  onClick={() => onLanguageChange(language === 'en' ? 'ne' : 'en')}
+                  aria-label={copy.nav.languageLabel}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D8E1DC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#075D30] min-h-[38px]"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{language === 'en' ? 'EN' : 'NP'}</span>
+                </button>
+              )}
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="p-2 text-[#252D31] hover:text-[#075D30] rounded-full hover:bg-[#EAF5EC] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus-visible:outline-2 focus-visible:outline-[#078353]"
+                aria-expanded={isMobileMenuOpen}
+                aria-label={isMobileMenuOpen ? 'Close main menu' : 'Open main menu'}
+              >
+                {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </nav>
         </div>
-      )}
-    </header>
+      </header>
+
+      {mobileDrawer}
+    </>
   );
 };

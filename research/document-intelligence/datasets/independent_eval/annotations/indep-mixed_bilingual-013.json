@@ -1,0 +1,84 @@
+{
+  "document_id": "indep-mixed_bilingual-013",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u0917\u0923\u094d\u0921\u0915\u0940 \u0938\u094d\u0935\u093e\u0938\u094d\u0925\u094d\u092f \u0935\u093f\u091c\u094d\u091e\u093e\u0928 \u092a\u094d\u0930\u0924\u093f\u0937\u094d\u0920\u093e\u0928 (Gandaki Academy of Health Sciences)",
+  "report_date": "2026-11-26",
+  "patient_identifier": "UHID-710851",
+  "lab_results": [
+    {
+      "test_name_raw": "ALT (SGPT)",
+      "test_name_normalized": "ALT",
+      "extracted_numerical_value_raw": "61.8",
+      "extracted_numerical_value": 61.8,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "7 - 56",
+      "reference_low": 7.0,
+      "reference_high": 56.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "AST (SGOT)",
+      "test_name_normalized": "AST",
+      "extracted_numerical_value_raw": "32.4",
+      "extracted_numerical_value": 32.4,
+      "unit_raw": "U/L",
+      "unit_normalized": "u/l",
+      "reference_interval_raw": "10 - 40",
+      "reference_low": 10.0,
+      "reference_high": 40.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Serum Albumin",
+      "test_name_normalized": "Albumin",
+      "extracted_numerical_value_raw": "3.5",
+      "extracted_numerical_value": 3.5,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "3.5 - 5.0",
+      "reference_low": 3.5,
+      "reference_high": 5.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Omeprazole Delayed-Release",
+      "medication_name_normalized": "Omeprazole",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

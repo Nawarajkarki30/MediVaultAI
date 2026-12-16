@@ -6,7 +6,14 @@ import { z } from 'zod';
 dotenv.config();
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
-const envSchema = z.object({
+const DEV_DEFAULT_SESSION_SECRET =
+  'medivault_dev_secret_key_needs_to_be_at_least_32_characters_long!';
+const DEV_DEFAULT_CSRF_SECRET =
+  'medivault_dev_csrf_secret_key_needs_to_be_at_least_32_characters!';
+const DEV_DEFAULT_VAULT_MASTER_KEY =
+  'd61eac7e0b0b6372dd0a5695a9b0f1d2ca043abc44daf82e46737d7ff6992c13';
+
+const baseEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z
     .string()
@@ -25,11 +32,11 @@ const envSchema = z.object({
   SESSION_SECRET: z
     .string()
     .min(32, 'SESSION_SECRET must be at least 32 characters long')
-    .default('medivault_dev_secret_key_needs_to_be_at_least_32_characters_long!'),
+    .default(DEV_DEFAULT_SESSION_SECRET),
   CSRF_SECRET: z
     .string()
     .min(32, 'CSRF_SECRET must be at least 32 characters long')
-    .default('medivault_dev_csrf_secret_key_needs_to_be_at_least_32_characters!'),
+    .default(DEV_DEFAULT_CSRF_SECRET),
   TRUST_PROXY: z
     .string()
     .default('false')
@@ -73,7 +80,7 @@ const envSchema = z.object({
     .string()
     .length(64, 'VAULT_MASTER_KEY must be a 64-character hex string (32 bytes)')
     .regex(/^[0-9a-fA-F]+$/, 'VAULT_MASTER_KEY must be hexadecimal')
-    .default('d61eac7e0b0b6372dd0a5695a9b0f1d2ca043abc44daf82e46737d7ff6992c13'),
+    .default(DEV_DEFAULT_VAULT_MASTER_KEY),
   CLAMAV_HOST: z.string().default('127.0.0.1'),
   CLAMAV_PORT: z
     .string()
@@ -107,7 +114,44 @@ const envSchema = z.object({
     .default('30000'),
 });
 
-const parsedEnv = envSchema.safeParse(process.env);
+export function validateEnvConfig(rawEnv: NodeJS.ProcessEnv) {
+  const schema = baseEnvSchema.superRefine((data, ctx) => {
+    if (data.NODE_ENV === 'production') {
+      if (!rawEnv.SESSION_SECRET || data.SESSION_SECRET === DEV_DEFAULT_SESSION_SECRET) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SESSION_SECRET'],
+          message: 'SESSION_SECRET must be explicitly configured with a non-default secret in production',
+        });
+      }
+      if (!rawEnv.CSRF_SECRET || data.CSRF_SECRET === DEV_DEFAULT_CSRF_SECRET) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['CSRF_SECRET'],
+          message: 'CSRF_SECRET must be explicitly configured with a non-default secret in production',
+        });
+      }
+      if (!rawEnv.VAULT_MASTER_KEY || data.VAULT_MASTER_KEY === DEV_DEFAULT_VAULT_MASTER_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['VAULT_MASTER_KEY'],
+          message: 'VAULT_MASTER_KEY must be explicitly configured with a non-default key in production',
+        });
+      }
+      if (!data.DATABASE_URL) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['DATABASE_URL'],
+          message: 'DATABASE_URL must be explicitly configured in production',
+        });
+      }
+    }
+  });
+
+  return schema.safeParse(rawEnv);
+}
+
+const parsedEnv = validateEnvConfig(process.env);
 
 if (!parsedEnv.success) {
   console.error('❌ Invalid environment variables configuration:', parsedEnv.error.format());
@@ -115,4 +159,4 @@ if (!parsedEnv.success) {
 }
 
 export const env = parsedEnv.data;
-export type EnvConfig = z.infer<typeof envSchema>;
+export type EnvConfig = z.infer<typeof baseEnvSchema>;

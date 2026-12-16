@@ -25,7 +25,8 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters long')
-      .max(128, 'Password must not exceed 128 characters'),
+      .max(128, 'Password must not exceed 128 characters')
+      .refine((val) => val.trim().length > 0, 'Password cannot consist only of spaces'),
     confirmPassword: z.string(),
     agreeToTerms: z
       .boolean()
@@ -73,7 +74,8 @@ export const resetPasswordSchema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters long')
-      .max(128, 'Password must not exceed 128 characters'),
+      .max(128, 'Password must not exceed 128 characters')
+      .refine((val) => val.trim().length > 0, 'Password cannot consist only of spaces'),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {

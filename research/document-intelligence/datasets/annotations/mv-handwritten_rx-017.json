@@ -1,0 +1,57 @@
+{
+  "document_id": "mv-handwritten_rx-017",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Patan Community Health Center",
+  "report_date": "2026-10-05",
+  "patient_identifier": "PAT-92013",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Metformin HCl",
+      "medication_name_normalized": "Metformin",
+      "strength_raw": "850 mg",
+      "dosage_quantity": 850.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet twice daily with meals",
+      "frequency_raw": "BID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Paracetamol",
+      "medication_name_normalized": "Paracetamol",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1-2 tablets every 6 hours PRN for fever",
+      "frequency_raw": "Q6H PRN",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Amoxicillin",
+      "medication_name_normalized": "Amoxicillin",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 3 times daily with water",
+      "frequency_raw": "TID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Specimen adequacy confirmed. Zero hemolysis detected.",
+  "legibility_status": "handwritten_challenging",
+  "ground_truth_verification_status": "verified_synthetic_gold_standard",
+  "reviewer_notes": null
+}

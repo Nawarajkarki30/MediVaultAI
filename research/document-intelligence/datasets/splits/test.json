@@ -1,0 +1,802 @@
+[
+  {
+    "document_id": "mv-pdf_native-011",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-011.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-011.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-011.json",
+    "metrics_count": 5,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-012",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-012.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-012.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-012.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-013",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-013.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-013.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-013.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-014",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-014.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-014.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-014.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-015",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-015.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-015.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-015.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-016",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-016.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-016.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-016.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-017",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-017.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-017.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-017.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-018",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-018.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-018.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-018.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-019",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-019.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-019.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-019.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-020",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-020.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-020.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-020.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-021",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-021.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-021.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-021.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-022",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-022.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-022.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-022.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-023",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-023.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-023.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-023.json",
+    "metrics_count": 5,
+    "medications_count": 1,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-024",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-024.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-024.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-024.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-025",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-025.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-025.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-025.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-026",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-026.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-026.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-026.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-027",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-027.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-027.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-027.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-028",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-028.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-028.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-028.json",
+    "metrics_count": 5,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-029",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-029.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-029.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-029.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-pdf_native-030",
+    "category": "native_digital_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-pdf_native-030.pdf",
+    "png_path": "datasets\\synthetic\\mv-pdf_native-030.png",
+    "annotation_path": "datasets\\annotations\\mv-pdf_native-030.json",
+    "metrics_count": 5,
+    "medications_count": 1,
+    "legibility": "fully_legible"
+  },
+  {
+    "document_id": "mv-scanned_pdf-011",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-011.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-011.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-011.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-012",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-012.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-012.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-012.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-013",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-013.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-013.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-013.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-014",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-014.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-014.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-014.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-015",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-015.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-015.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-015.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-016",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-016.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-016.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-016.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-017",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-017.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-017.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-017.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-018",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-018.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-018.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-018.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-019",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-019.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-019.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-019.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-020",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-020.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-020.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-020.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-021",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-021.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-021.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-021.json",
+    "metrics_count": 5,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-022",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-022.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-022.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-022.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-023",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-023.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-023.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-023.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-024",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-024.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-024.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-024.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-025",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-025.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-025.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-025.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-026",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-026.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-026.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-026.json",
+    "metrics_count": 4,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-027",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-027.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-027.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-027.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-028",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-028.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-028.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-028.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-029",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-029.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-029.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-029.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-scanned_pdf-030",
+    "category": "scanned_printed_pdf",
+    "pdf_path": "datasets\\synthetic\\mv-scanned_pdf-030.pdf",
+    "png_path": "datasets\\synthetic\\mv-scanned_pdf-030.png",
+    "annotation_path": "datasets\\annotations\\mv-scanned_pdf-030.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-handwritten_rx-011",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-011.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-011.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-011.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-012",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-012.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-012.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-012.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-013",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-013.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-013.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-013.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-014",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-014.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-014.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-014.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-015",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-015.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-015.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-015.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-016",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-016.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-016.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-016.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-017",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-017.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-017.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-017.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-018",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-018.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-018.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-018.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-019",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-019.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-019.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-019.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-020",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-020.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-020.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-020.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-021",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-021.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-021.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-021.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-022",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-022.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-022.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-022.json",
+    "metrics_count": 0,
+    "medications_count": 3,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-023",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-023.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-023.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-023.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-024",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-024.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-024.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-024.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-025",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-025.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-025.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-025.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-026",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-026.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-026.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-026.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-027",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-027.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-027.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-027.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-028",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-028.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-028.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-028.json",
+    "metrics_count": 0,
+    "medications_count": 2,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-029",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-029.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-029.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-029.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-handwritten_rx-030",
+    "category": "handwritten_prescription",
+    "pdf_path": "datasets\\synthetic\\mv-handwritten_rx-030.pdf",
+    "png_path": "datasets\\synthetic\\mv-handwritten_rx-030.png",
+    "annotation_path": "datasets\\annotations\\mv-handwritten_rx-030.json",
+    "metrics_count": 0,
+    "medications_count": 1,
+    "legibility": "handwritten_challenging"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-011",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-011.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-011.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-011.json",
+    "metrics_count": 5,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-012",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-012.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-012.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-012.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-013",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-013.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-013.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-013.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-014",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-014.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-014.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-014.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-015",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-015.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-015.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-015.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-016",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-016.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-016.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-016.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-017",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-017.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-017.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-017.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-018",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-018.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-018.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-018.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-019",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-019.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-019.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-019.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-020",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-020.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-020.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-020.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-021",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-021.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-021.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-021.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-022",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-022.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-022.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-022.json",
+    "metrics_count": 3,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-023",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-023.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-023.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-023.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-024",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-024.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-024.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-024.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-025",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-025.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-025.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-025.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-026",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-026.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-026.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-026.json",
+    "metrics_count": 5,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-027",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-027.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-027.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-027.json",
+    "metrics_count": 4,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-028",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-028.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-028.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-028.json",
+    "metrics_count": 3,
+    "medications_count": 3,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-029",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-029.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-029.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-029.json",
+    "metrics_count": 4,
+    "medications_count": 1,
+    "legibility": "partially_degraded"
+  },
+  {
+    "document_id": "mv-mixed_bilingual-030",
+    "category": "mixed_english_nepali",
+    "pdf_path": "datasets\\synthetic\\mv-mixed_bilingual-030.pdf",
+    "png_path": "datasets\\synthetic\\mv-mixed_bilingual-030.png",
+    "annotation_path": "datasets\\annotations\\mv-mixed_bilingual-030.json",
+    "metrics_count": 3,
+    "medications_count": 2,
+    "legibility": "partially_degraded"
+  }
+]

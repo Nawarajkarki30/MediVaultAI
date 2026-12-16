@@ -5,6 +5,7 @@ import {
   loginRateLimiter,
   registrationRateLimiter,
   tokenRequestRateLimiter,
+  tokenVerificationRateLimiter,
 } from '../middleware/rateLimiter';
 import { csrfProtection } from '../middleware/csrf';
 
@@ -20,12 +21,12 @@ router.post('/login', loginRateLimiter, authController.login);
 router.post('/logout', csrfProtection, authController.logout);
 
 // Email Verification
-router.post('/verify-email', authController.verifyEmail);
+router.post('/verify-email', tokenVerificationRateLimiter, authController.verifyEmail);
 router.post('/resend-verification', tokenRequestRateLimiter, authController.resendVerification);
 
 // Password Recovery
 router.post('/forgot-password', tokenRequestRateLimiter, authController.forgotPassword);
-router.post('/reset-password', authController.resetPassword);
+router.post('/reset-password', tokenVerificationRateLimiter, authController.resetPassword);
 
 // Protected Identity Verification
 router.get('/me', authenticate, authController.getMe);

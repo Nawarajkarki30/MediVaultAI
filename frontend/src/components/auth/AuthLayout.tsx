@@ -1,158 +1,67 @@
 import React from 'react';
-import { Navbar } from '../layout/Navbar';
-import {
-  ShieldCheck,
-  Lock,
-  FileText,
-  Users,
-  Sparkles,
-  Info,
-  CheckCircle2,
-  Heart,
-} from 'lucide-react';
-
-export interface BenefitItem {
-  icon: 'lock' | 'file' | 'users' | 'sparkles';
-  title: string;
-  description: string;
-}
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Lock } from 'lucide-react';
+import { Logo } from '../common/Logo';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
-  heading: string;
-  subheading: string;
-  benefits: BenefitItem[];
+  footer?: React.ReactNode;
 }
 
-export const AuthLayout: React.FC<AuthLayoutProps> = ({
-  children,
-  heading,
-  subheading,
-  benefits,
-}) => {
-  const renderIcon = (type: BenefitItem['icon']) => {
-    switch (type) {
-      case 'lock':
-        return <Lock className="w-5 h-5 text-brand-500" />;
-      case 'file':
-        return <FileText className="w-5 h-5 text-brand-500" />;
-      case 'users':
-        return <Users className="w-5 h-5 text-brand-500" />;
-      case 'sparkles':
-        return <Sparkles className="w-5 h-5 text-brand-500" />;
-    }
-  };
-
+export const AuthLayout: React.FC<AuthLayoutProps> = ({ children, footer }) => {
   return (
-    <div className="min-h-screen bg-brand-bg flex flex-col selection:bg-brand-500 selection:text-white">
-      {/* Sticky Header */}
-      <Navbar />
+    <div className="landing-theme relative min-h-screen bg-[#FAF9F5] text-[#1E2629] flex flex-col overflow-x-hidden selection:bg-[#078353]/15 selection:text-[#075D30]">
+      {/* Subtle Warm Botanical Ambient Wash (Non-distracting atmospheric depth) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+        style={{
+          background:
+            'radial-gradient(680px circle at 50% 0%, rgba(7, 104, 57, 0.055), rgba(250, 249, 245, 0) 72%)',
+        }}
+      />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-          {/* Left Column: Brand Value Propositions & Visual Showcase */}
-          <div className="lg:col-span-6 xl:col-span-6 space-y-8 lg:pr-6">
-            {/* Eyebrow Badge */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100/80 text-xs font-semibold text-brand-700 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-brand-500 shrink-0" />
-              <span>Your Health. Clearer. Safer. Together.</span>
-            </div>
+      {/* Quiet Top-Left Escape Link */}
+      <header className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between shrink-0">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#53616A] hover:text-[#075D30] transition-colors py-1.5 px-3 -ml-2 rounded-full hover:bg-[#EDEFE9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Back to home</span>
+        </Link>
+      </header>
 
-            {/* Page Heading & Subheading */}
-            <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-950 tracking-tight leading-[1.15]">
-                {heading}
-              </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                {subheading}
-              </p>
-            </div>
+      {/* Centered Focal Composition: Brand Mark + Tactile Double-Bezel Card + Recessed Footer Tray */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pt-3 pb-10 sm:py-8">
+        {/* Centered Brand Anchor */}
+        <div className="mb-5 sm:mb-6">
+          <Logo variant="emerald" size="md" />
+        </div>
 
-            {/* 4 Feature Cards (2x2 Grid on tablet/desktop) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2">
-              {benefits.map((benefit, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/70 border border-slate-200/60 shadow-xs hover:border-brand-200 transition-colors"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-blue-50/80 border border-blue-100 flex items-center justify-center shrink-0">
-                    {renderIcon(benefit.icon)}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-navy-950">{benefit.title}</h3>
-                    <p className="text-xs text-slate-600 mt-0.5 leading-snug">
-                      {benefit.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Visual Healthcare Lifestyle Graphic matching wireframe */}
-            <div className="relative pt-4 hidden sm:block">
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-100/70 via-blue-50 to-white border border-blue-100 p-6 shadow-sm">
-                {/* Decorative background curves */}
-                <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-brand-200/40 blur-2xl pointer-events-none" />
-                <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-blue-300/30 blur-xl pointer-events-none" />
-
-                <div className="relative flex items-center justify-between">
-                  <div className="space-y-3 max-w-[280px]">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-brand-700 text-xs font-semibold shadow-xs">
-                      <ShieldCheck className="w-4 h-4 text-brand-500" />
-                      <span>Patient-Owned Records</span>
-                    </div>
-
-                    <p className="text-sm font-semibold text-navy-950 leading-snug">
-                      Take full control of your medical history, reports, and personal wellness
-                      journey.
-                    </p>
-
-                    {/* Handwritten-styled callout matching wireframe */}
-                    <div className="pt-2 flex items-center gap-2">
-                      <span className="font-serif italic text-brand-600 text-base font-semibold tracking-wide">
-                        Your Health In Your Hands
-                      </span>
-                      <Heart className="w-4 h-4 text-brand-500 fill-brand-100 animate-pulse" />
-                    </div>
-                  </div>
-
-                  {/* Illustrated smartphone & patient avatar graphic */}
-                  <div className="w-32 h-36 bg-gradient-to-b from-white to-blue-50 rounded-2xl border border-blue-100 shadow-md p-2.5 flex flex-col justify-between shrink-0">
-                    <div className="flex items-center justify-between">
-                      <div className="w-3 h-3 rounded-full bg-brand-500" />
-                      <div className="w-10 h-1.5 rounded-full bg-slate-200" />
-                    </div>
-                    <div className="space-y-1.5 my-auto">
-                      <div className="h-2 w-full bg-blue-100 rounded" />
-                      <div className="h-2 w-4/5 bg-slate-100 rounded" />
-                      <div className="h-2 w-3/5 bg-emerald-100 rounded" />
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-brand-500 text-white rounded-lg px-2 py-1 text-[10px] font-semibold justify-center">
-                      <ShieldCheck className="w-3 h-3" />
-                      <span>Verified</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Interactive Form Card + Medical Disclaimer */}
-          <div className="lg:col-span-6 xl:col-span-6 max-w-lg mx-auto w-full space-y-4">
+        {/* Tactile Double-Bezel Stationery Frame */}
+        <div className="w-full max-w-[424px] rounded-[24px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1.5 shadow-[0_20px_48px_-20px_rgba(14,38,24,0.10),0_2px_8px_rgba(14,38,24,0.03)]">
+          {/* Crisp Inner White Card */}
+          <div className="bg-white rounded-[19px] border border-[#E6ECE7] px-6 py-6 sm:px-8 sm:py-7 text-left shadow-[0_1px_2px_rgba(14,38,24,0.03)]">
             {children}
-
-            {/* Medical Disclaimer matching wireframe */}
-            <div className="rounded-2xl bg-blue-50/70 border border-blue-100/90 p-4 flex items-start gap-3 shadow-2xs">
-              <div className="w-6 h-6 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
-                <Info className="w-4 h-4" />
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                <strong className="text-navy-950 font-semibold">MediVault AI</strong> is an
-                informational tool and does not provide medical advice. Always consult a qualified
-                healthcare professional for medical concerns.
-              </p>
-            </div>
           </div>
+
+          {/* Recessed Matte Footer Tray */}
+          {footer && (
+            <div className="px-4 py-3 text-center text-[13px] text-[#53616A]">{footer}</div>
+          )}
+        </div>
+
+        {/* Quiet Encrypted & Non-Diagnostic Footnote */}
+        <div className="mt-6 max-w-[390px] text-center space-y-1 px-2">
+          <p className="inline-flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-[#5C6B72]">
+            <Lock className="w-3 h-3 text-[#076839]" aria-hidden="true" />
+            <span>AES-256-GCM encrypted personal health vault</span>
+          </p>
+          <p className="text-[11px] text-[#7D8B92] leading-relaxed">
+            MediVault AI is an informational tool and does not provide medical advice. Always
+            consult a qualified healthcare professional.
+          </p>
         </div>
       </main>
     </div>

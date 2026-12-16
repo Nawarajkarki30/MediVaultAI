@@ -174,35 +174,30 @@ export class AuthService {
   }
 
   /**
-   * Verify email using raw token.
+   * Verify email using raw token with atomic single-use database consumption.
    */
   async verifyEmail(rawToken: string): Promise<{ message: string; user: SafeUser }> {
     const repository = this.getRepository();
     const tokenHash = hashToken(rawToken);
-    const record = await repository.findVerificationToken(tokenHash);
+    const outcome = await repository.consumeVerificationTokenAtomically(tokenHash, new Date());
 
-    if (!record) {
+    if (outcome.status === 'NOT_FOUND') {
       throw new AppError('Invalid verification link.', 400);
     }
 
-    if (record.usedAt) {
+    if (outcome.status === 'ALREADY_USED') {
       throw new AppError('This verification link has already been used.', 400);
     }
 
-    if (new Date() > record.expiresAt) {
+    if (outcome.status === 'EXPIRED') {
       throw new AppError('This verification link has expired. Please request a new one.', 400);
     }
 
-    await repository.markVerificationTokenUsed(record.id);
-    const updatedUser = await repository.updateUser(record.userId, {
-      emailVerifiedAt: new Date(),
-    });
-
-    logger.info(`[AuthService] Email verified for user: ${updatedUser.email}`);
+    logger.info(`[AuthService] Email verified for user: ${outcome.user.email}`);
 
     return {
       message: 'Email verified successfully. You may now log in to MediVault AI.',
-      user: AuthService.toSafeUser(updatedUser),
+      user: AuthService.toSafeUser(outcome.user),
     };
   }
 
@@ -282,37 +277,31 @@ export class AuthService {
   }
 
   /**
-   * Reset user password using token.
+   * Reset user password using token with atomic single-use consumption.
    */
   async resetPassword(input: ResetPasswordInput): Promise<{ message: string }> {
     const repository = this.getRepository();
     const tokenHash = hashToken(input.token);
-    const record = await repository.findPasswordResetToken(tokenHash);
+    const newPasswordHash = await hashPassword(input.password);
+    const outcome = await repository.consumePasswordResetTokenAtomically(
+      tokenHash,
+      newPasswordHash,
+      new Date()
+    );
 
-    if (!record) {
+    if (outcome.status === 'NOT_FOUND') {
       throw new AppError('Invalid password reset link.', 400);
     }
 
-    if (record.usedAt) {
+    if (outcome.status === 'ALREADY_USED') {
       throw new AppError('This password reset link has already been used.', 400);
     }
 
-    if (new Date() > record.expiresAt) {
+    if (outcome.status === 'EXPIRED') {
       throw new AppError('This password reset link has expired. Please request a new one.', 400);
     }
 
-    const newPasswordHash = await hashPassword(input.password);
-
-    await repository.updateUser(record.userId, {
-      passwordHash: newPasswordHash,
-    });
-
-    await repository.markPasswordResetTokenUsed(record.id);
-
-    // Revoke all existing sessions for security
-    await repository.revokeAllUserSessions(record.userId);
-
-    logger.info(`[AuthService] Password reset successfully for user ID: ${record.userId}`);
+    logger.info(`[AuthService] Password reset successfully for user ID: ${outcome.user.id}`);
 
     return {
       message: 'Password reset successful. You may now log in with your new credentials.',

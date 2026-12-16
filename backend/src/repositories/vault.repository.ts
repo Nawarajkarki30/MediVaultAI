@@ -135,6 +135,18 @@ export class VaultRepository {
     );
   }
 
+  async findDocumentById(documentId: string): Promise<DocumentWithStorage | null> {
+    return prisma.medicalDocument.findFirst({
+      where: {
+        id: documentId,
+        deletedAt: null,
+      },
+      include: {
+        storageMetadata: true,
+      },
+    });
+  }
+
   /**
    * Fetches document by ID with strict ownership verification.
    * If document does not belong to ownerId, returns null (enforcing 404 BOLA defense).

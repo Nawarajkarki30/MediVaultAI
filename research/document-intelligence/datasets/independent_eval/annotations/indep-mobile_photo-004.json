@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-mobile_photo-004",
+  "category": "photographed_report",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Lumbini Provincial Diagnostic Center",
+  "report_date": "2026-11-06",
+  "patient_identifier": "UHID-880426",
+  "lab_results": [
+    {
+      "test_name_raw": "HbA1c (Glycated Hemoglobin)",
+      "test_name_normalized": "HbA1c",
+      "extracted_numerical_value_raw": "6.4",
+      "extracted_numerical_value": 6.4,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "4.0 - 5.6",
+      "reference_low": 4.0,
+      "reference_high": 5.6,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Postprandial Blood Sugar",
+      "test_name_normalized": "Glucose PP",
+      "extracted_numerical_value_raw": "161.8",
+      "extracted_numerical_value": 161.8,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "< 140",
+      "reference_low": null,
+      "reference_high": 140.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Fasting Blood Sugar",
+      "test_name_normalized": "Glucose Fasting",
+      "extracted_numerical_value_raw": "79.7",
+      "extracted_numerical_value": 79.7,
+      "unit_raw": "mg/dL",
+      "unit_normalized": "mg/dl",
+      "reference_interval_raw": "70 - 99",
+      "reference_low": 70.0,
+      "reference_high": 99.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Amlodipine Besylate",
+      "medication_name_normalized": "Amlodipine",
+      "strength_raw": "5 mg",
+      "dosage_quantity": 5.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet daily in the morning",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Metoprolol Tartrate",
+      "medication_name_normalized": "Metoprolol",
+      "strength_raw": "25 mg",
+      "dosage_quantity": 25.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet twice daily with food",
+      "frequency_raw": "BID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

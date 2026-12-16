@@ -1,0 +1,44 @@
+{
+  "document_id": "indep-handwritten_rx-023",
+  "category": "handwritten_prescription",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Pokhara Regional Health Sciences Academy",
+  "report_date": "2026-11-28",
+  "patient_identifier": "UHID-340136",
+  "lab_results": [],
+  "medications": [
+    {
+      "medication_name_raw": "Ciprofloxacin HCl",
+      "medication_name_normalized": "Ciprofloxacin",
+      "strength_raw": "500 mg",
+      "dosage_quantity": 500.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet every 12 hours for 7 days",
+      "frequency_raw": "Q12H",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Losartan Potassium",
+      "medication_name_normalized": "Losartan",
+      "strength_raw": "50 mg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily with water",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "illegible",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

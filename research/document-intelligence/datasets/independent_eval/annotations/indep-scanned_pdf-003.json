@@ -1,0 +1,110 @@
+{
+  "document_id": "indep-scanned_pdf-003",
+  "category": "scanned_printed_pdf",
+  "split": "final_test",
+  "language": "en",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "Dharan Healthcare Laboratory Services",
+  "report_date": "2026-11-28",
+  "patient_identifier": "UHID-602085",
+  "lab_results": [
+    {
+      "test_name_raw": "WBC Count",
+      "test_name_normalized": "WBC",
+      "extracted_numerical_value_raw": "10.8",
+      "extracted_numerical_value": 10.8,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "4.5 - 11.0",
+      "reference_low": 4.5,
+      "reference_high": 11.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hemoglobin",
+      "test_name_normalized": "Hemoglobin",
+      "extracted_numerical_value_raw": "13.7",
+      "extracted_numerical_value": 13.7,
+      "unit_raw": "g/dL",
+      "unit_normalized": "g/dl",
+      "reference_interval_raw": "12.0 - 16.0",
+      "reference_low": 12.0,
+      "reference_high": 16.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Hematocrit",
+      "test_name_normalized": "Hematocrit",
+      "extracted_numerical_value_raw": "40.5",
+      "extracted_numerical_value": 40.5,
+      "unit_raw": "%",
+      "unit_normalized": "%",
+      "reference_interval_raw": "37.0 - 48.0",
+      "reference_low": 37.0,
+      "reference_high": 48.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Platelets",
+      "test_name_normalized": "Platelets",
+      "extracted_numerical_value_raw": "381.0",
+      "extracted_numerical_value": 381.0,
+      "unit_raw": "x10^3/uL",
+      "unit_normalized": "x10^3/ul",
+      "reference_interval_raw": "150 - 450",
+      "reference_low": 150.0,
+      "reference_high": 450.0,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Montelukast Sodium",
+      "medication_name_normalized": "Montelukast",
+      "strength_raw": "10 mg",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily in the evening",
+      "frequency_raw": "QHS",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Omeprazole Delayed-Release",
+      "medication_name_normalized": "Omeprazole",
+      "strength_raw": "20 mg",
+      "dosage_quantity": 20.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 capsule 30 minutes before breakfast",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Losartan Potassium",
+      "medication_name_normalized": "Losartan",
+      "strength_raw": "50 mg",
+      "dosage_quantity": 50.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily with water",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

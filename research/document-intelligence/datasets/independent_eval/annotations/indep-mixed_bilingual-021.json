@@ -1,0 +1,97 @@
+{
+  "document_id": "indep-mixed_bilingual-021",
+  "category": "mixed_english_nepali",
+  "split": "final_test",
+  "language": "mixed",
+  "page_number": 1,
+  "total_pages": 1,
+  "facility_name": "\u091a\u093f\u0924\u0935\u0928 \u092e\u0947\u0921\u093f\u0915\u0932 \u0915\u0932\u0947\u091c \u0936\u093f\u0915\u094d\u0937\u0923 \u0905\u0938\u094d\u092a\u0924\u093e\u0932 (Chitwan Medical College)",
+  "report_date": "2026-11-13",
+  "patient_identifier": "UHID-588900",
+  "lab_results": [
+    {
+      "test_name_raw": "TSH (Thyroid Stimulating Hormone)",
+      "test_name_normalized": "TSH",
+      "extracted_numerical_value_raw": "3.6",
+      "extracted_numerical_value": 3.6,
+      "unit_raw": "uIU/mL",
+      "unit_normalized": "uiu/ml",
+      "reference_interval_raw": "0.40 - 4.50",
+      "reference_low": 0.4,
+      "reference_high": 4.5,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Free T3",
+      "test_name_normalized": "FT3",
+      "extracted_numerical_value_raw": "3.4",
+      "extracted_numerical_value": 3.4,
+      "unit_raw": "pg/mL",
+      "unit_normalized": "pg/ml",
+      "reference_interval_raw": "2.3 - 4.2",
+      "reference_low": 2.3,
+      "reference_high": 4.2,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "test_name_raw": "Free T4",
+      "test_name_normalized": "FT4",
+      "extracted_numerical_value_raw": "0.7",
+      "extracted_numerical_value": 0.7,
+      "unit_raw": "ng/dL",
+      "unit_normalized": "ng/dl",
+      "reference_interval_raw": "0.8 - 1.8",
+      "reference_low": 0.8,
+      "reference_high": 1.8,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "medications": [
+    {
+      "medication_name_raw": "Digoxin",
+      "medication_name_normalized": "Digoxin",
+      "strength_raw": "0.25 mg",
+      "dosage_quantity": 0.25,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet once daily monitor pulse",
+      "frequency_raw": "QD",
+      "route": "oral",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Insulin Glargine",
+      "medication_name_normalized": "Insulin Glargine",
+      "strength_raw": "100 units/mL",
+      "dosage_quantity": 10.0,
+      "dosage_unit": "units",
+      "instructions_as_written": "Inject 10 units subcutaneously at bedtime",
+      "frequency_raw": "QHS",
+      "route": "subcutaneous",
+      "is_high_alert": true,
+      "source_coordinates": null,
+      "is_critical_field": true
+    },
+    {
+      "medication_name_raw": "Metoprolol Tartrate",
+      "medication_name_normalized": "Metoprolol",
+      "strength_raw": "25 mg",
+      "dosage_quantity": 25.0,
+      "dosage_unit": "mg",
+      "instructions_as_written": "Take 1 tablet twice daily with food",
+      "frequency_raw": "BID",
+      "route": "oral",
+      "is_high_alert": false,
+      "source_coordinates": null,
+      "is_critical_field": true
+    }
+  ],
+  "clinical_notes_raw": "Independent synthetic test document for MediVault AI Phase 2D.3B independent validation.",
+  "legibility_status": "partially_degraded",
+  "ground_truth_verification_status": "verified_independent_synthetic_gold_standard",
+  "reviewer_notes": "Verified synthetic reference by independent ML evaluation team."
+}

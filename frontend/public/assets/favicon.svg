@@ -1,7 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
-  <rect width="40" height="40" rx="10" fill="#2675F5"/>
-  <path d="M20 10C16 10 13 13 13 17C13 23 20 29 20 29C20 29 27 23 27 17C27 13 24 10 20 10Z" fill="white" opacity="0.15"/>
-  <rect x="18" y="14" width="4" height="12" rx="2" fill="white"/>
-  <rect x="14" y="18" width="12" height="4" rx="2" fill="white"/>
+  <defs>
+    <linearGradient id="mv-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2675F5"/>
+      <stop offset="100%" stop-color="#1558D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#mv-grad)"/>
+  <path
+    d="M20 6.5L9.5 11v7.8c0 7.1 4.5 13.4 10.5 15.3 6-1.9 10.5-8.2 10.5-15.3V11L20 6.5z"
+    fill="white"
+    fill-opacity="0.18"
+    stroke="white"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M18.6 14.8a1.4 1.4 0 0 1 2.8 0v3.3h3.3a1.4 1.4 0 1 1 0 2.8h-3.3v3.3a1.4 1.4 0 1 1-2.8 0v-3.3h-3.3a1.4 1.4 0 1 1 0-2.8h3.3v-3.3z"
+    fill="white"
+  />
 </svg>
-

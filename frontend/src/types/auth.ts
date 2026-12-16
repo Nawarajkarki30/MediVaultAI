@@ -1,8 +1,10 @@
+export type UserRole = 'PATIENT' | 'FAMILY_MEMBER' | 'CAREGIVER' | 'ADMIN';
+
 export interface SafeUser {
   id: string;
   fullName: string;
   email: string;
-  role: 'PATIENT' | 'FAMILY_MEMBER' | 'CAREGIVER' | 'ADMIN';
+  role: UserRole;
   emailVerified: boolean;
   emailVerifiedAt: string | null;
   createdAt: string;

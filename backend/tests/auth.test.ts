@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { validateEnvConfig } from '../src/config/env';
 import { resetAllRateLimiters } from '../src/middleware/rateLimiter';
 import { setAuthRepository, InMemoryAuthRepository } from '../src/repositories/auth.repository';
 import { EmailService } from '../src/services/email.service';
@@ -498,5 +499,102 @@ describe('MediVault AI — Phase 2A Security & Authentication Suite', () => {
     expect(bodyStr).not.toContain('passwordHash');
     expect(bodyStr).not.toContain('$argon2id$');
     expect(res.body.data.user.passwordHash).toBeUndefined();
+  });
+
+  // 21. Atomic concurrent verification token consumption
+  it('21. should atomically consume verification token once under concurrent requests', async () => {
+    const user = await inMemoryRepo.createUser({
+      fullName: 'Concurrent Verify Tester',
+      email: 'concurrent.verify@example.com',
+      passwordHash: await hashPassword('ValidPass123!'),
+      emailVerifiedAt: null,
+    });
+
+    const rawToken = 'concurrent-single-use-token-777';
+    await inMemoryRepo.createVerificationToken({
+      userId: user.id,
+      tokenHash: hashToken(rawToken),
+      expiresAt: new Date(Date.now() + 3600 * 1000),
+    });
+
+    const [resA, resB, resC] = await Promise.all([
+      request(app).post('/api/auth/verify-email').send({ token: rawToken }),
+      request(app).post('/api/auth/verify-email').send({ token: rawToken }),
+      request(app).post('/api/auth/verify-email').send({ token: rawToken }),
+    ]);
+
+    const statuses = [resA.status, resB.status, resC.status].sort();
+    expect(statuses).toEqual([200, 400, 400]);
+
+    const rejected = [resA, resB, resC].filter((r) => r.status === 400);
+    for (const r of rejected) {
+      expect(r.body.message).toContain('already been used');
+    }
+
+    const updatedUser = await inMemoryRepo.findUserById(user.id);
+    expect(updatedUser?.emailVerifiedAt).not.toBeNull();
+  });
+
+  // 22. Invalid non-existent verification token rejection
+  it('22. should reject invalid non-existent verification tokens with 400', async () => {
+    const res = await request(app)
+      .post('/api/auth/verify-email')
+      .send({ token: 'non-existent-random-token-xyz' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Invalid verification link.');
+  });
+
+  // 23. Reject fallback development secrets in production environment
+  it('23. should reject fallback development secrets when NODE_ENV is production', () => {
+    const insecureProd = validateEnvConfig({
+      NODE_ENV: 'production',
+    });
+    expect(insecureProd.success).toBe(false);
+
+    const validProd = validateEnvConfig({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://user:pass@db.internal:5432/medivault_prod',
+      SESSION_SECRET: 'prod_custom_session_secret_at_least_32_bytes_long_999!',
+      CSRF_SECRET: 'prod_custom_csrf_secret_at_least_32_bytes_long_8888!',
+      VAULT_MASTER_KEY: 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
+    });
+    expect(validProd.success).toBe(true);
+  });
+
+  // 24. Restrict credentialed CORS strictly to configured origins while preserving localhost dev
+  it('24. should block unapproved CORS origins and allow configured localhost origin', async () => {
+    const blockedRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://malicious-attacker.example');
+    expect(blockedRes.status).toBe(403);
+    expect(blockedRes.headers['access-control-allow-origin']).toBeUndefined();
+
+    const allowedRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173');
+    expect(allowedRes.status).toBe(200);
+    expect(allowedRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(allowedRes.headers['access-control-allow-credentials']).toBe('true');
+  });
+
+  // 25. Reject whitespace-only passwords and rate-limit token verification
+  it('25. should reject whitespace-only passwords and enforce rate limits on /verify-email', async () => {
+    const spacePassRes = await request(app).post('/api/auth/register').send({
+      fullName: 'Space User',
+      email: 'space@example.com',
+      password: '          ',
+      confirmPassword: '          ',
+      agreeToTerms: true,
+    });
+    expect(spacePassRes.status).toBe(400);
+
+    for (let i = 0; i < 15; i++) {
+      await request(app).post('/api/auth/verify-email').send({ token: `attempt-${i}` });
+    }
+    const rateLimitedVerify = await request(app)
+      .post('/api/auth/verify-email')
+      .send({ token: 'attempt-16' });
+    expect(rateLimitedVerify.status).toBe(429);
   });
 });

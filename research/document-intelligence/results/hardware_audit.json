@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-10-31T23:25:00Z",
+  "platform": {
+    "os": "Windows",
+    "release": "10",
+    "version": "10.0.26300",
+    "machine": "AMD64",
+    "python_version": "3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]",
+    "cpu_cores": 8
+  },
+  "ram": {
+    "total_gb": 15.84,
+    "available_gb": 2.3,
+    "used_percent": 85,
+    "status": "sufficient_for_lightweight"
+  },
+  "gpu": {
+    "has_nvidia_gpu": true,
+    "gpu_name": "NVIDIA GeForce GTX 1650",
+    "vram_total_mb": 4096,
+    "vram_total_gb": 4.0,
+    "vram_free_mb": 3935,
+    "driver_version": "610.91",
+    "vram_sufficient_for_7b_vlm": false,
+    "vram_sufficient_for_int4_7b_vlm": false,
+    "vram_sufficient_for_2b_vlm": true,
+    "vram_sufficient_for_ocr": true
+  },
+  "disk": {
+    "total_gb": 238.46,
+    "free_gb": 78.34,
+    "status": "sufficient"
+  },
+  "libraries": {
+    "pymupdf": "2.0",
+    "fitz": "2.0",
+    "rapidocr_onnxruntime": "installed",
+    "reportlab": "5.1.0",
+    "PIL": "13.0.0",
+    "pydantic": "2.14.2",
+    "pytest": "9.2.0",
+    "onnxruntime": "1.31.1"
+  },
+  "candidate_feasibility": {
+    "Candidate_A_PyMuPDF": {
+      "runnable_locally": true,
+      "runtime_target": "CPU (Optimized C/C++ MuPDF engine)",
+      "memory_requirement": "< 100 MB RAM, 0 MB VRAM",
+      "verdict": "FEASIBLE \u2014 Primary native digital PDF parser",
+      "blocker": null
+    },
+    "Candidate_B_PaddleOCR_VL_1_6": {
+      "runnable_locally": false,
+      "runtime_target": "GPU (PaddlePaddle 3.0+ / CUDA 12+)",
+      "memory_requirement": ">= 8 GB VRAM",
+      "verdict": "BLOCKED \u2014 Requires >= 8 GB VRAM; available GPU has 4.0 GB VRAM. Windows binary compatibility limited.",
+      "blocker": "Insufficient VRAM (4.0 GB available vs 8.0 GB required) and Windows Paddle 3.0 CUDA wheel availability."
+    },
+    "Candidate_C_Qwen_VL_7B": {
+      "runnable_locally": false,
+      "runtime_target": "GPU (CUDA / PyTorch / FlashAttention)",
+      "memory_requirement": "14-16 GB VRAM (FP16/BF16) or 6.5 GB VRAM (INT4)",
+      "verdict": "BLOCKED \u2014 Exceeds 4.0 GB VRAM limit of GTX 1650. Attempting execution causes CUDA Out-Of-Memory (OOM).",
+      "blocker": "Hardware boundary: NVIDIA GTX 1650 VRAM is 4096 MiB; model footprint requires >= 6144 MiB (INT4) or >= 14336 MiB (BF16)."
+    },
+    "Candidate_C_Compact_VLM_2B": {
+      "runnable_locally": true,
+      "runtime_target": "GPU INT4 / CPU Quantized",
+      "memory_requirement": "~2.5 - 3.5 GB VRAM",
+      "verdict": "MARGINAL \u2014 Fits tightly in 4.0 GB VRAM but prone to context-length spikes on multi-page high-resolution medical scans.",
+      "blocker": "Tight VRAM headroom (4.0 GB total with OS display allocation leaving ~3.2 GB usable)."
+    },
+    "Candidate_D_RapidOCR_Baseline": {
+      "runnable_locally": true,
+      "runtime_target": "CPU / ONNXRuntime Execution Provider",
+      "memory_requirement": "< 300 MB RAM, 0 MB VRAM",
+      "verdict": "FEASIBLE \u2014 Maintained ONNX PP-OCRv4 engine running natively on Windows with ONNXRuntime.",
+      "blocker": null
+    },
+    "Candidate_E_Hybrid_Pipeline": {
+      "runnable_locally": true,
+      "runtime_target": "CPU / ONNXRuntime (Zero external network calls)",
+      "memory_requirement": "< 400 MB RAM total",
+      "verdict": "FEASIBLE \u2014 Combines high-speed native digital extraction with layout-aware OCR fallback.",
+      "blocker": null
+    }
+  }
+}
