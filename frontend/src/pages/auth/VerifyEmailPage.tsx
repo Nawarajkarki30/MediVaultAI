@@ -7,9 +7,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Mail,
   ArrowLeft,
-  Send,
   ExternalLink,
 } from 'lucide-react';
 
@@ -172,15 +170,12 @@ export const VerifyEmailPage: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="space-y-1 text-center">
-              <div className="w-12 h-12 rounded-full bg-[#EAF5EC] text-[#075D30] flex items-center justify-center mx-auto mb-2.5">
-                <Mail className="w-5 h-5" />
-              </div>
-              <h1 className="text-xl font-bold text-[#1C2427] tracking-tight">
-                Request verification link
+            <div className="mb-1 space-y-1 text-left">
+              <h1 className="text-[22px] sm:text-[23px] font-bold text-[#1C2427] tracking-tight">
+                Verify your email
               </h1>
-              <p className="text-[13.5px] text-[#5B6971]">
-                Enter your email address to receive a new link.
+              <p className="text-[13.5px] text-[#5C6A71] leading-relaxed">
+                Enter your email address and we&apos;ll send a fresh verification link.
               </p>
             </div>
           )}
@@ -238,10 +233,7 @@ export const VerifyEmailPage: React.FC = () => {
               {isResending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <>
-                  <Send className="w-4 h-4" />
-                  <span>Send Verification Link</span>
-                </>
+                <span>Send Verification Link</span>
               )}
             </button>
           </form>

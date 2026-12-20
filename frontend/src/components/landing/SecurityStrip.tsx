@@ -54,7 +54,7 @@ export const SecurityStrip: React.FC<SecurityStripProps> = ({ security }) => {
         <div className="rounded-2xl bg-[#F2F4EF] border border-[#E3E7E0] px-4 py-3.5 sm:px-6 lg:px-7">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 lg:gap-5">
             {/* Left Heading */}
-            <div className="flex items-center gap-2.5 lg:border-r lg:border-[#DCE2DA] lg:pr-6 shrink-0">
+            <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#DCE2DA] lg:pb-0 lg:border-b-0 lg:border-r lg:border-[#DCE2DA] lg:pr-6 shrink-0">
               <Lock className="w-4 h-4 text-[#075D30] stroke-[2.1] shrink-0" aria-hidden="true" />
               <h2 className="text-[14.5px] sm:text-[15.5px] font-bold text-[#1E2629] leading-tight whitespace-nowrap">
                 {security.heading}

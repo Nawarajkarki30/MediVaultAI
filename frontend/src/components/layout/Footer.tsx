@@ -18,7 +18,7 @@ export const Footer: React.FC<FooterProps> = ({ copy, navCopy, onOpenPolicy }) =
 
   return (
     <footer
-      className="bg-white border-t border-[#E4ECE6] text-[#252D31]"
+      className="bg-[#F3F5F1] border-t border-[#E4E9E3] text-[#1E2629]"
       aria-label="Site Footer"
     >
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-12 lg:py-14">

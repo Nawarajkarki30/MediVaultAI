@@ -12,11 +12,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ copy }) => {
   return (
     <section
       id="home"
-      className="relative pt-2 pb-4 sm:pt-4 sm:pb-6 lg:pt-2 lg:pb-4 overflow-hidden"
+      className="relative pt-1 pb-4 sm:pt-4 sm:pb-6 lg:pt-2 lg:pb-4 overflow-hidden"
       aria-label="MediVault AI Hero"
     >
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-4 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-8 lg:gap-4 items-center">
           {/* Left Column: Quiet Eyebrow, Editorial Headline, Supporting Copy, Matte CTAs */}
           <div className="lg:col-span-6 flex flex-col items-start text-left z-20">
             {/* Calm Unboxed Editorial Eyebrow (Zero Puffy SaaS Pill Clutter) */}
@@ -26,7 +26,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ copy }) => {
             </p>
 
             {/* Crisp 3-Line Display Headline (Zero AI-Cliché Squiggly Underline) */}
-            <h1 className="text-[2.05rem] sm:text-[2.9rem] lg:text-[3.25rem] xl:text-[3.55rem] font-extrabold text-[#1E2629] tracking-[-0.028em] leading-[1.08] [[lang=ne]_&]:leading-[1.28] mb-3.5 sm:mb-4.5">
+            <h1 className="text-[2.05rem] [[lang=ne]_&]:text-[1.92rem] sm:text-[2.9rem] sm:[[lang=ne]_&]:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.55rem] font-extrabold text-[#1E2629] tracking-[-0.028em] leading-[1.08] [[lang=ne]_&]:leading-[1.32] mb-3.5 sm:mb-4.5">
               <span className="block">{copy.headlineLine1}</span>
               <span className="block">{copy.headlineLine2}</span>
               <span className="block text-[#075D30] mt-0.5">
@@ -35,12 +35,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ copy }) => {
             </h1>
 
             {/* Supporting Paragraph */}
-            <p className="text-[14.5px] sm:text-[16.5px] text-[#53616A] leading-[1.6] max-w-[500px] mb-5 sm:mb-6">
+            <p className="text-[14.5px] sm:text-[16.5px] text-[#53616A] leading-[1.58] max-w-[500px] mb-4 sm:mb-6">
               {copy.subtitle}
             </p>
 
             {/* Primary Tactile Matte CTA + Restrained Secondary Link (Compact Mobile Ergonomics) */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3.5 w-full sm:w-auto">
               <Link
                 to="/auth/register"
                 className="rounded-xl sm:rounded-full bg-[#075D30] hover:bg-[#054A26] active:scale-[0.995] text-white font-semibold text-[14.5px] sm:text-[15px] px-7 h-[46px] sm:h-[48px] shadow-[0_1px_2px_rgba(6,40,22,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] inline-flex items-center justify-center gap-2 transition-all"
