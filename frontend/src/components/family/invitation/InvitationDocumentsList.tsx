@@ -1,9 +1,7 @@
 // frontend/src/components/family/invitation/InvitationDocumentsList.tsx
-// MediVault AI — Screen 05: Selected Documents Manifest Component
-// Renders the authorized document list with PDF tag, title, clinical category pill, and file size.
+// MediVault AI — Calm Stationery Selected Documents Manifest
 
 import React from 'react';
-import { FileText } from 'lucide-react';
 import { InvitationReviewDocumentDTO } from '../../../types/familySharingInvite';
 import { TranslationDictionary } from '../../../lib/translations';
 import { DashboardLanguage } from '../../../types/dashboard';
@@ -18,7 +16,6 @@ export const InvitationDocumentsList: React.FC<InvitationDocumentsListProps> = (
   documents,
   t,
 }) => {
-  // Format bytes helper
   const formatBytes = (bytes: number): string => {
     if (!bytes || bytes === 0) return '0 B';
     const mb = bytes / (1024 * 1024);
@@ -26,53 +23,30 @@ export const InvitationDocumentsList: React.FC<InvitationDocumentsListProps> = (
     return `${Math.round(bytes / 1024)} KB`;
   };
 
-  // Map backend categories to localized labels and styles
-  const getCategoryMeta = (category: string) => {
+  const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'LABORATORY_REPORT':
-        return {
-          label: t.screen05CategoryLab,
-          className: 'bg-blue-50 text-blue-700 border-blue-200/80',
-        };
+        return t.screen05CategoryLab;
       case 'IMAGING_REPORT':
-        return {
-          label: t.screen05CategoryImaging,
-          className: 'bg-purple-50 text-purple-700 border-purple-200/80',
-        };
+        return t.screen05CategoryImaging;
       case 'PRESCRIPTION':
-        return {
-          label: t.screen05CategoryPrescription,
-          className: 'bg-amber-50 text-amber-700 border-amber-200/80',
-        };
+        return t.screen05CategoryPrescription;
       case 'DISCHARGE_SUMMARY':
-        return {
-          label: t.screen05CategoryDischarge,
-          className: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-        };
+        return t.screen05CategoryDischarge;
       default:
-        return {
-          label: t.screen05CategoryOther,
-          className: 'bg-slate-100 text-slate-700 border-slate-200/80',
-        };
+        return t.screen05CategoryOther;
     }
   };
 
   return (
-    <div className="space-y-3">
-      {/* Manifest Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-navy-950 uppercase tracking-wider">
-            {t.screen05SelectedDocuments}{' '}
-            <span className="text-slate-400 font-normal">({documents.length})</span>
-          </h3>
-        </div>
-      </div>
+    <div className="space-y-2.5">
+      <h3 className="text-xs font-bold text-[#64737A] uppercase tracking-wider">
+        {t.screen05SelectedDocuments}{' '}
+        <span className="text-[#8A979E] font-medium">({documents.length})</span>
+      </h3>
 
-      {/* Manifest Items List */}
       {documents.length === 0 ? (
-        <div className="p-4 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
+        <div className="p-4 rounded-xl border border-dashed border-[#DCE2DC] text-center text-xs text-[#64737A]">
           No documents were attached to this invitation.
         </div>
       ) : (
@@ -80,51 +54,42 @@ export const InvitationDocumentsList: React.FC<InvitationDocumentsListProps> = (
           role="list"
           data-testid="selected-documents-manifest"
           aria-label={t.screen05SelectedDocuments}
-          className="space-y-2.5"
+          className="space-y-2"
         >
-          {documents.map((doc) => {
-            const cat = getCategoryMeta(doc.category);
-            return (
-              <li
-                key={doc.id}
-                data-testid={`document-item-${doc.id}`}
-                className="bg-slate-50/60 hover:bg-slate-50 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4"
-              >
-                {/* Left: PDF badge + File Name */}
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div
-                    aria-label="PDF Document"
-                    className="w-9 h-9 rounded-lg bg-red-50 border border-red-100 flex flex-col items-center justify-center shrink-0"
-                  >
-                    <span className="text-[10px] font-black tracking-tight text-red-600 uppercase">
-                      PDF
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className="text-xs sm:text-sm font-semibold text-slate-900 truncate"
-                      title={doc.title}
-                    >
-                      {doc.title}
-                    </p>
-                    <span className="text-[11px] text-slate-400 font-mono">
-                      {formatBytes(doc.fileSizeBytes)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right: Category Badge */}
-                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${cat.className}`}
-                  >
-                    {cat.label}
+          {documents.map((doc) => (
+            <li
+              key={doc.id}
+              data-testid={`document-item-${doc.id}`}
+              className="bg-[#FAF9F5] border border-[#E5E9E4] rounded-xl px-3.5 py-3 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div
+                  aria-label="PDF Document"
+                  className="w-9 h-9 rounded-lg bg-[#FDF2F2] border border-[#F3D4D4] flex items-center justify-center shrink-0"
+                >
+                  <span className="text-[10px] font-bold tracking-tight text-[#C23B3B] uppercase">
+                    PDF
                   </span>
                 </div>
-              </li>
-            );
-          })}
+
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="text-xs sm:text-[13px] font-semibold text-[#1E2629] truncate"
+                    title={doc.title}
+                  >
+                    {doc.title}
+                  </p>
+                  <span className="text-[11px] text-[#64737A] tabular-nums">
+                    {formatBytes(doc.fileSizeBytes)}
+                  </span>
+                </div>
+              </div>
+
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white text-[#4C5A61] border border-[#DCE2DC] shrink-0">
+                {getCategoryLabel(doc.category)}
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </div>

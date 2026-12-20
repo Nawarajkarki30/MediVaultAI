@@ -53,8 +53,20 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Localization state
-  const [language, setLanguage] = useState<DashboardLanguage>('en');
+  // Localization state (persisted across app views)
+  const [language, setLanguage] = useState<DashboardLanguage>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('medivault_dashboard_lang');
+      if (stored === 'en' || stored === 'ne') return stored;
+    }
+    return 'en';
+  });
+  const handleLanguageChange = useCallback((lang: DashboardLanguage) => {
+    setLanguage(lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('medivault_dashboard_lang', lang);
+    }
+  }, []);
   const t = useMemo(() => TRANSLATIONS[language], [language]);
 
   // Workspace data state
@@ -271,20 +283,20 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
   const recipientEmail = user?.email || 'rita.poudel@medivault.ai';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-brand-500 selection:text-white antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAF9F5] text-[#1E2629] flex flex-col font-sans selection:bg-[#075D30]/15 selection:text-[#075D30] antialiased overflow-x-hidden">
       {/* 1. Header */}
       <SharedWithMeHeader
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={handleLanguageChange}
         recipientName={recipientName}
         recipientEmail={recipientEmail}
       />
 
       {/* 2. Main Content Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
         {/* Email Unverified Gate */}
         {isEmailUnverified ? (
-          <div className="py-8">
+          <div className="py-6">
             <EmailUnverifiedState
               email={recipientEmail}
               onSwitchAccount={() => navigate('/auth/login')}
@@ -293,24 +305,24 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
           </div>
         ) : (
           <>
-            {/* Hero Section */}
+            {/* Compact Left-Aligned Header */}
             <SharedWithMeHero t={t} />
 
             {/* Error Banner */}
             {errorMessage && (
               <div
                 role="alert"
-                className="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3 text-xs sm:text-sm text-rose-800 shadow-2xs animate-in fade-in"
+                className="bg-[#FDF2F2] border border-[#F3D4D4] rounded-2xl p-4 flex items-start gap-3 text-xs sm:text-sm text-[#8E2828] animate-in fade-in"
               >
-                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-[#C23B3B] shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold">{t.screen06ErrorTitle}</h3>
-                  <p className="mt-0.5 text-rose-700">{errorMessage}</p>
+                  <p className="mt-0.5 text-[#7A2A2A]">{errorMessage}</p>
                 </div>
                 <button
                   type="button"
                   onClick={loadSharedDocuments}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 font-semibold text-xs flex items-center gap-1.5 shrink-0 transition-colors"
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#F3D4D4] text-[#C23B3B] hover:bg-[#FCE8E8] font-semibold text-xs flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{t.screen06RetryBtn}</span>
@@ -318,13 +330,11 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
               </div>
             )}
 
-            {/* Summary Metrics */}
-            {data?.summary && (
-              <SharedWithMeMetrics summary={data.summary} t={t} />
-            )}
+            {/* Unified 4-Cell Summary Strip */}
+            {data?.summary && <SharedWithMeMetrics summary={data.summary} t={t} />}
 
             {/* Workspace Two-Column Layout */}
-            <div className="flex items-start gap-6 pt-2">
+            <div className="flex items-start gap-5 pt-0.5">
               {/* Desktop Filter Sidebar */}
               {data && (
                 <div className="hidden lg:block shrink-0">
@@ -342,7 +352,6 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
 
               {/* Main Documents Workspace */}
               <div className="flex-1 min-w-0">
-                {/* Search & Sort Toolbar */}
                 <SharedWithMeToolbar
                   totalCount={data?.pagination.total ?? 0}
                   filters={filters}
@@ -352,50 +361,67 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                   t={t}
                 />
 
-                {/* Loading State */}
                 {isLoading ? (
                   <div
                     role="status"
                     aria-label={t.screen06Loading}
-                    className="space-y-3 py-6"
+                    className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2"
                   >
-                    {[1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
-                        className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs animate-pulse flex items-center gap-4"
-                      >
-                        <div className="w-12 h-12 rounded-xl bg-slate-200 shrink-0" />
-                        <div className="flex-1 space-y-2">
-                          <div className="h-4 bg-slate-200 rounded-md w-1/3" />
-                          <div className="h-3 bg-slate-100 rounded-md w-1/2" />
+                    <div className="bg-white rounded-[20px] border border-[#E5E9E4] divide-y divide-[#EEF1EC] p-4 space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="pt-3 first:pt-0 animate-pulse flex items-center gap-3.5">
+                          <div className="w-10 h-10 rounded-xl bg-[#EFEFE9] shrink-0" />
+                          <div className="flex-1 space-y-2">
+                            <div className="h-3.5 bg-[#EFEFE9] rounded-md w-1/3" />
+                            <div className="h-3 bg-[#F4F5F0] rounded-md w-1/2" />
+                          </div>
                         </div>
-                        <div className="w-24 h-8 bg-slate-100 rounded-xl hidden sm:block shrink-0" />
+                      ))}
+                      <div className="flex items-center justify-center gap-2 text-xs text-[#64737A] pt-2">
+                        <Loader2 className="w-4 h-4 text-[#075D30] animate-spin" />
+                        <span>{t.screen06Loading}</span>
                       </div>
-                    ))}
-                    <div className="flex items-center justify-center gap-2 text-xs text-slate-500 pt-3">
-                      <Loader2 className="w-4 h-4 text-brand-600 animate-spin" />
-                      <span>{t.screen06Loading}</span>
                     </div>
                   </div>
                 ) : data && data.documents.length > 0 ? (
-                  /* Documents Stack */
-                  <div className="space-y-3" role="feed" aria-label="Shared documents list">
-                    {data.documents.map((doc) => (
-                      <SharedDocumentCard
-                        key={doc.documentId}
-                        document={doc}
-                        onViewDetails={(d) => setSelectedDocForModal(d)}
-                        t={t}
-                      />
-                    ))}
+                  <>
+                    {/* Signature #EFEFE9 Double-Bezel Shared Reports Sheet */}
+                    <section className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
+                      <div
+                        className="bg-white rounded-[20px] border border-[#E5E9E4] divide-y divide-[#EEF1EC] overflow-hidden"
+                        role="feed"
+                        aria-label="Shared documents list"
+                      >
+                        {data.documents.map((doc) => (
+                          <SharedDocumentCard
+                            key={doc.documentId}
+                            document={doc}
+                            onViewDetails={(d) => setSelectedDocForModal(d)}
+                            t={t}
+                            language={language}
+                          />
+                        ))}
+                      </div>
+                    </section>
 
                     {/* Pagination */}
                     {data.pagination.totalPages > 1 && (
-                      <div className="flex items-center justify-between pt-4 px-1 text-xs text-slate-500">
+                      <div className="flex items-center justify-between pt-4 px-1 text-xs text-[#64737A]">
                         <span>
                           {t.screen06PaginationShowing
-                            .replace('{start}', String((data.pagination.page - 1) * data.pagination.limit + 1))
-                            .replace('{end}', String(Math.min(data.pagination.page * data.pagination.limit, data.pagination.total)))
+                            .replace(
+                              '{start}',
+                              String((data.pagination.page - 1) * data.pagination.limit + 1)
+                            )
+                            .replace(
+                              '{end}',
+                              String(
+                                Math.min(
+                                  data.pagination.page * data.pagination.limit,
+                                  data.pagination.total
+                                )
+                              )
+                            )
                             .replace('{total}', String(data.pagination.total))}
                         </span>
                         <div className="flex items-center gap-2">
@@ -408,12 +434,12 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                                 page: Math.max(1, prev.page - 1),
                               }))
                             }
-                            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                            className="p-2 rounded-xl border border-[#DCE2DC] bg-white hover:bg-[#FAF9F5] disabled:opacity-40 disabled:cursor-not-allowed text-[#1E2629] min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
                             aria-label={t.screen06PrevPage}
                           >
                             <ChevronLeft className="w-4 h-4" />
                           </button>
-                          <span className="font-semibold text-slate-700 px-2">
+                          <span className="font-semibold text-[#1E2629] px-2 tabular-nums">
                             {data.pagination.page} / {data.pagination.totalPages}
                           </span>
                           <button
@@ -425,7 +451,7 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                                 page: Math.min(data.pagination.totalPages, prev.page + 1),
                               }))
                             }
-                            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 min-h-[38px] min-w-[38px] flex items-center justify-center"
+                            className="p-2 rounded-xl border border-[#DCE2DC] bg-white hover:bg-[#FAF9F5] disabled:opacity-40 disabled:cursor-not-allowed text-[#1E2629] min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer"
                             aria-label={t.screen06NextPage}
                           >
                             <ChevronRight className="w-4 h-4" />
@@ -433,9 +459,8 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                         </div>
                       </div>
                     )}
-                  </div>
+                  </>
                 ) : (
-                  /* Empty State */
                   <SharedWithMeEmptyState
                     isFilterMismatch={activeFiltersCount > 0}
                     onClearFilters={handleClearFilters}

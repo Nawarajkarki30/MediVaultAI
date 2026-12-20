@@ -1,6 +1,5 @@
 // frontend/src/components/family/invitation/InvitationReviewManifest.tsx
-// MediVault AI — Screen 05: Screen B Review Invitation & Decision Controls
-// Matches the approved modern 2026 wireframe (media_1793684474601_d84e2828.jpg).
+// MediVault AI — Screen B: Verified Invitation Review & Decision Double-Bezel Sheet
 
 import React, { useState } from 'react';
 import { ArrowLeft, Loader2, Check } from 'lucide-react';
@@ -26,6 +25,9 @@ interface InvitationReviewManifestProps {
   actionError?: string | null;
 }
 
+const cleanButtonGlyphs = (label: string) =>
+  label.replace(/^\s*(?:<-|←)\s*/, '').replace(/\s*(?:->|→|✓|✔)\s*$/, '');
+
 export const InvitationReviewManifest: React.FC<InvitationReviewManifestProps> = ({
   invitationData,
   token,
@@ -42,7 +44,6 @@ export const InvitationReviewManifest: React.FC<InvitationReviewManifestProps> =
   const [consentError, setConsentError] = useState<string | null>(null);
   const [isDeclineModalOpen, setIsDeclineModalOpen] = useState(false);
 
-  // Handle Accept click
   const handleAcceptClick = async () => {
     if (!consentChecked) {
       setConsentError(
@@ -56,7 +57,6 @@ export const InvitationReviewManifest: React.FC<InvitationReviewManifestProps> =
     await onAccept(token);
   };
 
-  // Handle Decline confirm
   const handleConfirmDecline = async (reason?: string) => {
     await onDecline(token, reason);
     setIsDeclineModalOpen(false);
@@ -65,121 +65,114 @@ export const InvitationReviewManifest: React.FC<InvitationReviewManifestProps> =
   return (
     <div
       data-testid="screen-b-container"
-      className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start animate-in fade-in duration-200"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start animate-in fade-in duration-200"
     >
       <div data-testid="screen-b-readiness" className="sr-only" aria-hidden="true">
         ✓ Identity Verified & Authorized
       </div>
-      {/* Left: Main Review Card (7 cols) */}
+
+      {/* Left: Signature Double-Bezel Review Sheet */}
       <div className="lg:col-span-7">
-        <section
-          aria-label={t.screen05ReviewTitle}
-          className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-6"
-        >
-          {/* Card Title & Explanatory Subtitle */}
-          <div>
-            <span className="text-[11px] font-bold tracking-wider text-brand-600 uppercase block mb-1">
-              Screen 05 — Step 2
-            </span>
-            <h2 className="text-xl sm:text-2xl font-bold text-navy-950 tracking-tight">
-              {t.screen05ReviewTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-              {t.screen05ReviewSubtitle}
-            </p>
-          </div>
-
-          {/* 1. Invitation Details Group */}
-          <InvitationDetailsCard
-            inviterName={invitationData.inviterName}
-            relationship={invitationData.relationship}
-            permissionLevel={invitationData.permissionLevel}
-            grantDurationDays={invitationData.grantDurationDays}
-            tokenExpiresAt={invitationData.tokenExpiresAt}
-            invitationNote={invitationData.invitationNote}
-            language={language}
-            t={t}
-          />
-
-          {/* 2. Selected Documents Manifest */}
-          <InvitationDocumentsList
-            documents={invitationData.documents}
-            t={t}
-            language={language}
-          />
-
-          {/* 3. Plain-Language Privacy Terms & Consent Checkbox */}
-          <InvitationPrivacyTerms
-            consentChecked={consentChecked}
-            onConsentChange={(checked) => {
-              setConsentChecked(checked);
-              if (checked) setConsentError(null);
-            }}
-            t={t}
-            error={consentError}
-          />
-
-          {/* Global Action Error Notice if submission failed */}
-          {actionError && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
-            >
-              {actionError}
+        <div className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
+          <section
+            aria-label={t.screen05ReviewTitle}
+            className="bg-white rounded-[20px] border border-[#E5E9E4] p-5 sm:p-7 space-y-6"
+          >
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-[#1E2629] tracking-tight">
+                {t.screen05ReviewTitle}
+              </h2>
+              <p className="text-xs sm:text-[13px] text-[#64737A] mt-1 leading-relaxed">
+                {t.screen05ReviewSubtitle}
+              </p>
             </div>
-          )}
 
-          {/* 4. Action Controls Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
-            {/* Left: Back button */}
-            <button
-              type="button"
-              onClick={onBack}
-              disabled={isAccepting || isDeclining}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold transition-colors min-h-[44px]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t.screen05BtnBack}</span>
-            </button>
+            <InvitationDetailsCard
+              inviterName={invitationData.inviterName}
+              relationship={invitationData.relationship}
+              permissionLevel={invitationData.permissionLevel}
+              grantDurationDays={invitationData.grantDurationDays}
+              tokenExpiresAt={invitationData.tokenExpiresAt}
+              invitationNote={invitationData.invitationNote}
+              language={language}
+              t={t}
+            />
 
-            {/* Right: Decision Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row items-center gap-3">
+            <InvitationDocumentsList
+              documents={invitationData.documents}
+              t={t}
+              language={language}
+            />
+
+            <InvitationPrivacyTerms
+              consentChecked={consentChecked}
+              onConsentChange={(checked) => {
+                setConsentChecked(checked);
+                if (checked) setConsentError(null);
+              }}
+              t={t}
+              error={consentError}
+            />
+
+            {actionError && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-[#FDF2F2] border border-[#F3D4D4] text-xs text-[#C23B3B] font-medium"
+              >
+                {actionError}
+              </div>
+            )}
+
+            {/* Action Controls Bar (Mobile: Accept -> Decline -> Back; Desktop: Back left, Decline + Accept right) */}
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-4 border-t border-[#EEF1EC]">
               <button
                 type="button"
-                data-testid="decline-invitation-button"
-                onClick={() => setIsDeclineModalOpen(true)}
+                onClick={onBack}
                 disabled={isAccepting || isDeclining}
-                className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:text-red-700 hover:border-red-300 hover:bg-red-50/50 text-xs font-semibold transition-colors min-h-[44px] disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DCE2DC] text-[#5B6970] hover:text-[#1E2629] hover:bg-[#FAF9F5] text-xs font-semibold transition-colors min-h-[44px] cursor-pointer"
               >
-                {t.screen05BtnDecline}
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{cleanButtonGlyphs(t.screen05BtnBack)}</span>
               </button>
 
-              <button
-                type="button"
-                data-testid="accept-invitation-button"
-                onClick={handleAcceptClick}
-                disabled={isAccepting || isDeclining}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors min-h-[44px] disabled:opacity-50"
-              >
-                {isAccepting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>{t.screen05BtnAccepting}</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-                    <span>{t.screen05BtnAccept}</span>
-                  </>
-                )}
-              </button>
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5">
+                <button
+                  type="button"
+                  data-testid="decline-invitation-button"
+                  onClick={() => setIsDeclineModalOpen(true)}
+                  disabled={isAccepting || isDeclining}
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-[#F3D4D4] text-[#C23B3B] hover:bg-[#FDF2F2] text-xs font-semibold transition-colors min-h-[44px] disabled:opacity-50 cursor-pointer"
+                >
+                  {t.screen05BtnDecline}
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="accept-invitation-button"
+                  onClick={handleAcceptClick}
+                  disabled={isAccepting || isDeclining}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors min-h-[44px] disabled:opacity-50 cursor-pointer"
+                >
+                  {isAccepting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>{t.screen05BtnAccepting}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                      <span>{cleanButtonGlyphs(t.screen05BtnAccept)}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
 
-      {/* Right: Privacy & Control Sidebar (5 cols) */}
-      <div className="lg:col-span-5">
+      {/* Right: Sticky Privacy & Control Sidebar */}
+      <div className="lg:col-span-5 lg:sticky lg:top-20">
         <InvitationPrivacySidebar
           t={t}
           title={t.screen05ReviewPrivacyTitle}
@@ -187,7 +180,6 @@ export const InvitationReviewManifest: React.FC<InvitationReviewManifestProps> =
         />
       </div>
 
-      {/* Accessible Decline Confirmation Dialog */}
       <DeclineConfirmModal
         isOpen={isDeclineModalOpen}
         onClose={() => setIsDeclineModalOpen(false)}

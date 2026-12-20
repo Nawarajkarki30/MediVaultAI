@@ -174,12 +174,12 @@ export const FamilyInvitationPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden w-full">
+    <div className="min-h-screen bg-[#FAF9F5] flex flex-col font-sans text-[#1E2629] antialiased selection:bg-[#075D30]/15 selection:text-[#075D30] overflow-x-hidden w-full">
       {/* Compact Brand Navbar */}
       <InvitationNavbar language={language} onLanguageChange={handleLanguageChange} />
 
       {/* Main Container */}
-      <main className="flex-1 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+      <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
         {/* Hero Header (Always visible for brand and purpose context) */}
         <InvitationHeroHeader t={t} />
 
@@ -341,10 +341,10 @@ export const FamilyInvitationPage: React.FC = () => {
               <div
                 role="status"
                 aria-label="Checking invitation security status"
-                className="bg-white rounded-2xl border border-slate-200/90 p-12 max-w-xl mx-auto shadow-xs text-center flex flex-col items-center justify-center space-y-3"
+                className="bg-white rounded-2xl border border-[#E5E9E4] p-10 max-w-lg mx-auto text-center flex flex-col items-center justify-center space-y-3"
               >
-                <Loader2 className="w-8 h-8 text-brand-500 animate-spin" />
-                <span className="text-sm font-semibold text-slate-700">
+                <Loader2 className="w-7 h-7 text-[#075D30] animate-spin" />
+                <span className="text-sm font-semibold text-[#4C5A61]">
                   Verifying invitation and identity...
                 </span>
               </div>
@@ -354,7 +354,7 @@ export const FamilyInvitationPage: React.FC = () => {
           // 3. Unauthenticated State (Screen A: Sign In / Register Gate)
           if (!isAuthenticated) {
             return (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
                 {/* Left: Authentication Gate Form */}
                 <div className="lg:col-span-7">
                   <InvitationAuthGate
@@ -440,8 +440,8 @@ export const FamilyInvitationPage: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/70 bg-white/60 py-6 px-4 text-center text-xs text-slate-400">
-        MediVault AI — Secure Personal Health Record & Patient-Controlled Sharing System © 2026
+      <footer className="border-t border-[#E5E9E4] bg-[#F3F5F1] py-5 px-4 text-center text-xs text-[#64737A]">
+        MediVault AI — Private, Patient-Controlled Health Record Sharing
       </footer>
     </div>
   );

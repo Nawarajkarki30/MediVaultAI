@@ -1,24 +1,26 @@
 // frontend/src/components/family/sharedWithMe/SharedDocumentCard.tsx
-// MediVault AI — Screen 06: Stacked Document Card
-// Displays red PDF thumbnail, title, metadata line, status chip, permission chip, expiration, transition notice, and "View Details >".
+// MediVault AI — Clean Stationery Shared Document Row (Zero Dangling Mobile Dots)
 
 import React from 'react';
-import { FileText, Eye, Download, Calendar, ChevronRight, AlertCircle, Clock } from 'lucide-react';
+import { Eye, Download, Calendar, ChevronRight, AlertCircle, Clock } from 'lucide-react';
 import { SharedDocumentItem } from '../../../types/sharedWithMe';
+import { DashboardLanguage } from '../../../types/dashboard';
 import { TranslationDictionary } from '../../../lib/translations';
+import { localizeRelationship } from '../../../lib/familyLocalization';
 
 interface SharedDocumentCardProps {
   document: SharedDocumentItem;
   onViewDetails: (doc: SharedDocumentItem) => void;
   t: TranslationDictionary;
+  language?: DashboardLanguage;
 }
 
 export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
   document: doc,
   onViewDetails,
   t,
+  language = 'en',
 }) => {
-  // Format file size in KB or MB
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024 * 1024) {
       return `${(bytes / 1024).toFixed(1)} KB`;
@@ -26,7 +28,6 @@ export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  // Format category label
   const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'LABORATORY_REPORT':
@@ -38,25 +39,24 @@ export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
       case 'DISCHARGE_SUMMARY':
         return t.screen05CategoryDischarge || 'Discharge Summary';
       default:
-        return category.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+        return category
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
     }
   };
 
-  // Calculate days remaining until metadata expires
   const daysUntilExpiry = React.useMemo(() => {
     if (!doc.metadataExpiresAt) return null;
     const expiryTime = new Date(doc.metadataExpiresAt).getTime();
-    const nowTime = Date.now();
-    const diff = Math.ceil((expiryTime - nowTime) / (1000 * 60 * 60 * 24));
+    const diff = Math.ceil((expiryTime - Date.now()) / (1000 * 60 * 60 * 24));
     return diff > 0 ? diff : 0;
   }, [doc.metadataExpiresAt]);
 
-  // Days until download transition if applicable
   const daysUntilDownloadTransition = React.useMemo(() => {
     if (!doc.nextPermissionTransition?.transitionAt) return null;
     const transTime = new Date(doc.nextPermissionTransition.transitionAt).getTime();
-    const nowTime = Date.now();
-    const diff = Math.ceil((transTime - nowTime) / (1000 * 60 * 60 * 24));
+    const diff = Math.ceil((transTime - Date.now()) / (1000 * 60 * 60 * 24));
     return diff > 0 ? diff : 0;
   }, [doc.nextPermissionTransition]);
 
@@ -66,87 +66,86 @@ export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
   const isRevoked = doc.effectiveStatus === 'REVOKED';
 
   return (
-    <div
+    <article
       data-testid={`shared-document-card-${doc.documentId}`}
-      className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-xs hover:border-blue-200 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      className="px-4 py-3.5 sm:px-5 sm:py-4 hover:bg-[#FAF9F5]/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
-      {/* Left side: Thumbnail & Main Document Info */}
-      <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
-        {/* Red PDF Icon Badge */}
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center justify-center text-rose-600 shrink-0 shadow-2xs">
-          <FileText className="w-5 h-5 text-rose-500" />
-          <span className="text-[9px] font-black uppercase tracking-tight text-rose-700 leading-none mt-0.5">
+      <div className="flex items-start gap-3 min-w-0 flex-1">
+        {/* Crisp Soft-Rose PDF Stamp */}
+        <div className="w-10 h-10 rounded-xl bg-[#FDF2F2] border border-[#F3D4D4] flex items-center justify-center shrink-0 mt-0.5">
+          <span className="text-[10px] font-bold uppercase tracking-tight text-[#C23B3B]">
             PDF
           </span>
         </div>
 
-        {/* Content */}
         <div className="min-w-0 flex-1">
-          {/* Title & Badges */}
-          <div className="flex items-center gap-2 flex-wrap mb-1">
-            <h3 className="text-sm sm:text-base font-bold text-navy-950 truncate max-w-full">
+          {/* Title + Status + Permission */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <h3 className="text-[14px] sm:text-[15px] font-bold text-[#1E2629] leading-snug mr-1">
               {doc.title}
             </h3>
 
-            {/* Status Badge */}
             {isActive && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EEF5F0] text-[#075D30]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#078353]" aria-hidden="true" />
                 {t.screen06StatusActive}
               </span>
             )}
             {isExpired && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FDF6EA] text-[#9A630F]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C9851A]" aria-hidden="true" />
                 {t.screen06StatusExpired}
               </span>
             )}
             {isRevoked && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FDF2F2] text-[#C23B3B]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C23B3B]" aria-hidden="true" />
                 {t.screen06StatusRevoked}
               </span>
             )}
 
-            {/* Permission Badge */}
             {isViewOnly ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-brand-700 border border-blue-200">
-                <Eye className="w-3 h-3 text-brand-600" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F4F5F0] text-[#4C5A61] border border-[#E5E9E4]">
+                <Eye className="w-3 h-3 text-[#64737A]" aria-hidden="true" />
                 {t.screen06PermViewOnly}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                <Download className="w-3 h-3 text-indigo-600" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EEF5F0] text-[#075D30] border border-[#CFE2D5]">
+                <Download className="w-3 h-3 text-[#075D30]" aria-hidden="true" />
                 {t.screen06PermViewDownload}
               </span>
             )}
           </div>
 
-          {/* Metadata Line */}
-          <p className="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-slate-700">{getCategoryLabel(doc.category)}</span>
-            <span className="text-slate-300">•</span>
-            <span>{formatFileSize(doc.fileSize)}</span>
-            <span className="text-slate-300">•</span>
+          {/* Clean Stacked / Inline Metadata (Zero Dangling Mobile Bullet) */}
+          <div className="mt-1 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-xs text-[#64737A]">
+            <span>
+              <strong className="font-semibold text-[#3B4A50]">
+                {getCategoryLabel(doc.category)}
+              </strong>{' '}
+              · {formatFileSize(doc.fileSize)}
+            </span>
+            <span className="hidden sm:inline text-[#C8D0CA]" aria-hidden="true">
+              ·
+            </span>
             <span>
               {t.screen06SharedBy.replace('{name}', doc.patientName)}
-              {doc.relationship ? ` (${doc.relationship})` : ''}
+              {doc.relationship ? ` (${localizeRelationship(doc.relationship, language)})` : ''}
             </span>
-          </p>
+          </div>
 
-          {/* Expiration line & Permission Transition */}
-          <div className="mt-2 flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+          {/* Expiry + Transition Notice */}
+          <div className="mt-1.5 flex items-center gap-2.5 text-[11px] text-[#64737A] flex-wrap">
             {isActive && daysUntilExpiry !== null && (
-              <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <span className="inline-flex items-center gap-1 font-medium text-[#5B6970]">
+                <Calendar className="w-3 h-3 text-[#7B8990]" aria-hidden="true" />
                 {t.screen06ExpiresInDays.replace('{days}', String(daysUntilExpiry))}
               </span>
             )}
 
-            {/* Multi-Grant Next Permission Transition Notification */}
             {doc.nextPermissionTransition && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
-                <Clock className="w-3 h-3 text-amber-600 shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FDF6EA] text-[#9A630F] border border-[#F2DFBA] text-[11px] font-semibold">
+                <Clock className="w-3 h-3 text-[#C9851A] shrink-0" aria-hidden="true" />
                 {t.screen06TransitionNotice.replace(
                   '{days}',
                   String(daysUntilDownloadTransition ?? 0)
@@ -154,10 +153,9 @@ export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
               </span>
             )}
 
-            {/* Document Unavailable Notice */}
             {doc.isUnavailable && (
-              <span className="inline-flex items-center gap-1 text-amber-600 text-[11px] font-medium">
-                <AlertCircle className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1 text-[#C9851A] font-medium">
+                <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 {t.screen06UnavailableNotice}
               </span>
             )}
@@ -165,19 +163,18 @@ export const SharedDocumentCard: React.FC<SharedDocumentCardProps> = ({
         </div>
       </div>
 
-      {/* Right side: View Details Action Button */}
-      <div className="sm:shrink-0 flex items-center justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+      {/* View Details CTA */}
+      <div className="sm:shrink-0 flex items-center justify-end">
         <button
           type="button"
           onClick={() => onViewDetails(doc)}
           aria-label={`View details for ${doc.title}`}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold text-brand-600 hover:text-brand-700 hover:bg-blue-50 border border-transparent hover:border-blue-200 min-h-[44px] transition-colors"
+          className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#075D30] bg-[#F5FAF7] sm:bg-transparent hover:bg-[#EEF5F0] border border-[#DCEAE0] sm:border-transparent hover:border-[#CFE2D5] min-h-[40px] w-full sm:w-auto transition-colors cursor-pointer"
         >
           <span>{t.screen06ViewDetails}</span>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </article>
   );
 };
-

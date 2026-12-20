@@ -1,6 +1,5 @@
 // frontend/src/components/family/sharedWithMe/SharedWithMeFilterSidebar.tsx
-// MediVault AI — Screen 06: Desktop 280px Filter Sidebar
-// Renders Sharing Member, Access Permission, Access Status, and Category facets matching approved 2026 wireframe.
+// MediVault AI — Calm Emerald Desktop Filter Sidebar
 
 import React from 'react';
 import { RotateCcw, CheckSquare, Square } from 'lucide-react';
@@ -33,7 +32,6 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
   summary,
   t,
 }) => {
-  // Format Category display labels
   const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'LABORATORY_REPORT':
@@ -45,7 +43,10 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
       case 'DISCHARGE_SUMMARY':
         return t.screen05CategoryDischarge || 'Discharge Summary';
       default:
-        return category.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+        return category
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
     }
   };
 
@@ -68,7 +69,6 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
   const handleStatusToggle = (status: SharedAccessStatus) => {
     onFilterChange((prev) => ({
       ...prev,
-      // If clicking already selected status, toggle to 'ALL', otherwise select status
       status: prev.status === status ? 'ALL' : status,
       page: 1,
     }));
@@ -82,7 +82,6 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
     }));
   };
 
-  // Determine if any non-default filter is active
   const hasActiveFilters =
     Boolean(filters.sharingMemberId) ||
     Boolean(filters.permission) ||
@@ -90,14 +89,20 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
     filters.category !== 'ALL' ||
     Boolean(filters.search.trim());
 
+  const itemClass = (isSelected: boolean) =>
+    `w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-colors text-left cursor-pointer ${
+      isSelected
+        ? 'bg-[#EEF5F0] text-[#075D30] font-semibold'
+        : 'text-[#4C5A61] hover:bg-[#FAF9F5] font-medium'
+    }`;
+
   return (
     <aside
       aria-label="Filter documents sidebar"
-      className="w-72 shrink-0 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-6"
+      className="w-64 shrink-0 bg-white rounded-2xl border border-[#E5E9E4] p-5 space-y-5"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h2 className="text-base font-bold text-navy-950 tracking-tight">
+      <div className="flex items-center justify-between pb-3 border-b border-[#EEF1EC]">
+        <h2 className="text-sm font-bold text-[#1E2629] tracking-tight">
           {t.screen06FiltersHeading}
         </h2>
         {hasActiveFilters && (
@@ -105,9 +110,9 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
             type="button"
             onClick={onClearFilters}
             aria-label={t.screen06ClearFilters}
-            className="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-[#075D30] hover:text-[#054A26] flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
             <span>{t.screen06ClearFilters}</span>
           </button>
         )}
@@ -115,12 +120,12 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
 
       {/* 1. Sharing Member */}
       <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5">
+        <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
           {t.screen06FilterSharingMember}
         </h3>
-        <div className="space-y-1.5" role="group" aria-label={t.screen06FilterSharingMember}>
+        <div className="space-y-1" role="group" aria-label={t.screen06FilterSharingMember}>
           {sharingMembers.length === 0 ? (
-            <p className="text-xs text-slate-400 italic">No sharing members</p>
+            <p className="text-xs text-[#8A979E] italic">No sharing members</p>
           ) : (
             sharingMembers.map((member) => {
               const isSelected = filters.sharingMemberId === member.patientId;
@@ -129,22 +134,18 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
                   key={member.patientId}
                   type="button"
                   onClick={() => handleMemberToggle(member.patientId)}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-                    isSelected
-                      ? 'bg-blue-50 text-brand-700 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
-                  }`}
+                  className={itemClass(isSelected)}
                   aria-pressed={isSelected}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {isSelected ? (
-                      <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                     ) : (
-                      <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                      <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                     )}
                     <span className="truncate">{member.patientName}</span>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-semibold ml-2">
+                  <span className="text-[11px] text-[#7B8990] font-medium tabular-nums ml-2">
                     ({member.documentCount})
                   </span>
                 </button>
@@ -156,54 +157,44 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
 
       {/* 2. Access Permission */}
       <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5">
+        <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
           {t.screen06FilterAccessPermission}
         </h3>
-        <div className="space-y-1.5" role="group" aria-label={t.screen06FilterAccessPermission}>
-          {/* View Only */}
+        <div className="space-y-1" role="group" aria-label={t.screen06FilterAccessPermission}>
           <button
             type="button"
             onClick={() => handlePermissionToggle('VIEW_ONLY')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-              filters.permission === 'VIEW_ONLY'
-                ? 'bg-blue-50 text-brand-700 font-semibold'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={itemClass(filters.permission === 'VIEW_ONLY')}
             aria-pressed={filters.permission === 'VIEW_ONLY'}
           >
             <div className="flex items-center gap-2">
               {filters.permission === 'VIEW_ONLY' ? (
-                <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
               )}
               <span>{t.screen06PermViewOnly}</span>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">
+            <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
               ({summary.accessTypesCount.viewOnly})
             </span>
           </button>
 
-          {/* View & Download */}
           <button
             type="button"
             onClick={() => handlePermissionToggle('VIEW_AND_DOWNLOAD')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-              filters.permission === 'VIEW_AND_DOWNLOAD'
-                ? 'bg-blue-50 text-brand-700 font-semibold'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={itemClass(filters.permission === 'VIEW_AND_DOWNLOAD')}
             aria-pressed={filters.permission === 'VIEW_AND_DOWNLOAD'}
           >
             <div className="flex items-center gap-2">
               {filters.permission === 'VIEW_AND_DOWNLOAD' ? (
-                <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
               )}
               <span>{t.screen06PermViewDownload}</span>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">
+            <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
               ({summary.accessTypesCount.viewAndDownload})
             </span>
           </button>
@@ -212,88 +203,73 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
 
       {/* 3. Access Status */}
       <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5">
+        <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
           {t.screen06FilterAccessStatus}
         </h3>
-        <div className="space-y-1.5" role="group" aria-label={t.screen06FilterAccessStatus}>
-          {/* Active */}
+        <div className="space-y-1" role="group" aria-label={t.screen06FilterAccessStatus}>
           <button
             type="button"
             onClick={() => handleStatusToggle('ACTIVE')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-              filters.status === 'ACTIVE'
-                ? 'bg-blue-50 text-brand-700 font-semibold'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={itemClass(filters.status === 'ACTIVE')}
             aria-pressed={filters.status === 'ACTIVE'}
           >
             <div className="flex items-center gap-2">
               {filters.status === 'ACTIVE' ? (
-                <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
               )}
               <span>{t.screen06StatusActive}</span>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">
+            <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
               ({summary.totalAccessibleDocuments})
             </span>
           </button>
 
-          {/* Expired */}
           <button
             type="button"
             onClick={() => handleStatusToggle('EXPIRED')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-              filters.status === 'EXPIRED'
-                ? 'bg-blue-50 text-brand-700 font-semibold'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={itemClass(filters.status === 'EXPIRED')}
             aria-pressed={filters.status === 'EXPIRED'}
           >
             <div className="flex items-center gap-2">
               {filters.status === 'EXPIRED' ? (
-                <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
               )}
               <span>{t.screen06StatusExpired}</span>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">(0)</span>
+            <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">(0)</span>
           </button>
 
-          {/* Revoked */}
           <button
             type="button"
             onClick={() => handleStatusToggle('REVOKED')}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-              filters.status === 'REVOKED'
-                ? 'bg-blue-50 text-brand-700 font-semibold'
-                : 'text-slate-700 hover:bg-slate-50'
-            }`}
+            className={itemClass(filters.status === 'REVOKED')}
             aria-pressed={filters.status === 'REVOKED'}
           >
             <div className="flex items-center gap-2">
               {filters.status === 'REVOKED' ? (
-                <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
               )}
               <span>{t.screen06StatusRevoked}</span>
             </div>
-            <span className="text-[11px] text-slate-400 font-semibold">(0)</span>
+            <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">(0)</span>
           </button>
         </div>
       </div>
 
       {/* 4. Document Category */}
       <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2.5">
+        <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
           {t.screen06FilterCategory}
         </h3>
-        <div className="space-y-1.5" role="group" aria-label={t.screen06FilterCategory}>
+        <div className="space-y-1" role="group" aria-label={t.screen06FilterCategory}>
           {categories.length === 0 ? (
-            <p className="text-xs text-slate-400 italic">No categories</p>
+            <p className="text-xs text-[#8A979E] italic">No categories</p>
           ) : (
             categories.map((cat) => {
               const isSelected = filters.category === cat.category;
@@ -302,22 +278,18 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
                   key={cat.category}
                   type="button"
                   onClick={() => handleCategoryToggle(cat.category)}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors text-left ${
-                    isSelected
-                      ? 'bg-blue-50 text-brand-700 font-semibold'
-                      : 'text-slate-700 hover:bg-slate-50'
-                  }`}
+                  className={itemClass(isSelected)}
                   aria-pressed={isSelected}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {isSelected ? (
-                      <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                     ) : (
-                      <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                      <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                     )}
                     <span className="truncate">{getCategoryLabel(cat.category)}</span>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-semibold ml-2">
+                  <span className="text-[11px] text-[#7B8990] font-medium tabular-nums ml-2">
                     ({cat.count})
                   </span>
                 </button>
@@ -327,18 +299,16 @@ export const SharedWithMeFilterSidebar: React.FC<SharedWithMeFilterSidebarProps>
         </div>
       </div>
 
-      {/* Bottom Clear Filter Link */}
-      <div className="pt-2">
+      <div className="pt-1">
         <button
           type="button"
           onClick={onClearFilters}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-navy-950 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-[#DCE2DC] text-xs font-semibold text-[#4C5A61] hover:bg-[#FAF9F5] hover:text-[#1E2629] transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#7B8990]" aria-hidden="true" />
           <span>{t.screen06ClearFilters}</span>
         </button>
       </div>
     </aside>
   );
 };
-

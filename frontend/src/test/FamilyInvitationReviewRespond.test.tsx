@@ -13,7 +13,7 @@ import { FamilyInvitationPage } from '../pages/family/FamilyInvitationPage';
 import { AuthContext, AuthContextType } from '../contexts/AuthContext';
 import { SafeUser } from '../types/auth';
 import { familySharingApi } from '../services/familySharing.api';
-import { InvitationReviewDTO } from '../types/familySharingInvite';
+import { InvitationReviewDTO, AcceptInvitationResponse } from '../types/familySharingInvite';
 
 // Polyfill ResizeObserver for jsdom
 global.ResizeObserver = class {
@@ -272,7 +272,7 @@ describe('MediVault AI — Screen 05 Checkpoint 4: Invitation Review & Respond S
   });
 
   it('9. prevents duplicate accept submissions while accepting', async () => {
-    let resolveAccept: (value: any) => void;
+    let resolveAccept: (value: AcceptInvitationResponse) => void;
     vi.spyOn(familySharingApi, 'acceptInvitation').mockImplementation(() => {
       return new Promise((resolve) => {
         resolveAccept = resolve;

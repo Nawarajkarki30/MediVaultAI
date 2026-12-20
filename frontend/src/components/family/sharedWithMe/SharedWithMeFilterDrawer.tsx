@@ -1,6 +1,5 @@
 // frontend/src/components/family/sharedWithMe/SharedWithMeFilterDrawer.tsx
-// MediVault AI — Screen 06: Mobile Filter Drawer (Bottom Sheet)
-// Accessible mobile drawer with min 44px touch targets and full keyboard/escape support.
+// MediVault AI — Warm Mobile Filter Bottom Sheet
 
 import React, { useEffect, useRef } from 'react';
 import { X, RotateCcw, CheckSquare, Square, Check } from 'lucide-react';
@@ -39,7 +38,6 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
 }) => {
   const drawerRef = useRef<HTMLDivElement>(null);
 
-  // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -69,7 +67,10 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
       case 'DISCHARGE_SUMMARY':
         return t.screen05CategoryDischarge || 'Discharge Summary';
       default:
-        return category.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+        return category
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
     }
   };
 
@@ -105,6 +106,13 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
     }));
   };
 
+  const rowClass = (isSelected: boolean) =>
+    `w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-colors text-left min-h-[44px] cursor-pointer ${
+      isSelected
+        ? 'bg-[#EEF5F0] text-[#075D30] font-semibold border border-[#CFE2D5]'
+        : 'bg-white text-[#1E2629] hover:bg-[#F3F5F1] font-medium border border-[#E5E9E4]'
+    }`;
+
   return (
     <div
       role="dialog"
@@ -112,27 +120,21 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
       aria-label={t.screen06FilterDrawerTitle}
       className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
     >
-      {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-[#1E2629]/45 backdrop-blur-[2px] animate-in fade-in"
       />
 
-      {/* Sheet Content */}
       <div
         ref={drawerRef}
-        className="relative z-10 bg-white rounded-t-3xl max-h-[85vh] flex flex-col shadow-2xl border-t border-slate-200 animate-in slide-in-from-bottom duration-300"
+        className="relative z-10 bg-[#FAF9F5] rounded-t-[28px] max-h-[85vh] flex flex-col shadow-2xl border-t border-[#E0E5DF] animate-in slide-in-from-bottom duration-200"
       >
-        {/* Handle bar */}
-        <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-2 shrink-0" />
+        <div className="w-9 h-1 bg-[#D3DAD4] rounded-full mx-auto mt-3 mb-1.5 shrink-0" />
 
-        {/* Header */}
-        <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div className="px-5 py-3 border-b border-[#E5E9E4] flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-base font-bold text-navy-950">
-              {t.screen06FilterDrawerTitle}
-            </h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-sm font-bold text-[#1E2629]">{t.screen06FilterDrawerTitle}</h2>
+            <p className="text-[11px] text-[#64737A]">
               {summary.totalAccessibleDocuments} {t.screen06MetricSharedDocs}
             </p>
           </div>
@@ -140,17 +142,15 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
             type="button"
             onClick={onClose}
             aria-label="Close filters"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
+            className="p-2 rounded-xl text-[#64737A] hover:text-[#1E2629] hover:bg-[#EFEFE9] min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Scrollable Filters Body */}
         <div className="px-5 py-4 space-y-5 overflow-y-auto min-h-0 flex-1">
-          {/* 1. Sharing Member */}
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+            <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
               {t.screen06FilterSharingMember}
             </h3>
             <div className="space-y-1.5">
@@ -161,21 +161,17 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
                     key={member.patientId}
                     type="button"
                     onClick={() => handleMemberToggle(member.patientId)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left min-h-[44px] ${
-                      isSelected
-                        ? 'bg-blue-50 text-brand-700 font-semibold'
-                        : 'text-slate-700 hover:bg-slate-50 border border-slate-100'
-                    }`}
+                    className={rowClass(isSelected)}
                   >
                     <div className="flex items-center gap-2.5">
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                        <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                        <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                       )}
                       <span>{member.patientName}</span>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-semibold">
+                    <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
                       ({member.documentCount})
                     </span>
                   </button>
@@ -184,30 +180,25 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
             </div>
           </div>
 
-          {/* 2. Access Permission */}
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+            <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
               {t.screen06FilterAccessPermission}
             </h3>
             <div className="space-y-1.5">
               <button
                 type="button"
                 onClick={() => handlePermissionToggle('VIEW_ONLY')}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left min-h-[44px] ${
-                  filters.permission === 'VIEW_ONLY'
-                    ? 'bg-blue-50 text-brand-700 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50 border border-slate-100'
-                }`}
+                className={rowClass(filters.permission === 'VIEW_ONLY')}
               >
                 <div className="flex items-center gap-2.5">
                   {filters.permission === 'VIEW_ONLY' ? (
-                    <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                    <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                   ) : (
-                    <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                    <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                   )}
                   <span>{t.screen06PermViewOnly}</span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-semibold">
+                <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
                   ({summary.accessTypesCount.viewOnly})
                 </span>
               </button>
@@ -215,60 +206,50 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
               <button
                 type="button"
                 onClick={() => handlePermissionToggle('VIEW_AND_DOWNLOAD')}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left min-h-[44px] ${
-                  filters.permission === 'VIEW_AND_DOWNLOAD'
-                    ? 'bg-blue-50 text-brand-700 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50 border border-slate-100'
-                }`}
+                className={rowClass(filters.permission === 'VIEW_AND_DOWNLOAD')}
               >
                 <div className="flex items-center gap-2.5">
                   {filters.permission === 'VIEW_AND_DOWNLOAD' ? (
-                    <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                    <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                   ) : (
-                    <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                    <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                   )}
                   <span>{t.screen06PermViewDownload}</span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-semibold">
+                <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
                   ({summary.accessTypesCount.viewAndDownload})
                 </span>
               </button>
             </div>
           </div>
 
-          {/* 3. Access Status */}
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+            <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
               {t.screen06FilterAccessStatus}
             </h3>
             <div className="space-y-1.5">
               <button
                 type="button"
                 onClick={() => handleStatusToggle('ACTIVE')}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left min-h-[44px] ${
-                  filters.status === 'ACTIVE'
-                    ? 'bg-blue-50 text-brand-700 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50 border border-slate-100'
-                }`}
+                className={rowClass(filters.status === 'ACTIVE')}
               >
                 <div className="flex items-center gap-2.5">
                   {filters.status === 'ACTIVE' ? (
-                    <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                    <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                   ) : (
-                    <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                    <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                   )}
                   <span>{t.screen06StatusActive}</span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-semibold">
+                <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
                   ({summary.totalAccessibleDocuments})
                 </span>
               </button>
             </div>
           </div>
 
-          {/* 4. Document Category */}
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+            <h3 className="text-[11px] font-bold text-[#64737A] uppercase tracking-wider mb-2">
               {t.screen06FilterCategory}
             </h3>
             <div className="space-y-1.5">
@@ -279,21 +260,17 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
                     key={cat.category}
                     type="button"
                     onClick={() => handleCategoryToggle(cat.category)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors text-left min-h-[44px] ${
-                      isSelected
-                        ? 'bg-blue-50 text-brand-700 font-semibold'
-                        : 'text-slate-700 hover:bg-slate-50 border border-slate-100'
-                    }`}
+                    className={rowClass(isSelected)}
                   >
                     <div className="flex items-center gap-2.5">
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-brand-600 shrink-0" />
+                        <CheckSquare className="w-4 h-4 text-[#075D30] shrink-0" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-300 shrink-0" />
+                        <Square className="w-4 h-4 text-[#C2CCC6] shrink-0" />
                       )}
                       <span>{getCategoryLabel(cat.category)}</span>
                     </div>
-                    <span className="text-[11px] text-slate-400 font-semibold">
+                    <span className="text-[11px] text-[#7B8990] font-medium tabular-nums">
                       ({cat.count})
                     </span>
                   </button>
@@ -303,21 +280,20 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-100 flex items-center gap-3 shrink-0 bg-slate-50/50">
+        <div className="p-4 border-t border-[#E5E9E4] flex items-center gap-2.5 shrink-0 bg-white">
           <button
             type="button"
             onClick={onClearFilters}
-            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 min-h-[44px] transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl border border-[#DCE2DC] text-xs font-semibold text-[#1E2629] hover:bg-[#FAF9F5] min-h-[44px] transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#64737A]" />
             <span>{t.screen06ClearFilters}</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-brand-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs min-h-[44px] transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold min-h-[44px] transition-colors cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>{t.screen06ApplyFilters}</span>
@@ -327,4 +303,3 @@ export const SharedWithMeFilterDrawer: React.FC<SharedWithMeFilterDrawerProps> =
     </div>
   );
 };
-

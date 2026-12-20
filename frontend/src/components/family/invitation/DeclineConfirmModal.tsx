@@ -1,6 +1,5 @@
 // frontend/src/components/family/invitation/DeclineConfirmModal.tsx
-// MediVault AI — Screen 05: Accessible Decline Confirmation Dialog
-// Confirms irreversible decline action with optional sanitized reason input (max 250 chars).
+// MediVault AI — Warm Stationery Accessible Decline Confirmation Dialog
 
 import React, { useState, useEffect, useRef } from 'react';
 import { X, ShieldAlert, AlertTriangle, Loader2 } from 'lucide-react';
@@ -51,14 +50,13 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E2629]/45 backdrop-blur-[2px] animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="decline-modal-title"
       aria-describedby="decline-modal-desc"
       data-testid="decline-confirm-modal"
     >
-      {/* Backdrop click */}
       <div
         className="fixed inset-0"
         onClick={() => {
@@ -67,22 +65,24 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
         aria-hidden="true"
       />
 
-      {/* Modal Surface */}
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 flex flex-col animate-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 bg-red-50/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-red-100 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
-              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
+      <div className="relative w-full sm:max-w-lg bg-[#FAF9F5] rounded-t-[28px] sm:rounded-[26px] shadow-2xl border border-[#E0E5DF] overflow-hidden z-10 flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
+        <div className="sm:hidden pt-3 flex justify-center" aria-hidden="true">
+          <div className="w-9 h-1 rounded-full bg-[#D3DAD4]" />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-3 sm:pt-4 pb-4 border-b border-[#E5E9E4]">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-xl bg-[#FDF2F2] border border-[#F3D4D4] flex items-center justify-center text-[#C23B3B] shrink-0">
+              <ShieldAlert className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3
                 id="decline-modal-title"
-                className="text-base font-bold text-slate-900 tracking-tight"
+                className="text-sm sm:text-base font-bold text-[#1E2629] tracking-tight truncate"
               >
                 {t.screen05DeclineModalTitle}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#64737A] truncate">
                 Invitation from {inviterName} ({documentCount} documents)
               </p>
             </div>
@@ -94,33 +94,27 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
             onClick={onClose}
             disabled={isDeclining}
             aria-label="Close dialog"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2 rounded-xl text-[#64737A] hover:text-[#1E2629] hover:bg-[#EFEFE9] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 space-y-4">
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs leading-relaxed">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-            <p id="decline-modal-desc">
-              {t.screen05DeclineModalWarning}
-            </p>
+        <div className="p-5 sm:p-6 space-y-4">
+          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#FDF6EA] border border-[#F2DFBA] text-[#7D500C] text-xs leading-relaxed">
+            <AlertTriangle className="w-4 h-4 text-[#C9851A] shrink-0 mt-0.5" aria-hidden="true" />
+            <p id="decline-modal-desc">{t.screen05DeclineModalWarning}</p>
           </div>
 
-          {/* Optional Reason Textarea */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="decline-reason-input"
-                className="text-xs font-semibold text-slate-700"
+                className="text-xs font-semibold text-[#1E2629]"
               >
                 {t.screen05DeclineReasonLabel}
               </label>
-              <span className="text-[11px] text-slate-400 font-mono">
-                {reason.length}/250
-              </span>
+              <span className="text-[11px] text-[#7B8990] tabular-nums">{reason.length}/250</span>
             </div>
 
             <textarea
@@ -131,22 +125,19 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
               disabled={isDeclining}
               placeholder={t.screen05DeclineReasonPlaceholder}
               rows={3}
-              className="w-full text-xs rounded-xl border border-slate-200 p-3 text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all resize-none"
+              className="w-full text-xs rounded-xl border border-[#DCE2DC] bg-white p-3 text-[#1E2629] placeholder:text-[#8A979E] focus:outline-none focus:ring-2 focus:ring-[#075D30]/15 focus:border-[#075D30] transition-all resize-none"
             />
 
-            <p className="text-[11px] text-slate-500">
-              ℹ️ {t.screen05DeclineReasonDisclaimer}
-            </p>
+            <p className="text-[11px] text-[#64737A]">{t.screen05DeclineReasonDisclaimer}</p>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 px-6 py-4 bg-slate-50 border-t border-slate-100">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 px-5 sm:px-6 py-4 bg-white border-t border-[#E5E9E4]">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeclining}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition-colors min-h-[44px]"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#DCE2DC] text-[#1E2629] hover:bg-[#FAF9F5] text-xs font-semibold transition-colors min-h-[44px] cursor-pointer"
           >
             {t.screen05DeclineKeepBtn}
           </button>
@@ -156,7 +147,7 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
             data-testid="confirm-decline-button"
             onClick={handleConfirm}
             disabled={isDeclining}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 min-h-[44px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#C23B3B] hover:bg-[#A63030] text-white text-xs font-semibold transition-colors disabled:opacity-50 min-h-[44px] cursor-pointer"
           >
             {isDeclining ? (
               <>
@@ -172,4 +163,3 @@ export const DeclineConfirmModal: React.FC<DeclineConfirmModalProps> = ({
     </div>
   );
 };
-

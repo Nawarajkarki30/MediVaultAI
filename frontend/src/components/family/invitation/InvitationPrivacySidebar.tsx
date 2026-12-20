@@ -1,5 +1,5 @@
 // frontend/src/components/family/invitation/InvitationPrivacySidebar.tsx
-// MediVault AI — Privacy & Security Sidebar for Screen 05
+// MediVault AI — Calm Emerald Privacy & Security Sidebar
 
 import React from 'react';
 import { Shield, Lock, Clock, UserCheck, Info } from 'lucide-react';
@@ -19,79 +19,51 @@ export const InvitationPrivacySidebar: React.FC<InvitationPrivacySidebarProps> =
   const displayTitle = title || t.screen05PrivacyTitle;
   const displayAdvisory = advisoryText || t.screen05AdvisoryNotice;
 
+  const pillars = [
+    { icon: Lock, title: t.screen05Pillar1Title, desc: t.screen05Pillar1Desc },
+    { icon: Clock, title: t.screen05Pillar2Title, desc: t.screen05Pillar2Desc },
+    { icon: UserCheck, title: t.screen05Pillar3Title, desc: t.screen05Pillar3Desc },
+  ];
+
   return (
     <aside
       aria-label={displayTitle}
-      className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between space-y-6"
+      className="bg-white rounded-2xl border border-[#E5E9E4] p-5 sm:p-6 flex flex-col justify-between space-y-5"
     >
       <div>
-        {/* Header */}
-        <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-brand-600 shrink-0">
-            <Shield className="w-4 h-4 text-brand-600" />
+        <div className="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-[#EEF1EC]">
+          <div className="w-8 h-8 rounded-xl bg-[#EEF5F0] flex items-center justify-center text-[#075D30] shrink-0">
+            <Shield className="w-4 h-4" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-bold text-navy-950 tracking-tight">
+          <h2 className="text-sm sm:text-[15px] font-bold text-[#1E2629] tracking-tight">
             {displayTitle}
           </h2>
         </div>
 
-        {/* 3 Privacy Pillars */}
         <div className="space-y-4">
-          {/* Pillar 1: Secure & Private */}
-          <div className="flex items-start gap-3">
-            <div className="w-7 h-7 rounded-lg bg-blue-50/80 flex items-center justify-center text-brand-600 shrink-0 mt-0.5">
-              <Lock className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 mb-0.5">
-                {t.screen05Pillar1Title}
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {t.screen05Pillar1Desc}
-              </p>
-            </div>
-          </div>
-
-          {/* Pillar 2: Time-Limited */}
-          <div className="flex items-start gap-3">
-            <div className="w-7 h-7 rounded-lg bg-blue-50/80 flex items-center justify-center text-brand-600 shrink-0 mt-0.5">
-              <Clock className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 mb-0.5">
-                {t.screen05Pillar2Title}
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {t.screen05Pillar2Desc}
-              </p>
-            </div>
-          </div>
-
-          {/* Pillar 3: Patient Controlled */}
-          <div className="flex items-start gap-3">
-            <div className="w-7 h-7 rounded-lg bg-blue-50/80 flex items-center justify-center text-brand-600 shrink-0 mt-0.5">
-              <UserCheck className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 mb-0.5">
-                {t.screen05Pillar3Title}
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {t.screen05Pillar3Desc}
-              </p>
-            </div>
-          </div>
+          {pillars.map((pillar, idx) => {
+            const Icon = pillar.icon;
+            return (
+              <div key={idx} className="flex items-start gap-3">
+                <div className="w-7 h-7 rounded-lg bg-[#F5FAF7] border border-[#DCEAE0] flex items-center justify-center text-[#075D30] shrink-0 mt-0.5">
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="text-xs sm:text-[13px] font-semibold text-[#1E2629] mb-0.5">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-[#64737A] leading-relaxed">{pillar.desc}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Advisory Callout */}
-      <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3.5 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-brand-900 leading-relaxed font-medium">
-          {displayAdvisory}
-        </p>
+      <div className="rounded-xl bg-[#F5FAF7] border border-[#DCEAE0] p-3.5 flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-[#075D30] shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-xs text-[#2D4739] leading-relaxed font-medium">{displayAdvisory}</p>
       </div>
     </aside>
   );
 };
-

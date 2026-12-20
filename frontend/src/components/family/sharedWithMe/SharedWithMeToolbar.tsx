@@ -1,6 +1,5 @@
 // frontend/src/components/family/sharedWithMe/SharedWithMeToolbar.tsx
-// MediVault AI — Screen 06: Search & Sort Toolbar with Mobile Filter Trigger
-// Renders document count, debounced search, sort dropdown, and mobile filter trigger.
+// MediVault AI — Calm Search, Sort & Mobile Filter Toolbar
 
 import React, { useState, useEffect } from 'react';
 import { Search, SlidersHorizontal, ChevronDown, X } from 'lucide-react';
@@ -26,7 +25,6 @@ export const SharedWithMeToolbar: React.FC<SharedWithMeToolbarProps> = ({
 }) => {
   const [localSearch, setLocalSearch] = useState(filters.search);
 
-  // Debounce search input by 300ms
   useEffect(() => {
     const timer = setTimeout(() => {
       if (localSearch !== filters.search) {
@@ -40,7 +38,6 @@ export const SharedWithMeToolbar: React.FC<SharedWithMeToolbarProps> = ({
     return () => clearTimeout(timer);
   }, [localSearch, filters.search, onFilterChange]);
 
-  // Sync external filter changes to local state
   useEffect(() => {
     setLocalSearch(filters.search);
   }, [filters.search]);
@@ -66,74 +63,85 @@ export const SharedWithMeToolbar: React.FC<SharedWithMeToolbarProps> = ({
   };
 
   return (
-    <div className="space-y-3 mb-4">
-      {/* Top Bar: Title & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Count Heading */}
-        <h2 className="text-lg sm:text-xl font-extrabold text-navy-950 tracking-tight flex items-center gap-2">
+    <div className="space-y-3 mb-3.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <h2 className="text-[15px] sm:text-base font-bold text-[#1E2629] tracking-tight flex items-center gap-1.5">
           <span>{t.screen06DocumentsCount}</span>
-          <span className="text-slate-400 font-bold">({totalCount})</span>
+          <span className="text-[#7B8990] font-semibold tabular-nums">({totalCount})</span>
         </h2>
 
-        {/* Controls: Search, Sort, Mobile Filter */}
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
-          {/* Mobile Filter Button */}
-          <button
-            type="button"
-            onClick={onOpenMobileFilters}
-            aria-label="Open filter options"
-            className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[40px] shadow-2xs transition-colors shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-brand-600" />
-            <span>{t.screen06MobileFilterBtn}</span>
-            {activeFiltersCount > 0 && (
-              <span className="ml-1 w-5 h-5 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">
-                {activeFiltersCount}
-              </span>
-            )}
-          </button>
-
-          {/* Search Box */}
-          <div className="relative flex-1 sm:w-64 min-w-[180px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          {/* Search Box (Full-width row 1 on mobile, compact on desktop) */}
+          <div className="relative w-full sm:w-60">
+            <Search
+              className="w-3.5 h-3.5 text-[#7B8990] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder={t.screen06SearchPlaceholder}
               aria-label={t.screen06SearchPlaceholder}
-              className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500 min-h-[40px] transition-colors"
+              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[#DCE2DC] bg-white text-xs text-[#1E2629] placeholder:text-[#8A979E] focus:outline-none focus:ring-2 focus:ring-[#075D30]/15 focus:border-[#075D30] min-h-[40px] transition-all"
             />
             {localSearch && (
               <button
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7B8990] hover:text-[#1E2629] p-1 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Sort Dropdown */}
-          <div className="relative shrink-0">
-            <select
-              value={filters.sortBy}
-              onChange={handleSortChange}
-              aria-label="Sort documents"
-              className="appearance-none pl-3 pr-8 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[40px] cursor-pointer shadow-2xs transition-colors"
+          {/* Balanced Row 2 on Mobile: Filters + Sort side-by-side */}
+          <div className="flex items-center justify-between sm:justify-end gap-2">
+            <button
+              type="button"
+              onClick={onOpenMobileFilters}
+              aria-label="Open filter options"
+              className="lg:hidden flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE2DC] bg-white text-xs font-semibold text-[#1E2629] hover:bg-[#FAF9F5] min-h-[40px] transition-colors shrink-0 cursor-pointer"
             >
-              <option value="newest">{t.screen06SortBy} {t.screen06SortNewest}</option>
-              <option value="oldest">{t.screen06SortBy} {t.screen06SortOldest}</option>
-              <option value="title">{t.screen06SortBy} {t.screen06SortTitle}</option>
-              <option value="expiry">{t.screen06SortBy} {t.screen06SortExpiry}</option>
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
+              <span>{t.screen06MobileFilterBtn}</span>
+              {activeFiltersCount > 0 && (
+                <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#075D30] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+
+            <div className="relative flex-1 sm:flex-none shrink-0">
+              <select
+                value={filters.sortBy}
+                onChange={handleSortChange}
+                aria-label="Sort documents"
+                className="w-full sm:w-auto appearance-none pl-3 pr-8 py-2 rounded-xl border border-[#DCE2DC] bg-white text-xs font-medium text-[#1E2629] hover:bg-[#FAF9F5] focus:outline-none focus:ring-2 focus:ring-[#075D30]/15 focus:border-[#075D30] min-h-[40px] cursor-pointer transition-colors"
+              >
+                <option value="newest">
+                  {t.screen06SortBy} {t.screen06SortNewest}
+                </option>
+                <option value="oldest">
+                  {t.screen06SortBy} {t.screen06SortOldest}
+                </option>
+                <option value="title">
+                  {t.screen06SortBy} {t.screen06SortTitle}
+                </option>
+                <option value="expiry">
+                  {t.screen06SortBy} {t.screen06SortExpiry}
+                </option>
+              </select>
+              <ChevronDown
+                className="w-3.5 h-3.5 text-[#7B8990] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 };
-
