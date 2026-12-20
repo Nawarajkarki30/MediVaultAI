@@ -63,14 +63,17 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       {/* Mobile Slide-Up "More" Sheet */}
       {isMoreOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-sm flex flex-col justify-end lg:hidden"
+          className="fixed inset-0 !mt-0 z-[70] bg-[#16201B]/45 backdrop-blur-sm flex flex-col justify-end lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="More options menu"
         >
           <div className="fixed inset-0" onClick={() => setIsMoreOpen(false)} aria-hidden="true" />
 
-          <div className="relative bg-white rounded-t-2xl border-t border-[#DCE5DF] p-5 space-y-4 z-10 max-h-[80vh] overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <div className="relative bg-white rounded-t-2xl border-t border-[#E5E9E4] px-5 pt-2.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 z-10 max-h-[80vh] overflow-y-auto">
+            <div className="flex justify-center" aria-hidden="true">
+              <span className="w-9 h-1 rounded-full bg-[#DCE2DC]" />
+            </div>
             {/* Sheet Header */}
             <div className="flex items-center justify-between border-b border-[#E9F0EB] pb-3">
               <div>
@@ -102,7 +105,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   <span>{t.navCaregivers}</span>
                 </span>
                 <span className="text-[11px] text-[#7A8A91]">
-                  {language === 'en' ? 'Roadmap' : 'आगामी'}
+                  {language === 'en' ? 'Upcoming' : 'आगामी'}
                 </span>
               </button>
 
@@ -174,7 +177,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       {/* Fixed Bottom Bar on Mobile */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 bg-[#FEFDFB]/95 backdrop-blur-md border-t border-[#E3EAE5] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-around lg:hidden shadow-[0_-2px_10px_rgba(16,36,26,0.05)]"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[#FAF9F5]/95 backdrop-blur-md border-t border-[#E5EAE5] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-around lg:hidden shadow-[0_-2px_10px_rgba(14,38,24,0.04)]"
       >
         {mainTabs.map((tab) => {
           const Icon = tab.icon;

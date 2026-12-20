@@ -57,14 +57,32 @@ export interface UseDashboardDataReturn {
   getTimeGreetingKey: () => 'greetingMorning' | 'greetingAfternoon' | 'greetingEvening';
 }
 
+const DASHBOARD_LANG_KEY = 'medivault_dashboard_lang';
+
+const readStoredLanguage = (): DashboardLanguage => {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    const stored = window.localStorage.getItem(DASHBOARD_LANG_KEY);
+    return stored === 'ne' ? 'ne' : 'en';
+  } catch {
+    return 'en';
+  }
+};
+
 export const useDashboardData = (): UseDashboardDataReturn => {
-  const [language, setLanguageState] = useState<DashboardLanguage>('en');
-  const [aiExplanationLanguage, setAiExplanationLanguage] = useState<DashboardLanguage>('en');
+  const [language, setLanguageState] = useState<DashboardLanguage>(readStoredLanguage);
+  const [aiExplanationLanguage, setAiExplanationLanguage] =
+    useState<DashboardLanguage>(readStoredLanguage);
   const [activeNavTab, setActiveNavTab] = useState<DashboardNavTab>('dashboard');
 
   const setLanguage = useCallback((lang: DashboardLanguage) => {
     setLanguageState(lang);
     setAiExplanationLanguage(lang);
+    try {
+      window.localStorage.setItem(DASHBOARD_LANG_KEY, lang);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, []);
 
   const [searchQuery, setSearchQuery] = useState('');

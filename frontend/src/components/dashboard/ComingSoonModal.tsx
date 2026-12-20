@@ -32,14 +32,14 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm"
+      className="fixed inset-0 !mt-0 z-[70] flex items-center justify-center p-4 bg-[#16201B]/45 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="coming-soon-title"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#DCE5DF] overflow-hidden z-10 flex flex-col p-6 text-left space-y-4">
+      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E5E9E4] overflow-hidden z-10 flex flex-col p-6 text-left space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#076839]">
             <Clock className="w-3.5 h-3.5" />

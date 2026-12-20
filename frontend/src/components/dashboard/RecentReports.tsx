@@ -28,6 +28,13 @@ interface RecentReportsProps {
   isFiltered: boolean;
 }
 
+const NE_REPORT_TITLES: Record<string, string> = {
+  'Blood Test Report': 'रगत परीक्षण रिपोर्ट',
+  'Chest X-Ray': 'छातीको एक्स-रे',
+  Prescription: 'औषधि पुर्जा',
+  'General Health Checkup': 'सामान्य स्वास्थ्य जाँच',
+};
+
 export const RecentReports: React.FC<RecentReportsProps> = ({
   reports,
   selectedCategory,
@@ -161,12 +168,14 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
             </button>
           </div>
         ) : (
-          /* Native Tappable Document Rows (Zero Repetitive Boxed [View] Buttons on Mobile) */
+          /* Native Tappable Document Rows */
           <div className="divide-y divide-[#F0F2EE]" ref={menuRef}>
             {reports.map((report) => {
               const isMenuOpen = activeMenuReportId === report.id;
               const categoryLabel =
                 language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
+              const displayTitle =
+                language === 'en' ? report.name : NE_REPORT_TITLES[report.name] || report.name;
               const RowIcon = getCategoryIcon(report.category);
               const shortDate = report.dateUploaded.replace(/,\s*\d{4}$/, '');
 
@@ -189,7 +198,7 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <h3 className="text-[13.5px] font-semibold text-[#1E2629] leading-snug truncate group-hover:text-[#075D30] transition-colors">
-                        {report.name}
+                        {displayTitle}
                       </h3>
                       <p className="text-[11.5px] text-[#64737A] mt-0.5 truncate tabular-nums">
                         <span>{report.facility}</span>
@@ -202,8 +211,8 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
                     </div>
                   </div>
 
-                  {/* Right: Quiet Chevron on Mobile / Subtle Text View on Desktop + Options Menu */}
-                  <div className="flex items-center gap-1 shrink-0 relative">
+                  {/* Right: Options Menu Inside · Navigation Chevron Cleanly on Far Edge */}
+                  <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 relative">
                     <span className="hidden md:inline-block text-[11px] font-medium text-[#6B7971] mr-2">
                       {categoryLabel}
                     </span>
@@ -212,10 +221,9 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
                       type="button"
                       onClick={() => onViewReport(report)}
                       aria-label={t.actionView}
-                      className="inline-flex items-center gap-0.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#95A29B] sm:text-[#075D30] hover:text-[#075D30] hover:bg-[#EBF4EE] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30"
+                      className="hidden sm:inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#075D30] hover:bg-[#EBF4EE] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30"
                     >
-                      <span className="hidden sm:inline">{t.actionView}</span>
-                      <ChevronRight className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                      <span>{t.actionView}</span>
                     </button>
 
                     <button
@@ -228,6 +236,15 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
                       className="w-7 h-7 rounded-lg text-[#95A29B] hover:text-[#1E2629] hover:bg-[#F1F4F0] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 flex items-center justify-center"
                     >
                       <MoreHorizontal className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onViewReport(report)}
+                      aria-label={`Open ${report.name}`}
+                      className="sm:hidden w-6 h-7 rounded-lg text-[#95A29B] hover:text-[#075D30] flex items-center justify-center"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
                     </button>
 
                     {isMenuOpen && (

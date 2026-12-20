@@ -13,6 +13,8 @@ interface BiomarkerHighlight {
   id: string;
   labelEn: string;
   labelNe: string;
+  meaningEn: string;
+  meaningNe: string;
   value: string;
   unit: string;
   range: string;
@@ -26,19 +28,23 @@ const LATEST_BIOMARKERS: BiomarkerHighlight[] = [
     id: 'vitd',
     labelEn: 'Vitamin D (25-OH)',
     labelNe: 'भिटामिन डी (25-OH)',
+    meaningEn: 'Supports bone strength and immunity',
+    meaningNe: 'हाड बलियो बनाउन र रोग प्रतिरोधमा मद्दत गर्छ',
     value: '22',
     unit: 'ng/mL',
-    range: '30 – 100',
+    range: '30–100',
     status: 'low',
-    markerPercent: 20,
+    markerPercent: 18,
   },
   {
     id: 'glucose',
     labelEn: 'Fasting Blood Sugar',
     labelNe: 'फास्टिङ ब्लड सुगर',
+    meaningEn: 'Blood sugar level before eating',
+    meaningNe: 'खाना खानुअघिको रगतमा चिनीको मात्रा',
     value: '92',
     unit: 'mg/dL',
-    range: '70 – 99',
+    range: '70–99',
     status: 'normal',
     markerPercent: 64,
   },
@@ -46,9 +52,11 @@ const LATEST_BIOMARKERS: BiomarkerHighlight[] = [
     id: 'hemoglobin',
     labelEn: 'Hemoglobin',
     labelNe: 'हेमोग्लोबिन',
+    meaningEn: 'Carries oxygen through your blood',
+    meaningNe: 'रगतमा अक्सिजन पुर्‍याउने प्रोटिन',
     value: '13.8',
     unit: 'g/dL',
-    range: '12.0 – 15.5',
+    range: '12.0–15.5',
     status: 'normal',
     markerPercent: 52,
   },
@@ -174,51 +182,63 @@ export const PatientDashboardPage: React.FC = () => {
                   return (
                     <div
                       key={m.id}
-                      className={`px-4 py-2.5 sm:py-3 flex items-center justify-between gap-4 ${
-                        isLow ? 'bg-[#FDFBF5]' : ''
-                      }`}
+                      className={`px-4 py-3 sm:py-3.5 ${isLow ? 'bg-[#FDFBF5]' : ''}`}
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[13px] font-medium text-[#1E2629] truncate flex items-center gap-1.5">
-                            {isLow && (
-                              <span
-                                aria-hidden="true"
-                                className="w-1.5 h-1.5 rounded-full bg-[#C9851A] shrink-0"
-                              />
-                            )}
-                            <span>{language === 'en' ? m.labelEn : m.labelNe}</span>
-                          </span>
-                          <span className="text-[13px] font-semibold text-[#1E2629] tabular-nums shrink-0">
-                            {m.value}{' '}
-                            <span className="text-[11px] font-normal text-[#68777E]">{m.unit}</span>
-                          </span>
+                      {/* Top Aligned Row: Name + Plain-Language Meaning Left · Result + Status Right */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13.5px] font-semibold text-[#1E2629] leading-snug truncate">
+                            {language === 'en' ? m.labelEn : m.labelNe}
+                          </p>
+                          <p className="text-[11.5px] text-[#66746D] leading-snug mt-0.5 truncate">
+                            {language === 'en' ? m.meaningEn : m.meaningNe}
+                          </p>
                         </div>
 
-                        {/* JMIR Visual Reference Range Bar */}
-                        <div className="mt-1.5 flex items-center gap-3">
-                          <div className="relative flex-1 h-1.5 rounded-full bg-[#ECEFE9]">
-                            <div className="absolute inset-y-0 left-[28%] right-[16%] rounded-full bg-[#D8E9DE]" />
-                            <span
-                              aria-hidden="true"
-                              className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
-                                isLow ? 'bg-[#C9851A]' : 'bg-[#075D30]'
-                              }`}
-                              style={{ left: `${m.markerPercent}%` }}
-                            />
-                          </div>
-                          <span
-                            className={`text-[11px] font-medium tabular-nums shrink-0 whitespace-nowrap text-right ${
-                              isLow ? 'text-[#8A5A12]' : 'text-[#68777E]'
+                        <div className="text-right shrink-0 tabular-nums">
+                          <p className="text-[14px] font-bold text-[#1E2629] leading-tight">
+                            {m.value}{' '}
+                            <span className="text-[11px] font-normal text-[#68777E]">{m.unit}</span>
+                          </p>
+                          <p
+                            className={`inline-flex items-center justify-end gap-1.5 text-[11px] font-medium mt-0.5 ${
+                              isLow ? 'text-[#9A600C]' : 'text-[#075D30]'
                             }`}
                           >
-                            {isLow
-                              ? language === 'en'
-                                ? 'Mildly low · Ref 30–100'
-                                : 'केही कम · ३०–१००'
-                              : `Ref ${m.range}`}
-                          </span>
+                            <span
+                              aria-hidden="true"
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                isLow ? 'bg-[#C9851A]' : 'bg-[#075D30]'
+                              }`}
+                            />
+                            <span>
+                              {isLow
+                                ? language === 'en'
+                                  ? 'Mildly low'
+                                  : 'केही कम'
+                                : language === 'en'
+                                  ? 'Normal'
+                                  : 'सामान्य'}
+                            </span>
+                          </p>
                         </div>
+                      </div>
+
+                      {/* Uniform Strictly Aligned JMIR Visual Reference Range Bar */}
+                      <div className="mt-2.5 flex items-center gap-3">
+                        <div className="relative flex-1 h-1.5 rounded-full bg-[#ECEFE9]">
+                          <div className="absolute inset-y-0 left-[22%] right-[22%] rounded-full bg-[#CFE7D8]" />
+                          <span
+                            aria-hidden="true"
+                            className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
+                              isLow ? 'bg-[#C9851A]' : 'bg-[#075D30]'
+                            }`}
+                            style={{ left: `${m.markerPercent}%` }}
+                          />
+                        </div>
+                        <span className="min-w-[100px] text-right text-[11px] text-[#728079] tabular-nums shrink-0 whitespace-nowrap">
+                          {language === 'en' ? 'Range' : 'दायरा'} {m.range}
+                        </span>
                       </div>
                     </div>
                   );

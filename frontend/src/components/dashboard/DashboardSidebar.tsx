@@ -169,9 +169,9 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 aria-expanded={isLangOpen}
                 aria-label="Select language"
                 title={language === 'en' ? 'Language: English' : 'भाषा: नेपाली'}
-                className="h-7 px-2 rounded-lg text-[11px] font-semibold text-[#46555C] hover:text-[#075D30] hover:bg-white/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#076839]/30 flex items-center justify-center"
+                className="h-7 px-2 rounded-lg text-[11px] font-semibold bg-[#E8ECE7] hover:bg-white text-[#25322B] hover:text-[#075D30] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#076839]/30 flex items-center justify-center whitespace-nowrap"
               >
-                {language === 'en' ? 'EN' : 'ने'}
+                {language === 'en' ? 'EN · ने' : 'ने · EN'}
               </button>
 
               {isLangOpen && (
