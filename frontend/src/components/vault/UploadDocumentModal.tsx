@@ -3,7 +3,7 @@ import {
   X,
   Upload,
   FileText,
-  AlertCircle,
+  Lock,
   CheckCircle2,
   AlertTriangle,
   Loader2,
@@ -167,25 +167,30 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 !mt-0 z-[70] flex items-center justify-center p-4 bg-[#16201B]/45 backdrop-blur-sm"
+      className="fixed inset-0 !mt-0 z-[70] flex items-end sm:items-center justify-center sm:p-4 bg-[#16201B]/45 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-modal-heading"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative w-full max-w-lg bg-white rounded-[22px] shadow-2xl border border-[#DCE5DF] overflow-hidden z-10 flex flex-col p-6 space-y-5">
+      <div className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[#E5E9E4] overflow-hidden z-10 flex flex-col pb-[env(safe-area-inset-bottom)]">
+        {/* Native Mobile Grabber */}
+        <div className="sm:hidden pt-2.5 flex justify-center" aria-hidden="true">
+          <span className="w-9 h-1 rounded-full bg-[#DCE2DC]" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EFF4F1] pb-3.5">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[#EEF1ED] bg-[#FAF9F5]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF5EC] border border-[#D4E9DA] flex items-center justify-center text-[#075D30]">
-              <Upload className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-[#EBF4EE] border border-[#D4E6DA] flex items-center justify-center text-[#075D30]">
+              <Upload className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="upload-modal-heading" className="text-base font-bold text-[#1E2629]">
+              <h2 id="upload-modal-heading" className="text-[15.5px] font-bold text-[#1E2629]">
                 {t.uploadModalTitle}
               </h2>
-              <p className="text-xs text-[#64737B]">{t.uploadModalSubtitle}</p>
+              <p className="text-xs text-[#64737A]">{t.uploadModalSubtitle}</p>
             </div>
           </div>
 
@@ -194,11 +199,13 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.closeModal}
-            className="p-1.5 rounded-full text-[#7A8990] hover:text-[#1E2629] hover:bg-[#F2F6F3] min-h-[36px] min-w-[36px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#076839]/40"
+            className="p-2 rounded-xl text-[#687880] hover:text-[#1E2629] hover:bg-[#EFEFE9] min-h-[40px] min-w-[40px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
+
+        <div className="p-5 sm:p-6 space-y-4">
 
         <input
           ref={fileInputRef}
@@ -270,11 +277,11 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
           </div>
         )}
 
-        {/* Quiet Prototype Notice */}
-        <div className="p-3.5 rounded-xl bg-[#F5F7F5] border border-[#E2E9E4] flex items-start gap-2.5 text-xs text-[#4A5960]">
-          <AlertCircle className="w-4 h-4 text-[#076839] shrink-0 mt-0.5" />
-          <p className="text-[11.5px] leading-relaxed">{t.uploadNoticePrototype}</p>
-        </div>
+        {/* Quiet 1-Line Lock Caption (Matches Login & Dashboard — Zero Boxy Gray Container) */}
+        <p className="flex items-start gap-2 text-[11.5px] text-[#64737A] leading-snug px-0.5">
+          <Lock className="w-3.5 h-3.5 text-[#075D30] shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{t.uploadNoticePrototype}</span>
+        </p>
 
         {successNotice && (
           <div className="p-3 rounded-xl bg-[#EAF5EC] border border-[#CFE3D6] text-[#075D30] text-xs flex items-center gap-2">
@@ -288,7 +295,7 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isProcessing}
-            className="px-4 h-10 rounded-full text-xs font-semibold text-[#53616A] hover:bg-[#F2F6F3] transition-colors"
+            className="px-4 h-10 rounded-xl text-xs font-medium text-[#5C6B72] hover:bg-[#F3F5F1] transition-colors"
           >
             {t.cancelBtn}
           </button>
@@ -297,7 +304,7 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
             type="button"
             onClick={handleContinueUpload}
             disabled={!selectedFile || isProcessing || successNotice}
-            className="inline-flex items-center gap-2 px-5 h-10 rounded-full text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors disabled:opacity-50 shadow-sm"
           >
             {isProcessing ? (
               <>
@@ -308,6 +315,7 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
               <span>{t.continueUploadDemo}</span>
             )}
           </button>
+        </div>
         </div>
       </div>
     </div>

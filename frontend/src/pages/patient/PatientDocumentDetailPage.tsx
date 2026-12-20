@@ -247,80 +247,82 @@ export const PatientDocumentDetailPage: React.FC = () => {
 
   return (
     <DashboardLayout dashboard={dashboard}>
-      <div className="space-y-4 sm:space-y-5">
-        {/* 1. Quiet Top Utility Row (Back Link + Single Download, Share & Options) */}
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            to="/patient/vault"
-            aria-label={t.backToVault}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#5C6B72] hover:text-[#075D30] transition-colors py-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="sm:hidden">{isEn ? 'Health Vault' : 'हेल्थ भल्ट'}</span>
-            <span className="hidden sm:inline">{t.backToVault}</span>
-          </Link>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
-              <span>{t.downloadBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/patient/family-sharing/invite')}
-              aria-label={t.shareFamilyComingSoon}
-              title={t.shareFamilyComingSoon}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
-            >
-              <Share2 className="w-3.5 h-3.5 text-[#5C6B72]" aria-hidden="true" />
-              <span className="hidden sm:inline">{isEn ? 'Share' : 'साझा'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsActionMenuOpen(true)}
-              aria-label="Document options"
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-[#5C6B72] hover:text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors flex items-center justify-center"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* 2. Clear Document Identity Header (1st Second Eye Anchor on Mobile & Desktop) */}
-        <header className="pb-3.5 border-b border-[#E6EAE5] space-y-1.5">
+      <div className="space-y-3.5 sm:space-y-5">
+        {/* 1. Compact Native-App Header (Back Button + Title Left · Clean Actions Right · Metadata Below) */}
+        <header className="space-y-1.5 pb-3 border-b border-[#E6EAE5]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#EBF4EE] text-[#075D30]">
-              {categoryLabel}
-            </span>
-            {renderStatusBadge()}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link
+                to="/patient/vault"
+                aria-label={t.backToVault}
+                className="w-8 h-8 rounded-xl bg-white border border-[#E2E6E1] hover:bg-[#F3F6F2] text-[#354349] hover:text-[#075D30] flex items-center justify-center shrink-0 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </Link>
+
+              <h1 className="text-[18.5px] sm:text-[22px] font-bold text-[#1E2629] tracking-[-0.02em] leading-tight truncate">
+                {document.title}
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleDownload}
+                aria-label={t.downloadBtn}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
+                <span className="hidden sm:inline">{t.downloadBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/patient/family-sharing/invite')}
+                aria-label={t.shareFamilyComingSoon}
+                title={t.shareFamilyComingSoon}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#5C6B72]" aria-hidden="true" />
+                <span className="hidden sm:inline">{isEn ? 'Share' : 'साझा'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsActionMenuOpen(true)}
+                aria-label="Document options"
+                className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-[#5C6B72] hover:text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors flex items-center justify-center"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <h1 className="text-[21px] sm:text-2xl font-bold text-[#1E2629] tracking-[-0.02em] leading-snug">
-            {document.title}
-          </h1>
-
-          <div className="text-xs text-[#64737A] tabular-nums space-y-0.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-1.5">
-            <p>
+          <div className="pl-[42px] flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-y-1 sm:gap-x-2 text-xs text-[#64737A] tabular-nums">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#EBF4EE] text-[#075D30]">
+                {categoryLabel}
+              </span>
+              {renderStatusBadge()}
+            </div>
+            <span aria-hidden="true" className="hidden sm:inline text-[#BCC7C0]">
+              ·
+            </span>
+            <div className="flex flex-wrap items-center gap-x-1.5">
               <span>{document.facility}</span>
-              <span aria-hidden="true" className="mx-1.5 text-[#BCC7C0]">
+              <span aria-hidden="true" className="text-[#BCC7C0]">
                 ·
               </span>
               <span>{document.documentDateDisplay}</span>
-            </p>
-            {document.doctorName && (
-              <p className="text-[#738288] sm:text-[#64737A]">
-                <span aria-hidden="true" className="hidden sm:inline mr-1.5 text-[#BCC7C0]">
-                  ·
-                </span>
-                <span>{document.doctorName}</span>
-              </p>
-            )}
+              {document.doctorName && (
+                <>
+                  <span aria-hidden="true" className="hidden sm:inline text-[#BCC7C0]">
+                    ·
+                  </span>
+                  <span className="hidden sm:inline">{document.doctorName}</span>
+                </>
+              )}
+            </div>
           </div>
         </header>
 
@@ -367,7 +369,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-medium text-[#1E2629] hover:text-[#075D30] bg-[#FAF9F5] hover:bg-[#EBF4EE] border border-[#E2E6E1] hover:border-[#CBE0D2] transition-colors"
               >
                 <FileSearch className="w-3.5 h-3.5 text-[#5C6B72]" aria-hidden="true" />
-                <span>{isEn ? 'Verify Extracted Data' : 'तथ्याङ्क जाँच'}</span>
+                <span>{isEn ? 'Report Breakdown' : 'रिपोर्ट विवरण'}</span>
               </button>
             </div>
           </section>

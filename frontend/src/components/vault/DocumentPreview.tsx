@@ -18,10 +18,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, lang
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 15, 70));
 
   return (
-    /* Signature Double-Bezel Frame Wrapping the Warm Paper-Desk Viewer */
+    /* Signature Double-Bezel Frame Wrapping the Warm Paper-Desk Viewer (Tailored Tightly Around Sheet) */
     <div className="rounded-[22px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1.5">
-      <div className="bg-[#EFF2EE] rounded-[17px] border border-[#DFE5DF] overflow-hidden flex flex-col min-h-[420px] sm:min-h-[500px]">
-        {/* Minimal Studio Toolbar (Zero Duplicate Download Icon) */}
+      <div className="bg-[#EFF2EE] rounded-[17px] border border-[#DFE5DF] overflow-hidden flex flex-col">
+        {/* Minimal Studio Toolbar (Balanced 2-Item Mobile Row · 3-Item Desktop Row) */}
         <div className="bg-[#FAFBF9] border-b border-[#E5EAE5] px-3.5 sm:px-4 py-2 flex items-center justify-between text-[#4C5B61] text-xs">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-[#5C6B72] tabular-nums">
@@ -33,31 +33,30 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, lang
             <span className="text-[11px] font-mono text-[#6E7D84]">{document.fileType}</span>
           </div>
 
-          {/* Clean Zoom Control Stepper */}
-          <div className="flex items-center gap-0.5 bg-white px-1 py-0.5 rounded-lg border border-[#DCE3DE]">
-            <button
-              type="button"
-              onClick={handleZoomOut}
-              aria-label="Zoom out"
-              className="p-1 rounded-md hover:bg-[#EFF2EE] text-[#53616A] hover:text-[#1E2629] transition-colors"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <span className="text-[11px] font-mono px-1.5 min-w-[40px] text-center text-[#1E2629] tabular-nums">
-              {zoomLevel}%
-            </span>
-            <button
-              type="button"
-              onClick={handleZoomIn}
-              aria-label="Zoom in"
-              className="p-1 rounded-md hover:bg-[#EFF2EE] text-[#53616A] hover:text-[#1E2629] transition-colors"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          {/* Right: Clean Zoom Control Stepper + Desktop Print */}
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 bg-white px-1 py-0.5 rounded-lg border border-[#DCE3DE]">
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                aria-label="Zoom out"
+                className="p-1 rounded-md hover:bg-[#EFF2EE] text-[#53616A] hover:text-[#1E2629] transition-colors"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-[11px] font-mono px-1.5 min-w-[40px] text-center text-[#1E2629] tabular-nums">
+                {zoomLevel}%
+              </span>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                aria-label="Zoom in"
+                className="p-1 rounded-md hover:bg-[#EFF2EE] text-[#53616A] hover:text-[#1E2629] transition-colors"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-          {/* Quiet Print & Reset (Desktop) */}
-          <div className="flex items-center gap-1">
             {zoomLevel !== 100 && (
               <button
                 type="button"
@@ -68,6 +67,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, lang
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             )}
+
             <button
               type="button"
               onClick={() => window.print()}
@@ -79,8 +79,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, lang
           </div>
         </div>
 
-        {/* Warm Light Paper-Desk Canvas */}
-        <div className="flex-1 p-3.5 sm:p-7 flex items-center justify-center overflow-auto bg-[#EFF2EE]">
+        {/* Warm Light Paper-Desk Canvas (Zero Dead Bottom Void) */}
+        <div className="p-3.5 sm:p-6 flex items-start justify-center overflow-auto bg-[#EFF2EE]">
           <div
             style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
             className="transition-transform duration-150 ease-out w-full flex justify-center"
@@ -111,23 +111,25 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, lang
                 {/* Uncramped Mobile-Friendly Clinical Table (Zero Header Collision!) */}
                 <table className="w-full text-left text-[11px] sm:text-[11.5px] border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E5EAE6] text-[10px] font-semibold text-[#6E7D84] uppercase tracking-wide">
+                    <tr className="border-b border-[#E5EAE6] text-[10px] font-semibold text-[#6E7D84] uppercase tracking-wide whitespace-nowrap">
                       <th className="pb-2 pr-2">Test</th>
-                      <th className="pb-2 px-2 text-right">Result</th>
-                      <th className="pb-2 px-2 text-right">Ref. Range</th>
-                      <th className="pb-2 pl-2 text-right">Unit</th>
+                      <th className="pb-2 px-1.5 sm:px-2 text-right">Result</th>
+                      <th className="pb-2 px-1.5 sm:px-2 text-right">Range</th>
+                      <th className="pb-2 pl-1.5 sm:pl-2 text-right">Unit</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EFF3F0] tabular-nums">
                     <tr>
-                      <td className="py-2.5 pr-2 font-medium text-[#1E2629]">
+                      <td className="py-2.5 pr-2 font-medium text-[#1E2629] whitespace-nowrap">
                         Fasting Blood Sugar
                       </td>
-                      <td className="py-2.5 px-2 text-right font-bold text-[#075D30]">92</td>
-                      <td className="py-2.5 px-2 text-right text-[#5B6971] whitespace-nowrap">
+                      <td className="py-2.5 px-1.5 sm:px-2 text-right font-bold text-[#075D30]">
+                        92
+                      </td>
+                      <td className="py-2.5 px-1.5 sm:px-2 text-right text-[#5B6971] whitespace-nowrap">
                         70 – 99
                       </td>
-                      <td className="py-2.5 pl-2 text-right text-[#7A8990]">mg/dL</td>
+                      <td className="py-2.5 pl-1.5 sm:pl-2 text-right text-[#7A8990]">mg/dL</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 pr-2 font-medium text-[#1E2629]">Total Cholesterol</td>

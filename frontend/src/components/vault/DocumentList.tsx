@@ -31,6 +31,21 @@ interface DocumentMonthGroup {
   items: VaultDocument[];
 }
 
+const NE_VAULT_TITLES: Record<string, string> = {
+  'Blood Test Report': 'रगत परीक्षण रिपोर्ट',
+  'Chest X-Ray': 'छातीको एक्स-रे',
+  Prescription: 'औषधि पुर्जा',
+  'General Health Checkup': 'सामान्य स्वास्थ्य जाँच',
+  'MRI Brain Scan': 'मस्तिष्कको MRI स्क्यान',
+  'Discharge Summary': 'डिस्चार्ज सारांश',
+  'Consultation Note': 'डाक्टरको परामर्श नोट',
+  'Vaccination Record': 'खोपको विवरण',
+  'Lipid Profile Follow-up': 'कोलेस्ट्रोल फलो-अप जाँच',
+  'Pediatric Dental Slip': 'दाँत परीक्षण पुर्जा',
+  'Surgical Discharge Form': 'शल्यक्रिया डिस्चार्ज फारम',
+  'Thyroid Function Panel': 'थाइराइड परीक्षण रिपोर्ट',
+};
+
 export const DocumentList: React.FC<DocumentListProps> = ({
   documents,
   language,
@@ -173,6 +188,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               <div role="list" className="divide-y divide-[#F1F3EF]">
                 {group.items.map((doc) => {
                   const categoryLabel = isEn ? doc.categoryLabelEn : doc.categoryLabelNe;
+                  const displayTitle = isEn ? doc.title : NE_VAULT_TITLES[doc.title] || doc.title;
                   const RowIcon = getCategoryIcon(doc.category);
                   const shortDate = doc.documentDateDisplay.replace(/,\s*\d{4}$/, '');
                   const needsCheck = doc.status === 'pending-review';
@@ -194,7 +210,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -203,17 +219,16 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                               }}
                               className="font-semibold text-[13.5px] text-[#1E2629] truncate text-left group-hover:text-[#075D30] transition-colors focus:outline-none focus-visible:underline"
                             >
-                              {doc.title}
+                              {displayTitle}
                             </button>
                             {needsCheck && (
-                              <span
-                                className="md:hidden w-1.5 h-1.5 rounded-full bg-[#C9851A] shrink-0"
-                                title={t.statusPendingReview}
-                              />
+                              <span className="md:hidden px-1.5 py-0.5 rounded-md bg-[#FAF3E3] text-[#8A5A12] text-[10px] font-semibold shrink-0 whitespace-nowrap">
+                                {isEn ? 'Review' : 'जाँच'}
+                              </span>
                             )}
                           </div>
 
-                          {/* Line 2: Clinic · Short Date (Mobile) / Clinic only (Desktop where Date has its own column) */}
+                          {/* Line 2: Clinic · Short Date (Mobile) / Clinic only (Desktop) */}
                           <p className="text-[11.5px] sm:text-xs text-[#64737A] mt-0.5 truncate tabular-nums">
                             <span>{doc.facility}</span>
                             <span className="md:hidden">
@@ -244,12 +259,8 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                         {doc.fileType}
                       </div>
 
-                      {/* Trailing Mobile Chevron + Options Menu */}
+                      {/* Trailing Options Menu Inside · Far-Edge Mobile Chevron */}
                       <div className="flex items-center justify-end gap-0.5 shrink-0">
-                        <ChevronRight
-                          className="w-4 h-4 text-[#A4B1AA] md:hidden"
-                          aria-hidden="true"
-                        />
                         <button
                           type="button"
                           onClick={(e) => {
@@ -261,6 +272,10 @@ export const DocumentList: React.FC<DocumentListProps> = ({
                         >
                           <MoreHorizontal className="w-4 h-4" />
                         </button>
+                        <ChevronRight
+                          className="w-4 h-4 text-[#A4B1AA] md:hidden"
+                          aria-hidden="true"
+                        />
                       </div>
                     </div>
                   );

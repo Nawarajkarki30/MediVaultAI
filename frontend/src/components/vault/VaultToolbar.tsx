@@ -247,9 +247,9 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
         </div>
       </div>
 
-      {/* 2. Friendly Category Filter Tabs */}
-      <div className="border-b border-[#E5E9E4] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar -mb-px">
+      {/* 2. Friendly Category Filter Tabs (With Clean Mobile Right-Edge Scroll Fade) */}
+      <div className="relative border-b border-[#E5E9E4] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar -mb-px pr-7 sm:pr-0">
           {categoryTabs.map((tab) => {
             const isActive = filters.category === tab.id;
             return (
@@ -283,6 +283,14 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
             );
           })}
         </div>
+
+        {/* Soft Right-Edge Scroll Fade on Mobile */}
+        {!isFiltered && (
+          <div
+            aria-hidden="true"
+            className="sm:hidden pointer-events-none absolute right-0 top-0 bottom-0.5 w-8 bg-gradient-to-l from-[#FAF9F5] via-[#FAF9F5]/85 to-transparent"
+          />
+        )}
 
         {isFiltered && (
           <button

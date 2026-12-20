@@ -27,9 +27,9 @@ export const DEMO_VAULT_DOCUMENTS: VaultDocument[] = [
     notes: 'Routine fasting blood work for annual physical checkup. Cholesterol levels stable.',
     previewType: 'table',
     summaryEn:
-      'Fasting Blood Glucose: 92 mg/dL (Normal). Total Cholesterol: 178 mg/dL. Hemoglobin: 13.8 g/dL. Vitamin D: 22 ng/mL (Mild insufficiency).',
+      'Your fasting blood sugar (92 mg/dL), cholesterol (178 mg/dL), and hemoglobin (13.8 g/dL) all look healthy. Vitamin D (22 ng/mL) is mildly low — worth discussing at your next visit.',
     summaryNe:
-      'खाली पेटको सुगर: ९२ mg/dL (सामान्य)। कुल कोलेस्ट्रोल: १७८ mg/dL। हेमोग्लोबिन: १३.८ g/dL। भिटामिन डी: २२ ng/mL।',
+      'तपाईंको खाली पेटको सुगर (९२ mg/dL), कोलेस्ट्रोल (१७८ mg/dL) र हेमोग्लोबिन (१३.८ g/dL) सामान्य छन्। भिटामिन डी (२२ ng/mL) केही कम छ — अर्को जाँचमा डाक्टरसँग सल्लाह लिनुहोस्।',
   },
   {
     id: 'doc-02',
