@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 
 interface LogoProps {
   className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   showLink?: boolean;
   variant?: 'default' | 'emerald';
   tagline?: string;
+  iconOnly?: boolean;
 }
 
 export const Logo: React.FC<LogoProps> = ({
@@ -15,26 +16,31 @@ export const Logo: React.FC<LogoProps> = ({
   showLink = true,
   variant = 'default',
   tagline,
+  iconOnly = false,
 }) => {
   const iconSizeClasses = {
+    xs: 'w-6 h-6',
     sm: 'w-7 h-7',
     md: 'w-9 h-9',
     lg: 'w-11 h-11',
   };
 
   const textSizeClasses = {
+    xs: 'text-[15px]',
     sm: 'text-lg',
     md: 'text-xl',
     lg: 'text-2xl',
   };
 
   const iconInnerClasses = {
+    xs: 'w-3.5 h-3.5',
     sm: 'w-4 h-4',
     md: 'w-5 h-5',
     lg: 'w-6 h-6',
   };
 
   const emeraldShieldDimensions = {
+    xs: 'w-6 h-7',
     sm: 'w-7 h-8',
     md: 'w-8 h-9',
     lg: 'w-10 h-11',
@@ -79,11 +85,15 @@ export const Logo: React.FC<LogoProps> = ({
         </svg>
 
         {/* Wordmark: MediVault AI */}
-        <span
-          className={`font-extrabold tracking-[-0.02em] text-[#252D31] whitespace-nowrap ${textSizeClasses[size]}`}
-        >
-          MediVault <span className="text-[#078353]">AI</span>
-        </span>
+        {iconOnly ? (
+          <span className="sr-only">MediVault AI</span>
+        ) : (
+          <span
+            className={`font-extrabold tracking-[-0.02em] text-[#252D31] whitespace-nowrap ${textSizeClasses[size]}`}
+          >
+            MediVault <span className="text-[#078353]">AI</span>
+          </span>
+        )}
 
         {tagline && (
           <>

@@ -1,5 +1,5 @@
 // frontend/src/components/intelligence/SourceReference.tsx
-// MediVault AI — Clickable Source Reference Link Pill
+// MediVault AI — Quiet Typographic Source Page Link
 
 import React from 'react';
 import { SourceReferenceLocation } from '../../types/documentIntelligence';
@@ -34,25 +34,11 @@ export const SourceReference: React.FC<SourceReferenceProps> = ({
     <button
       type="button"
       onClick={handleClick}
-      className={`inline-flex items-center text-xs font-semibold text-[#2675F5] hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 hover:underline focus:outline-none focus:ring-2 focus:ring-[#2675F5]/30 rounded px-1.5 py-0.5 transition-colors ${className}`}
-      title={`${displayText}${source.table ? ` (${source.table})` : ''} - Click to view in original document`}
+      className={`inline-flex items-center text-[11px] font-medium text-[#64736A] hover:text-[#075D30] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/25 rounded px-1 py-0.5 transition-colors whitespace-nowrap tabular-nums ${className}`}
+      title={`${displayText}${source.table ? ` (${source.table})` : ''} — View in original document`}
       aria-label={`View source in document at ${displayText}`}
       data-testid={`source-ref-page-${source.page}`}
     >
-      <svg
-        className="w-3.5 h-3.5 mr-1 opacity-70"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-        />
-      </svg>
       {displayText}
     </button>
   );

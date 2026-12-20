@@ -84,9 +84,9 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
 
         {/* Modal Scrollable Body */}
         <div className="p-6 space-y-5 overflow-y-auto">
-          {/* Calm Synthetic Demo Notice */}
-          <div className="px-3.5 py-2.5 rounded-xl bg-[#FAF8F2] border border-[#E8DFC8] text-xs text-[#6B5A33]">
-            <p className="font-semibold text-[#4E4122]">{t.demoReportModalTitle}</p>
+          {/* Calm Encryption & Informational Notice */}
+          <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F8F5] border border-[#DCE8E0] text-xs text-[#44545B]">
+            <p className="font-semibold text-[#075D30]">{t.demoReportModalTitle}</p>
             <p className="mt-0.5 leading-relaxed">{t.demoReportNotice}</p>
           </div>
 

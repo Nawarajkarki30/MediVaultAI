@@ -4,7 +4,8 @@ import {
   ScanLine,
   ClipboardList,
   Stethoscope,
-  MoreVertical,
+  MoreHorizontal,
+  ChevronRight,
   Eye,
   Download,
   Share2,
@@ -65,7 +66,10 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
     { id: 'blood-test' as ReportCategory, label: t.filterBloodTests },
     { id: 'x-ray' as ReportCategory, label: t.filterXRay },
     { id: 'prescription' as ReportCategory, label: t.filterPrescription },
-    { id: 'checkup' as ReportCategory, label: t.filterCheckup },
+    {
+      id: 'checkup' as ReportCategory,
+      label: language === 'en' ? 'Checkups' : t.filterCheckup,
+    },
   ];
 
   const getCategoryIcon = (category: ReportCategory) => {
@@ -84,189 +88,194 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
   return (
     <section
       aria-label="Recent Medical Reports"
-      className="bg-white rounded-[20px] border border-[#E7EDE9] shadow-landing-card overflow-hidden text-left"
+      className="rounded-[22px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1.5 text-left"
     >
-      {/* Header Row */}
-      <div className="px-5 pt-5 pb-3.5 sm:px-6 flex items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-[15.5px] sm:text-[17px] font-bold text-[#252D31] leading-snug">
-            {t.recentReportsTitle}
-          </h2>
-          <span className="hidden sm:inline text-[11px] font-medium text-[#7B8B92] shrink-0">
-            {language === 'en' ? 'Sample' : 'नमुना'}
-          </span>
-        </div>
+      {/* Signature Double-Bezel Header (Reserved Exclusively for Primary Records List) */}
+      <div className="px-3.5 py-2 flex items-center justify-between gap-3">
+        <h2 className="text-[14px] sm:text-[15px] font-semibold text-[#1E2629] tracking-tight">
+          {t.recentReportsTitle}
+        </h2>
 
         <button
           type="button"
           onClick={onViewAllClick}
-          className="text-xs font-semibold text-[#075D30] hover:bg-[#EFF7F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 rounded-full px-3 py-1.5 shrink-0"
+          className="text-xs font-medium text-[#075D30] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 rounded px-1 py-0.5 shrink-0"
         >
           {t.viewAllLink}
         </button>
       </div>
 
-      {/* Soft Pill Filter Strip */}
-      <div className="px-5 sm:px-6 pb-4 border-b border-[#EDF2EE] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar">
-          {filterButtons.map((btn) => {
-            const isActive = selectedCategory === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => onSelectCategory(btn.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs transition-colors shrink-0 border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 ${
-                  isActive
-                    ? 'bg-[#EAF5EC] border-[#C9E2D1] text-[#075D30] font-semibold'
-                    : 'bg-transparent border-transparent text-[#53616A] hover:bg-[#F3F8F5] hover:text-[#252D31] font-medium'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
+      {/* Crisp Inner White Stationery Sheet */}
+      <div className="bg-white rounded-[17px] border border-[#E6ECE7] overflow-hidden shadow-[0_1px_2px_rgba(14,38,24,0.03)]">
+        {/* Clean Unclipped Filter Strip */}
+        <div className="px-2.5 sm:px-4 py-2 border-b border-[#EEF1ED] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto max-w-full no-scrollbar">
+            {filterButtons.map((btn) => {
+              const isActive = selectedCategory === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  onClick={() => onSelectCategory(btn.id)}
+                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs transition-colors shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 ${
+                    isActive
+                      ? 'bg-[#EBF4EE] text-[#075D30] font-semibold'
+                      : 'text-[#5C6B72] hover:text-[#1E2629] hover:bg-[#F5F7F4] font-medium'
+                  }`}
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="inline-flex items-center gap-1 text-[11px] text-[#075D30] hover:underline font-medium shrink-0 py-0.5"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>{t.resetFiltersBtn}</span>
+            </button>
+          )}
         </div>
 
-        {isFiltered && (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 text-xs text-[#075D30] hover:underline font-medium shrink-0 py-1"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{t.resetFiltersBtn}</span>
-          </button>
+        {/* Empty State */}
+        {reports.length === 0 ? (
+          <div className="py-10 px-5 text-center space-y-2.5">
+            <div className="w-10 h-10 mx-auto rounded-xl bg-[#F4F6F3] text-[#5C6B72] flex items-center justify-center border border-[#E4E7E2]">
+              <Inbox className="w-4 h-4" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#1E2629]">{t.emptyReportsTitle}</p>
+              <p className="text-xs text-[#64736A] max-w-xs mx-auto">{t.emptyReportsDesc}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[#075D30] bg-[#EBF4EE] hover:bg-[#DFEDE4] transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t.resetFiltersBtn}</span>
+            </button>
+          </div>
+        ) : (
+          /* Native Tappable Document Rows (Zero Repetitive Boxed [View] Buttons on Mobile) */
+          <div className="divide-y divide-[#F0F2EE]" ref={menuRef}>
+            {reports.map((report) => {
+              const isMenuOpen = activeMenuReportId === report.id;
+              const categoryLabel =
+                language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
+              const RowIcon = getCategoryIcon(report.category);
+              const shortDate = report.dateUploaded.replace(/,\s*\d{4}$/, '');
+
+              return (
+                <div
+                  key={report.id}
+                  className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2 hover:bg-[#FAFBF9] transition-colors group"
+                >
+                  {/* Tappable Main Row Body */}
+                  <div
+                    onClick={() => onViewReport(report)}
+                    className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="w-9 h-9 rounded-xl bg-[#F5F7F4] border border-[#E6EAE4] flex items-center justify-center text-[#075D30] shrink-0"
+                    >
+                      <RowIcon className="w-4 h-4 stroke-[1.75]" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13.5px] font-semibold text-[#1E2629] leading-snug truncate group-hover:text-[#075D30] transition-colors">
+                        {report.name}
+                      </h3>
+                      <p className="text-[11.5px] text-[#64737A] mt-0.5 truncate tabular-nums">
+                        <span>{report.facility}</span>
+                        <span aria-hidden="true" className="mx-1 text-[#BCC7C0]">
+                          ·
+                        </span>
+                        <span className="sm:hidden">{shortDate}</span>
+                        <span className="hidden sm:inline">{report.dateUploaded}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Right: Quiet Chevron on Mobile / Subtle Text View on Desktop + Options Menu */}
+                  <div className="flex items-center gap-1 shrink-0 relative">
+                    <span className="hidden md:inline-block text-[11px] font-medium text-[#6B7971] mr-2">
+                      {categoryLabel}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => onViewReport(report)}
+                      aria-label={t.actionView}
+                      className="inline-flex items-center gap-0.5 px-1.5 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#95A29B] sm:text-[#075D30] hover:text-[#075D30] hover:bg-[#EBF4EE] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30"
+                    >
+                      <span className="hidden sm:inline">{t.actionView}</span>
+                      <ChevronRight className="w-4 h-4 sm:hidden" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveMenuReportId((prev) => (prev === report.id ? null : report.id))
+                      }
+                      aria-expanded={isMenuOpen}
+                      aria-label={`Options for ${report.name}`}
+                      className="w-7 h-7 rounded-lg text-[#95A29B] hover:text-[#1E2629] hover:bg-[#F1F4F0] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 flex items-center justify-center"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </button>
+
+                    {isMenuOpen && (
+                      <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-[#E2E6E1] p-1 z-40 text-left space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuReportId(null);
+                            onViewReport(report);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#1E2629] hover:bg-[#F4F6F4] transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#5A6760]" />
+                          <span>{t.actionView}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuReportId(null);
+                            onDownloadReport?.(report);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#1E2629] hover:bg-[#F4F6F4] transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#5A6760]" />
+                          <span>{t.actionDownload}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenuReportId(null);
+                            onShareReport?.(report);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#1E2629] hover:bg-[#F4F6F4] transition-colors"
+                        >
+                          <Share2 className="w-3.5 h-3.5 text-[#5A6760]" />
+                          <span>{t.actionShare}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
-
-      {/* Empty State */}
-      {reports.length === 0 ? (
-        <div className="py-12 px-5 text-center space-y-3">
-          <div className="w-11 h-11 mx-auto rounded-2xl bg-[#EFF7F1] text-[#077A45] flex items-center justify-center border border-[#DFEFE3]">
-            <Inbox className="w-5 h-5" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#252D31]">{t.emptyReportsTitle}</p>
-            <p className="text-xs text-[#64737B] max-w-xs mx-auto">{t.emptyReportsDesc}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#075D30] bg-[#EAF5EC] hover:bg-[#DFF0E3] transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>{t.resetFiltersBtn}</span>
-          </button>
-        </div>
-      ) : (
-        /* Clean, Inviting Document List (Zero Spreadsheet Headers / Zero Repeated Processed Dots) */
-        <div className="divide-y divide-[#EEF3EF]" ref={menuRef}>
-          {reports.map((report) => {
-            const isMenuOpen = activeMenuReportId === report.id;
-            const categoryLabel =
-              language === 'en' ? report.categoryLabelEn : report.categoryLabelNe;
-            const RowIcon = getCategoryIcon(report.category);
-
-            return (
-              <div
-                key={report.id}
-                className="px-5 py-4 sm:px-6 flex items-center justify-between gap-4 hover:bg-[#FAFDFB] transition-colors group"
-              >
-                {/* Left: Soft Sage Document Tile + Title + Clinic & Date */}
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div
-                    aria-hidden="true"
-                    className="w-10 h-10 rounded-[13px] bg-[#EFF7F1] border border-[#E0EFE4] flex items-center justify-center text-[#077A45] shrink-0"
-                  >
-                    <RowIcon className="w-[18px] h-[18px] stroke-[1.9]" />
-                  </div>
-
-                  <div className="min-w-0">
-                    <h3 className="text-[13.5px] sm:text-[14px] font-bold text-[#252D31] leading-snug group-hover:text-[#075D30] transition-colors">
-                      {report.name}
-                    </h3>
-                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#64737B] mt-0.5">
-                      <span>{report.facility}</span>
-                      <span aria-hidden="true" className="text-[#C2CFC7]">
-                        &middot;
-                      </span>
-                      <span className="tabular-nums">{report.dateUploaded}</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right: Quiet Category Tag + Pill View Button + Options Menu */}
-                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 relative">
-                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F4F7F5] text-[#53616A]">
-                    {categoryLabel}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => onViewReport(report)}
-                    className="px-3.5 py-1.5 rounded-full bg-[#EFF7F1] hover:bg-[#E1F1E5] text-[#075D30] font-semibold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 min-h-[32px]"
-                  >
-                    {t.actionView}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveMenuReportId((prev) => (prev === report.id ? null : report.id))
-                    }
-                    aria-expanded={isMenuOpen}
-                    aria-label={`Options for ${report.name}`}
-                    className="w-8 h-8 rounded-full text-[#75858D] hover:text-[#252D31] hover:bg-[#EFF5F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 flex items-center justify-center"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
-
-                  {isMenuOpen && (
-                    <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-2xl shadow-lg border border-[#DCE5DF] p-1.5 z-40 text-left space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveMenuReportId(null);
-                          onViewReport(report);
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#076839]" />
-                        <span>{t.actionView}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveMenuReportId(null);
-                          onDownloadReport?.(report);
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
-                      >
-                        <Download className="w-3.5 h-3.5 text-[#076839]" />
-                        <span>{t.actionDownload}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveMenuReportId(null);
-                          onShareReport?.(report);
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[#252D31] hover:bg-[#F3F8F5] transition-colors"
-                      >
-                        <Share2 className="w-3.5 h-3.5 text-[#076839]" />
-                        <span>{t.actionShare}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
     </section>
   );
 };

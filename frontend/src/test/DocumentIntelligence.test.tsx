@@ -16,8 +16,8 @@ import { SafeUser } from '../types/auth';
 
 const mockUser: SafeUser = {
   id: 'usr-12345',
-  fullName: 'John Doe',
-  email: 'john.doe@example.com',
+  fullName: 'Nawaraj Karki',
+  email: 'nawaraj.karki@example.com',
   role: 'PATIENT',
   emailVerified: true,
   emailVerifiedAt: '2026-10-31T00:00:00.000Z',
@@ -141,7 +141,7 @@ describe('MediVault AI — Phase 2D.1 Document Intelligence Review UI Suite', ()
     const thumb3 = screen.getAllByTestId('page-thumbnail-3')[0];
     fireEvent.click(thumb3);
     expect(screen.getAllByTestId('document-page-canvas-3')[0]).toBeInTheDocument();
-    expect(screen.getAllByText(/Dr\. Sarah Smith, MD/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Dr\. Aarav Sharma, MD/i).length).toBeGreaterThan(0);
   });
 
   it('5. adjusts document canvas zoom level using zoom in and zoom out controls', () => {
@@ -160,16 +160,16 @@ describe('MediVault AI — Phase 2D.1 Document Intelligence Review UI Suite', ()
   });
 
   // 4. Extracted Fields Panel Content & Tabs
-  it('6. displays demo disclaimer banner, Needs Review status badge, and structured patient info', () => {
+  it('6. displays clinical safety notice, Needs Review status badge, and structured patient info', () => {
     renderIntelligence();
 
-    expect(
-      screen.getByText(/This is a demonstration of document intelligence using synthetic data/i)
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('clinical-safety-banner')).toHaveTextContent(
+      /Patient-reviewed information is not medically verified/i
+    );
     expect(screen.getByTestId('review-status-badge')).toHaveTextContent(/Needs Review/i);
 
     // Patient info card
-    expect(screen.getByTestId('meta-row-fullName')).toHaveTextContent(/John Doe/i);
+    expect(screen.getByTestId('meta-row-fullName')).toHaveTextContent(/Nawaraj Karki/i);
     expect(screen.getByTestId('meta-row-dateOfBirth')).toHaveTextContent(/15 Jan 1995/i);
     expect(screen.getByTestId('meta-row-patientId')).toHaveTextContent(/MC123456/i);
   });
@@ -235,7 +235,7 @@ describe('MediVault AI — Phase 2D.1 Document Intelligence Review UI Suite', ()
     expect(screen.getByTestId('field-correction-dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Edit Extracted Field/i })).toBeInTheDocument();
     expect(
-      screen.getByText(/This is a demo correction and will not be permanently saved/i)
+      screen.getByText(/Original extracted values are preserved for audit reference/i)
     ).toBeInTheDocument();
 
     const input = screen.getByTestId('edit-field-input');
@@ -259,7 +259,7 @@ describe('MediVault AI — Phase 2D.1 Document Intelligence Review UI Suite', ()
 
     // Toast notification appeared
     expect(screen.getByTestId('toast-notification')).toHaveTextContent(
-      /Correction saved in local session/i
+      /Correction saved for review/i
     );
   });
 
@@ -377,14 +377,14 @@ describe('MediVault AI — Phase 2D.1 Document Intelligence Review UI Suite', ()
   });
 
   // 9. Document Actions
-  it('19. triggers synthetic file download from document actions', () => {
+  it('19. triggers document download from document actions', () => {
     renderIntelligence();
 
     const downloadBtn = screen.getAllByTestId('action-download-original')[0];
     fireEvent.click(downloadBtn);
 
     expect(screen.getByTestId('toast-notification')).toHaveTextContent(
-      /Downloaded synthetic demonstration file/i
+      /Original document downloaded/i
     );
   });
 });

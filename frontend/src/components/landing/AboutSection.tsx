@@ -12,7 +12,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ copy }) => {
   return (
     <section
       id="about"
-      className="py-16 sm:py-20 bg-[#F6FAF7] border-t border-[#E4ECE6] scroll-mt-20"
+      className="py-14 sm:py-20 bg-[#F3F5F1] border-t border-[#E4E9E3] scroll-mt-20"
       aria-label="About MediVault AI and Common Questions"
     >
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">

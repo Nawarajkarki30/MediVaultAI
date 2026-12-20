@@ -1,7 +1,8 @@
 // frontend/src/components/intelligence/IntelligenceReviewLayout.tsx
-// MediVault AI — Responsive 3-Panel Desktop & 3-Screen Mobile Review Layout
+// MediVault AI — Triage-First Mobile & Desktop Review Layout
 
 import React from 'react';
+import { ArrowRight } from 'lucide-react';
 import {
   AttentionItem,
   DocumentIntelligenceData,
@@ -33,6 +34,7 @@ interface IntelligenceReviewLayoutProps {
   onDownloadOriginal: () => void;
   onViewInVault: () => void;
   onShareDocument?: () => void;
+  onExplainSimply?: () => void;
   onSaveCorrectionsDemo: () => void;
   onCancelCorrections: () => void;
 }
@@ -53,14 +55,31 @@ export const IntelligenceReviewLayout: React.FC<IntelligenceReviewLayoutProps> =
   onDownloadOriginal,
   onViewInVault,
   onShareDocument,
+  onExplainSimply,
   onSaveCorrectionsDemo,
   onCancelCorrections,
 }) => {
   const t = TRANSLATIONS[language];
 
+  const handleAttentionClick = (item: AttentionItem) => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      onPageChange(item.targetSection === 'medication' ? 2 : 1);
+      onMobileViewChange('original');
+      return;
+    }
+    onSelectAttentionItem?.(item);
+  };
+
+  const handleNavigateToPage = (page: number) => {
+    onPageChange(page);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      onMobileViewChange('original');
+    }
+  };
+
   return (
     <div className="flex flex-col space-y-4" data-testid="intelligence-review-layout">
-      {/* Mobile Tab Switcher */}
+      {/* Single-Layer Mobile Segmented Switcher (< lg) */}
       <MobileReviewTabs
         currentView={mobileView}
         onViewChange={onMobileViewChange}
@@ -68,10 +87,15 @@ export const IntelligenceReviewLayout: React.FC<IntelligenceReviewLayoutProps> =
         language={language}
       />
 
-      {/* Desktop 3-Panel Layout (hidden on mobile, visible lg:grid) */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-5 items-start">
-        {/* Panel 1: Original Document (33% = 4 cols) */}
-        <div className="col-span-4 sticky top-4">
+      {/* Unified Single-DOM Responsive Grid: Sticky Paper Desk Left (lg) + Triage-First Extracted Sheet Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* Left Column: Original Paper Sheet */}
+        <div
+          className={`${
+            mobileView === 'original' ? 'block' : 'hidden'
+          } lg:block lg:col-span-5 lg:sticky lg:top-6 space-y-3`}
+          data-testid={mobileView === 'original' ? 'mobile-screen-original' : undefined}
+        >
           <OriginalDocumentPanel
             data={data}
             language={language}
@@ -79,120 +103,77 @@ export const IntelligenceReviewLayout: React.FC<IntelligenceReviewLayoutProps> =
             onPageChange={onPageChange}
             onDownloadOriginal={onDownloadOriginal}
           />
+
+          <button
+            type="button"
+            onClick={() => onMobileViewChange('extracted')}
+            className="lg:hidden w-full py-2.5 px-4 bg-[#075D30] hover:bg-[#054A26] text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+            data-testid="mobile-view-extracted-btn"
+          >
+            <span>{t.mobileViewExtractedCTA}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Panel 2: Extracted Information (42% = 5 cols) */}
-        <div className="col-span-5">
-          <ExtractedFieldsPanel
-            data={data}
-            language={language}
-            activeTab={activeTab}
-            onTabChange={onTabChange}
-            onEditField={onEditField}
-            onNavigateToPage={onPageChange}
-            onSaveCorrectionsDemo={onSaveCorrectionsDemo}
-            onCancelCorrections={onCancelCorrections}
-          />
-        </div>
-
-        {/* Panel 3: Review & Validation (25% = 3 cols) */}
-        <div className="col-span-3 sticky top-4">
-          <ReviewSummary
-            data={data}
-            language={language}
-            checklist={checklist}
-            onToggleChecklistItem={onToggleChecklistItem}
-            onSelectAttentionItem={onSelectAttentionItem}
-            onDownloadOriginal={onDownloadOriginal}
-            onViewInVault={onViewInVault}
-            onShareDocument={onShareDocument}
-          />
-        </div>
-      </div>
-
-      {/* Mobile Single-Screen Views (< lg) */}
-      <div className="lg:hidden space-y-4">
-        {/* Screen 1: Original Document */}
-        {mobileView === 'original' && (
-          <div className="space-y-4" data-testid="mobile-screen-original">
-            <OriginalDocumentPanel
+        {/* Right Column: Triage Spotlight + Double-Bezel Extracted Sheet + Checklist */}
+        <div
+          className={`${
+            mobileView === 'original' ? 'hidden' : 'block'
+          } lg:block lg:col-span-7 space-y-3.5 lg:space-y-4 pb-6 lg:pb-8`}
+        >
+          {/* 1. Top Spotlight Triage Card (Visible Immediately Above the Fold!) */}
+          <div className={`${mobileView === 'extracted' ? 'block' : 'hidden'} lg:block`}>
+            <ReviewSummary
               data={data}
               language={language}
-              activePage={activePage}
-              onPageChange={onPageChange}
+              checklist={checklist}
+              onToggleChecklistItem={onToggleChecklistItem}
+              onSelectAttentionItem={handleAttentionClick}
               onDownloadOriginal={onDownloadOriginal}
+              onViewInVault={onViewInVault}
+              onShareDocument={onShareDocument}
+              onExplainSimply={onExplainSimply}
+              part="triage"
+              includeTestIds={true}
             />
-
-            {/* Mobile Wireframe CTA: View Extracted Information */}
-            <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Status:</span>
-                <span className="font-bold text-amber-700 dark:text-amber-300">
-                  {t.statusNeedsReview}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onMobileViewChange('extracted')}
-                className="w-full py-3 px-4 bg-[#2675F5] hover:bg-blue-600 text-white font-bold rounded-xl text-sm shadow-xs transition-colors flex items-center justify-center space-x-2"
-                data-testid="mobile-view-extracted-btn"
-              >
-                <span>{t.mobileViewExtractedCTA}</span>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M14 5l7 7m0 0l-7 7m7-7H3"
-                  />
-                </svg>
-              </button>
-            </div>
           </div>
-        )}
 
-        {/* Screen 2: Extracted Fields */}
-        {mobileView === 'extracted' && (
-          <div data-testid="mobile-screen-extracted">
+          {/* 2. Signature Double-Bezel Extracted Data Sheet */}
+          <div
+            className={`${mobileView === 'extracted' ? 'block' : 'hidden'} lg:block`}
+            data-testid={mobileView === 'extracted' ? 'mobile-screen-extracted' : undefined}
+          >
             <ExtractedFieldsPanel
               data={data}
               language={language}
               activeTab={activeTab}
               onTabChange={onTabChange}
               onEditField={onEditField}
-              onNavigateToPage={(page) => {
-                onPageChange(page);
-                onMobileViewChange('original');
-              }}
+              onNavigateToPage={handleNavigateToPage}
               onSaveCorrectionsDemo={onSaveCorrectionsDemo}
               onCancelCorrections={onCancelCorrections}
             />
           </div>
-        )}
 
-        {/* Screen 3: Review & Validation */}
-        {mobileView === 'review' && (
-          <div data-testid="mobile-screen-review">
+          {/* 3. Verification Checklist & Helpful Escape Actions */}
+          <div
+            className={`${mobileView === 'review' ? 'block' : 'hidden'} lg:block`}
+            data-testid={mobileView === 'review' ? 'mobile-screen-review' : undefined}
+          >
             <ReviewSummary
               data={data}
               language={language}
               checklist={checklist}
               onToggleChecklistItem={onToggleChecklistItem}
-              onSelectAttentionItem={(item) => {
-                if (item.targetSection === 'medication') {
-                  onTabChange('meds');
-                  onMobileViewChange('extracted');
-                } else if (item.targetSection === 'lab') {
-                  onTabChange('labs');
-                  onMobileViewChange('extracted');
-                }
-              }}
+              onSelectAttentionItem={handleAttentionClick}
               onDownloadOriginal={onDownloadOriginal}
               onViewInVault={onViewInVault}
               onShareDocument={onShareDocument}
+              part="checklist"
+              includeTestIds={true}
             />
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

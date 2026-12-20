@@ -55,19 +55,13 @@ describe('MediVault AI — Phase 2C.1 Personal Health Vault Frontend Suite', () 
     expect(screen.getByRole('button', { name: /Upload Document/i })).toBeInTheDocument();
   });
 
-  it('2. displays the demonstration disclaimer banner and allows dismissing it', () => {
+  it('2. renders clean production vault without demo banner clutter', () => {
     renderVault();
-
-    expect(
-      screen.getByText(/This is a demonstration view with sample documents/i)
-    ).toBeInTheDocument();
-
-    const dismissBtn = screen.getByRole('button', { name: /Dismiss demo notice/i });
-    fireEvent.click(dismissBtn);
 
     expect(
       screen.queryByText(/This is a demonstration view with sample documents/i)
     ).not.toBeInTheDocument();
+    expect(screen.getByText(/Private by default/i)).toBeInTheDocument();
   });
 
   it('3. renders all 12 synthetic documents matching wireframe category counts', () => {
@@ -117,21 +111,21 @@ describe('MediVault AI — Phase 2C.1 Personal Health Vault Frontend Suite', () 
     expect(screen.queryByText('Blood Test Report')).not.toBeInTheDocument();
   });
 
-  it('6. toggles between Grid and List view presentation modes', () => {
+  it('6. toggles between List (default) and Grid view presentation modes', () => {
     renderVault();
 
-    // Default is Grid view
-    const gridBtn = screen.getAllByRole('button', { name: /Grid view/i })[0];
-    expect(gridBtn).toHaveAttribute('aria-pressed', 'true');
-
-    // Switch to List view
+    // Default is List view with table headers present
     const listBtn = screen.getAllByRole('button', { name: /List view/i })[0];
-    fireEvent.click(listBtn);
-
     expect(listBtn).toHaveAttribute('aria-pressed', 'true');
-    // In list view table headers are present
     expect(screen.getByText('Document Name')).toBeInTheDocument();
     expect(screen.getByText('Document Date')).toBeInTheDocument();
+
+    // Switch to Grid view
+    const gridBtn = screen.getAllByRole('button', { name: /Grid view/i })[0];
+    fireEvent.click(gridBtn);
+
+    expect(gridBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('Document Name')).not.toBeInTheDocument();
   });
 
   it('7. filters documents by file type dropdown', () => {
@@ -157,7 +151,7 @@ describe('MediVault AI — Phase 2C.1 Personal Health Vault Frontend Suite', () 
     expect(screen.queryByText('Blood Test Report')).not.toBeInTheDocument();
   });
 
-  it('9. opens Upload Modal and displays prototype validation notice', () => {
+  it('9. opens Upload Modal and displays AES-256-GCM encryption notice and file rules', () => {
     renderVault();
 
     const uploadBtn = screen.getByRole('button', { name: /Upload Document/i });
@@ -167,7 +161,7 @@ describe('MediVault AI — Phase 2C.1 Personal Health Vault Frontend Suite', () 
     expect(screen.getByText(/Drag and drop your file here/i)).toBeInTheDocument();
     expect(screen.getByText(/Supported files: PDF, PNG, JPG, JPEG/i)).toBeInTheDocument();
     expect(screen.getByText(/Maximum file size: 10 MB/i)).toBeInTheDocument();
-    expect(screen.getByText(/This is a prototype demonstration/i)).toBeInTheDocument();
+    expect(screen.getByText(/encrypted with AES-256-GCM/i)).toBeInTheDocument();
   });
 
   it('10. rejects oversized files in Upload Modal (>10MB)', () => {

@@ -1,10 +1,10 @@
 // frontend/src/components/intelligence/FieldReviewCard.tsx
-// MediVault AI — Structured Metadata and Field Review Cards
+// MediVault AI — Flat Hairline Metadata Section (Zero Nested Card Soup)
 
 import React from 'react';
+import { Pencil } from 'lucide-react';
 import { ExtractedFieldItem } from '../../types/documentIntelligence';
 import { DashboardLanguage } from '../../types/dashboard';
-import { ConfidencePill } from './UncertaintyNotice';
 import { SourceReference } from './SourceReference';
 
 interface MetadataFieldRowProps {
@@ -24,28 +24,27 @@ export const MetadataFieldRow: React.FC<MetadataFieldRowProps> = ({
 
   return (
     <div
-      className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-sm"
+      className="group flex items-center justify-between gap-3 py-2.5 text-sm"
       data-testid={`meta-row-${field.fieldName}`}
     >
-      <div className="w-1/3 text-slate-500 dark:text-slate-400 font-medium truncate pr-2">
-        {label}
-      </div>
+      <div className="w-24 sm:w-36 shrink-0 text-xs text-[#64736A]">{label}</div>
 
-      <div className="w-1/3 font-semibold text-slate-800 dark:text-slate-100 truncate pr-2">
+      <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap font-medium text-[#16201B] text-[13px] leading-snug">
         {field.userCorrection ? (
-          <div className="flex items-center space-x-1.5">
-            <span className="line-through text-slate-400 text-xs">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="line-through text-[#94A199] text-xs">
               {field.userCorrection.originalValue}
             </span>
-            <span className="text-[#2675F5]">{field.userCorrection.correctedValue}</span>
+            <span className="text-[#075D30] font-semibold">
+              {field.userCorrection.correctedValue}
+            </span>
           </div>
         ) : (
-          field.value
+          <span>{field.value}</span>
         )}
       </div>
 
-      <div className="w-1/3 flex items-center justify-end space-x-2">
-        <ConfidencePill confidence={field.confidence} language={language} />
+      <div className="flex items-center justify-end gap-2 shrink-0">
         {field.source && onNavigateToPage && (
           <SourceReference
             source={field.source}
@@ -58,18 +57,11 @@ export const MetadataFieldRow: React.FC<MetadataFieldRowProps> = ({
           <button
             type="button"
             onClick={() => onEdit(field)}
-            className="text-xs text-slate-400 hover:text-[#2675F5] dark:hover:text-blue-400 p-1 rounded"
-            title="Edit field value (Demo)"
+            className="text-[#8A9790] sm:opacity-40 sm:group-hover:opacity-100 focus:opacity-100 hover:text-[#075D30] hover:bg-[#EBF4EE] p-1.5 rounded-md transition-all"
+            title="Edit extracted field"
             aria-label={`Edit ${label}`}
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-              />
-            </svg>
+            <Pencil className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
@@ -97,35 +89,24 @@ export const FieldSectionCard: React.FC<FieldSectionCardProps> = ({
   testId,
 }) => {
   return (
-    <div
-      className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 shadow-xs"
-      data-testid={testId || 'field-section-card'}
-    >
-      <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100 dark:border-slate-800">
-        <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+    <section className="space-y-1" data-testid={testId || 'field-section-card'}>
+      <div className="flex items-center justify-between pb-1.5">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64736A]">
           {title}
         </h4>
         {onEditSection && (
           <button
             type="button"
             onClick={onEditSection}
-            className="inline-flex items-center text-xs font-semibold text-[#2675F5] hover:text-blue-700 dark:text-blue-400 p-1 rounded hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors"
+            className="text-xs font-medium text-[#075D30] hover:underline transition-colors"
             data-testid={`edit-section-${title.toLowerCase().replace(/\s+/g, '-')}`}
           >
-            <svg className="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-              />
-            </svg>
             Edit
           </button>
         )}
       </div>
 
-      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="divide-y divide-[#EEF1EE] border-y border-[#E6EAE6]">
         {fields.map((f) => (
           <MetadataFieldRow
             key={f.id}
@@ -136,6 +117,6 @@ export const FieldSectionCard: React.FC<FieldSectionCardProps> = ({
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };

@@ -62,7 +62,7 @@ export const PatientVaultPage: React.FC = () => {
 
   return (
     <DashboardLayout dashboard={dashboard}>
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-5">
         {/* 1. Health Vault Header & Demo Banner */}
         <VaultHeader
           language={language}
@@ -111,6 +111,7 @@ export const PatientVaultPage: React.FC = () => {
           <DocumentList
             documents={filteredDocuments}
             language={language}
+            sortBy={filters.sortBy}
             onOpenActionMenu={(document) => setActiveActionDocument(document)}
           />
         )}
@@ -147,10 +148,22 @@ export const PatientVaultPage: React.FC = () => {
         document={activeActionDocument}
         onClose={() => setActiveActionDocument(null)}
         language={language}
-        onEditTitle={(doc) => setActiveEditTitleDocument(doc)}
-        onChangeCategory={(doc) => setActiveChangeCategoryDocument(doc)}
-        onDelete={(doc) => setActiveDeleteDocument(doc)}
-        onComingSoon={(feature) => setComingSoonFeature(feature)}
+        onEditTitle={(doc) => {
+          setActiveActionDocument(null);
+          setActiveEditTitleDocument(doc);
+        }}
+        onChangeCategory={(doc) => {
+          setActiveActionDocument(null);
+          setActiveChangeCategoryDocument(doc);
+        }}
+        onDelete={(doc) => {
+          setActiveActionDocument(null);
+          setActiveDeleteDocument(doc);
+        }}
+        onComingSoon={(feature) => {
+          setActiveActionDocument(null);
+          setComingSoonFeature(feature);
+        }}
       />
 
       <EditTitleModal
@@ -179,7 +192,7 @@ export const PatientVaultPage: React.FC = () => {
         language={language}
         onConfirm={(id) => {
           deleteDocument(id);
-          showToast('Document removed from demonstration session.');
+          showToast('Document removed from vault.');
         }}
       />
 
@@ -189,9 +202,12 @@ export const PatientVaultPage: React.FC = () => {
         language={language}
       />
 
-      {/* Floating Demo Toast */}
+      {/* Floating Status Toast */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 z-50 bg-navy-950 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold animate-in slide-in-from-bottom duration-200">
+        <div
+          role="status"
+          className="fixed bottom-20 right-6 z-50 bg-[#1E2629] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium border border-white/10"
+        >
           {toastMessage}
         </div>
       )}

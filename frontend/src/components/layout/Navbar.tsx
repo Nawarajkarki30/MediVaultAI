@@ -196,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
             <div
               ref={mobileMenuRef}
-              className="fixed top-0 right-0 bottom-0 z-50 h-dvh min-h-screen w-[84%] max-w-sm bg-[#FEFDFB] p-6 shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-[#E5EBE7]"
+              className="fixed top-0 right-0 bottom-0 z-50 h-dvh min-h-screen w-[84%] max-w-sm bg-[#FAF9F5] p-6 shadow-2xl flex flex-col justify-between overflow-y-auto border-l border-[#E4E9E4]"
               role="dialog"
               aria-modal="true"
               aria-label="Mobile Navigation"
@@ -284,7 +284,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Link
                       to={dashboardPath}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-landing-cta"
+                      className="w-full rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-[0_1px_2px_rgba(6,40,22,0.2)] transition-colors"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       <span>{copy.nav.dashboard}</span>
@@ -292,7 +292,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full rounded-full border border-[#366F51]/60 bg-white text-[#252D31] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 hover:bg-[#F3F8F4]"
+                      className="w-full rounded-xl border border-[#D4DDD7] bg-white text-[#1E2629] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 hover:bg-[#F3F6F2] transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>{copy.nav.logOut}</span>
@@ -303,14 +303,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Link
                       to="/auth/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full rounded-full border border-[#366F51]/65 bg-white text-[#252D31] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center hover:bg-[#F3F8F4] transition-colors"
+                      className="w-full rounded-xl border border-[#D4DDD7] bg-white text-[#1E2629] font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center hover:bg-[#F3F6F2] transition-colors"
                     >
                       {copy.nav.logIn}
                     </Link>
                     <Link
                       to="/auth/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-landing-cta"
+                      className="w-full rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-sm py-3 px-5 min-h-[46px] flex items-center justify-center gap-2 shadow-[0_1px_2px_rgba(6,40,22,0.2)] transition-colors"
                     >
                       <span>{copy.nav.createAccount}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -329,15 +329,15 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header
         className={`sticky top-0 z-40 w-full transition-all duration-200 relative ${
           isScrolled
-            ? 'py-2.5 border-b border-[#E5EBE7]/90 shadow-[0_2px_14px_rgba(20,45,32,0.04)]'
-            : 'py-3.5 border-b border-transparent'
+            ? 'py-2 border-b border-[#E5EAE5] shadow-[0_1px_10px_rgba(14,38,24,0.03)]'
+            : 'py-2.5 lg:py-3.5 border-b border-transparent'
         }`}
       >
         {/* Dedicated background layer so fixed-position portal/children are never trapped */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 -z-10 transition-all duration-200 ${
-            isScrolled ? 'bg-[#FEFDFB]/95 backdrop-blur-md' : 'bg-[#FEFDFB]/85 backdrop-blur-sm'
+            isScrolled ? 'bg-[#FAF9F5]/95 backdrop-blur-md' : 'bg-[#FAF9F5]/90 backdrop-blur-sm'
           }`}
         />
 
@@ -401,19 +401,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-haspopup="listbox"
                   aria-expanded={isLangMenuOpen}
                   aria-label={copy.nav.languageLabel}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D8E1DC] bg-white hover:border-[#A9BFB2] px-3.5 py-2 text-[13px] font-semibold text-[#252D31] transition-colors min-h-[40px] shadow-[0_1px_2px_rgba(20,45,32,0.03)]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE3DE] bg-white hover:border-[#B6C7BD] px-3 py-1.5 text-[12.5px] font-semibold text-[#1E2629] transition-colors min-h-[38px]"
                 >
-                  <Globe className="w-4 h-4 text-[#435158]" />
+                  <Globe className="w-3.5 h-3.5 text-[#5A686F]" />
                   <span>
-                    <span className={language === 'en' ? 'text-[#075D30] font-bold' : 'text-[#53616A]'}>
+                    <span className={language === 'en' ? 'text-[#075D30] font-bold' : 'text-[#6A787F]'}>
                       EN
                     </span>
-                    <span className="text-[#8A9890] mx-0.5">/</span>
-                    <span className={language === 'ne' ? 'text-[#075D30] font-bold' : 'text-[#53616A]'}>
-                      NP
+                    <span className="text-[#A0ACA6] mx-1">·</span>
+                    <span className={language === 'ne' ? 'text-[#075D30] font-bold' : 'text-[#6A787F]'}>
+                      ने
                     </span>
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#53616A]" />
+                  <ChevronDown className="w-3 h-3 text-[#6A787F]" />
                 </button>
 
                 {isLangMenuOpen && (
@@ -485,14 +485,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="rounded-full border border-[#356E4F]/65 bg-white hover:bg-[#F2F8F4] text-[#252D31] font-semibold text-[13.5px] px-5 py-2 min-h-[40px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                    className="rounded-full border border-[#D4DDD7] bg-white hover:bg-[#F2F6F3] text-[#1E2629] font-semibold text-[13.5px] px-4 py-2 min-h-[38px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>{copy.nav.logOut}</span>
                   </button>
                   <Link
                     to={dashboardPath}
-                    className="rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] hover:from-[#0B7545] hover:to-[#054C28] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[40px] shadow-landing-cta inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                    className="rounded-full bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[38px] shadow-[0_1px_2px_rgba(6,40,22,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     <span>{copy.nav.dashboard}</span>
@@ -502,13 +502,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <>
                   <Link
                     to="/auth/login"
-                    className="rounded-full border border-[#2F6D4B]/70 bg-white hover:bg-[#F2F8F4] text-[#252D31] font-semibold text-[13.5px] px-5 py-2 min-h-[40px] inline-flex items-center justify-center transition-colors whitespace-nowrap"
+                    className="rounded-full border border-[#D4DDD7] bg-white hover:bg-[#F2F6F3] text-[#1E2629] font-semibold text-[13.5px] px-4 py-2 min-h-[38px] inline-flex items-center justify-center transition-colors whitespace-nowrap"
                   >
                     {copy.nav.logIn}
                   </Link>
                   <Link
                     to="/auth/register"
-                    className="rounded-full bg-gradient-to-b from-[#0E854F] to-[#065A30] hover:from-[#0B7545] hover:to-[#054C28] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[40px] shadow-landing-cta inline-flex items-center justify-center transition-all whitespace-nowrap"
+                    className="rounded-full bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-[13.5px] px-5 py-2 min-h-[38px] shadow-[0_1px_2px_rgba(6,40,22,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] inline-flex items-center justify-center transition-all whitespace-nowrap"
                   >
                     {copy.nav.createAccount}
                   </Link>
@@ -517,16 +517,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Mobile & Tablet Menu Toggle */}
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex items-center gap-1.5 lg:hidden">
               {onLanguageChange && (
                 <button
                   type="button"
                   onClick={() => onLanguageChange(language === 'en' ? 'ne' : 'en')}
                   aria-label={copy.nav.languageLabel}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#D8E1DC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#075D30] min-h-[38px]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#EFEFE9] hover:bg-[#E5E8E2] px-3 py-1.5 text-[12px] font-semibold text-[#1E2629] min-h-[34px] transition-colors"
                 >
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>{language === 'en' ? 'EN' : 'NP'}</span>
+                  <span className={language === 'en' ? 'text-[#075D30] font-bold' : 'text-[#68767D]'}>
+                    EN
+                  </span>
+                  <span className="text-[#9AA6A0]">·</span>
+                  <span className={language === 'ne' ? 'text-[#075D30] font-bold' : 'text-[#68767D]'}>
+                    ने
+                  </span>
                 </button>
               )}
               <button

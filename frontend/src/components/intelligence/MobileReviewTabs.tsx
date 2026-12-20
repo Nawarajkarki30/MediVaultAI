@@ -1,10 +1,9 @@
 // frontend/src/components/intelligence/MobileReviewTabs.tsx
-// MediVault AI — Mobile Screen Tab Navigation & Compact Views
+// MediVault AI — Single-Layer Mobile Segmented Switcher (Zero Double Tab Bars!)
 
 import React from 'react';
 import { DocumentIntelligenceData, MobileIntelligenceView } from '../../types/documentIntelligence';
 import { DashboardLanguage } from '../../types/dashboard';
-import { TRANSLATIONS } from '../../lib/translations';
 
 interface MobileReviewTabsProps {
   currentView: MobileIntelligenceView;
@@ -19,56 +18,58 @@ export const MobileReviewTabs: React.FC<MobileReviewTabsProps> = ({
   data,
   language,
 }) => {
-  const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
+  const totalPages = data.totalPages || 3;
 
   return (
     <div
-      className="lg:hidden flex items-center justify-around bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 py-1 sticky top-0 z-20 shadow-xs"
+      className="lg:hidden grid grid-cols-3 p-1 bg-[#EFEFE9] border border-[#E2E6E0] rounded-xl"
+      role="tablist"
       data-testid="mobile-review-tabs"
     >
       <button
         type="button"
-        onClick={() => onViewChange('original')}
-        className={`flex-1 py-2.5 text-center text-xs font-bold border-b-2 transition-all ${
-          currentView === 'original'
-            ? 'border-[#2675F5] text-[#2675F5] dark:text-blue-400'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400'
-        }`}
-        data-testid="mobile-tab-original"
-      >
-        {t.mobileBackToDoc}
-      </button>
-
-      <button
-        type="button"
+        role="tab"
+        aria-selected={currentView === 'extracted'}
         onClick={() => onViewChange('extracted')}
-        className={`flex-1 py-2.5 text-center text-xs font-bold border-b-2 transition-all flex items-center justify-center space-x-1.5 ${
+        className={`py-2 text-center text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
           currentView === 'extracted'
-            ? 'border-[#2675F5] text-[#2675F5] dark:text-blue-400'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400'
+            ? 'bg-white text-[#1E2629] shadow-sm'
+            : 'text-[#5C6B72] hover:text-[#1E2629]'
         }`}
         data-testid="mobile-tab-extracted"
       >
-        <span>{t.mobileExtractedTab}</span>
-        <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-[#2675F5] text-[10px] flex items-center justify-center">
-          {data.labResults.length + data.medications.length}
-        </span>
+        <span>{isEn ? 'Summary' : 'सारांश'}</span>
       </button>
 
       <button
         type="button"
+        role="tab"
+        aria-selected={currentView === 'original'}
+        onClick={() => onViewChange('original')}
+        className={`py-2 text-center text-xs font-semibold rounded-lg transition-all ${
+          currentView === 'original'
+            ? 'bg-white text-[#1E2629] shadow-sm'
+            : 'text-[#5C6B72] hover:text-[#1E2629]'
+        }`}
+        data-testid="mobile-tab-original"
+      >
+        {isEn ? `Original (${totalPages}p)` : `मूल रिपोर्ट (${totalPages})`}
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        aria-selected={currentView === 'review'}
         onClick={() => onViewChange('review')}
-        className={`flex-1 py-2.5 text-center text-xs font-bold border-b-2 transition-all flex items-center justify-center space-x-1.5 ${
+        className={`py-2 text-center text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
           currentView === 'review'
-            ? 'border-[#2675F5] text-[#2675F5] dark:text-blue-400'
-            : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400'
+            ? 'bg-white text-[#1E2629] shadow-sm'
+            : 'text-[#5C6B72] hover:text-[#1E2629]'
         }`}
         data-testid="mobile-tab-review"
       >
-        <span>{t.mobileReviewTab}</span>
-        {data.attentionItems.length > 0 && (
-          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-        )}
+        <span>{isEn ? 'Verify' : 'जाँच'}</span>
       </button>
     </div>
   );

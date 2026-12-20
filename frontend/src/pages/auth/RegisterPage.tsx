@@ -193,11 +193,11 @@ export const RegisterPage: React.FC = () => {
     >
       {/* Heading */}
       {step === 1 && (
-        <div className="mb-5">
-          <h1 className="text-[22px] sm:text-[23px] font-bold text-[#1C2427] tracking-tight">
+        <div className="mb-4">
+          <h1 className="text-[21px] sm:text-[23px] font-bold text-[#1C2427] tracking-tight">
             {accountType === 'companion' ? 'Hospital Companion' : 'Create your account'}
           </h1>
-          <p className="text-[13.5px] text-[#5C6A71] mt-1">
+          <p className="text-[13px] text-[#5C6A71] mt-1">
             {accountType === 'companion'
               ? 'Patient Support Assistant onboarding.'
               : 'Organize your medical reports privately in one vault.'}
@@ -205,19 +205,19 @@ export const RegisterPage: React.FC = () => {
         </div>
       )}
 
-      {/* Recessed Segmented Account Switcher (Step 1) */}
+      {/* Recessed Segmented Account Switcher (Strictly Single-Line Across All Mobile Widths) */}
       {step === 1 && (
         <div
           role="tablist"
           aria-label="Account registration type"
-          className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-[11px] bg-[#F1F3EF] border border-[#E4E9E3]"
+          className="grid grid-cols-2 gap-1 p-1 mb-4 rounded-[11px] bg-[#F1F3EF] border border-[#E4E9E3]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={accountType === 'patient'}
             onClick={() => setAccountType('patient')}
-            className={`py-1.5 px-3 rounded-[8px] text-[12.5px] transition-all min-h-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30 ${
+            className={`py-1.5 px-2 rounded-[8px] text-[11.5px] sm:text-[12.5px] whitespace-nowrap transition-all min-h-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30 ${
               accountType === 'patient'
                 ? 'bg-white text-[#1C2427] font-semibold shadow-[0_1px_2px_rgba(14,38,24,0.06)]'
                 : 'text-[#627077] font-medium hover:text-[#1C2427]'
@@ -230,7 +230,7 @@ export const RegisterPage: React.FC = () => {
             role="tab"
             aria-selected={accountType === 'companion'}
             onClick={() => setAccountType('companion')}
-            className={`py-1.5 px-3 rounded-[8px] text-[12.5px] transition-all min-h-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30 ${
+            className={`py-1.5 px-2 rounded-[8px] text-[11.5px] sm:text-[12.5px] whitespace-nowrap transition-all min-h-[34px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30 ${
               accountType === 'companion'
                 ? 'bg-white text-[#1C2427] font-semibold shadow-[0_1px_2px_rgba(14,38,24,0.06)]'
                 : 'text-[#627077] font-medium hover:text-[#1C2427]'
@@ -296,7 +296,7 @@ export const RegisterPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-3" noValidate>
             {/* Full Name */}
             <div className="space-y-1.5">
               <label
@@ -448,7 +448,7 @@ export const RegisterPage: React.FC = () => {
                 >
                   Privacy Policy
                 </button>
-                .
+                , and understand MediVault AI is informational only.
               </label>
             </div>
 

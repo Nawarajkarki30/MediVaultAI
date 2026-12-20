@@ -150,8 +150,8 @@ export const HeroVisualScene: React.FC<HeroVisualSceneProps> = ({ copy }) => {
 
           {/* Slim Modern Glossy Black Display Bezel */}
           <div className="rounded-[39.5px] bg-[#0D1114] p-[5px]">
-            {/* Bright High-Contrast App Screen */}
-            <div className="relative rounded-[35px] bg-[#FAFDFB] overflow-hidden border border-white/70 flex flex-col justify-between min-h-[428px] sm:min-h-[464px] lg:min-h-[448px] xl:min-h-[462px]">
+            {/* Bright High-Contrast App Screen Matching MediVault AI #FAF9F5 Matte Craft */}
+            <div className="relative rounded-[35px] bg-[#FAF9F5] overflow-hidden border border-white/70 flex flex-col justify-between min-h-[428px] sm:min-h-[464px] lg:min-h-[448px] xl:min-h-[462px]">
               {/* Subtle Diagonal Glass Reflection Sheen */}
               <div
                 aria-hidden="true"
@@ -197,82 +197,86 @@ export const HeroVisualScene: React.FC<HeroVisualSceneProps> = ({ copy }) => {
                   </span>
                 </div>
 
-                {/* Health Vault Cards List */}
-                <div className="px-3 sm:px-3.5 pt-1 pb-2 space-y-2.5">
-                  <p className="text-[13.5px] font-extrabold text-[#252D31] px-0.5">
+                {/* Health Vault Cards List (Crisp Hairline Rows Matching Real Mobile App) */}
+                <div className="px-3 sm:px-3.5 pt-1 pb-2 space-y-2">
+                  <p className="text-[13px] font-bold text-[#1E2629] px-0.5 tracking-tight">
                     {copy.phoneHeader}
                   </p>
 
-                  {/* Row 1: Upload Report */}
-                  <div className="flex items-center justify-between gap-2 rounded-[15px] bg-white border border-[#E5EFE8] px-2.5 sm:px-3 py-2.5 sm:py-3 shadow-[0_2px_8px_rgba(12,48,28,0.045)]">
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF5EC] flex items-center justify-center text-[#077A46] shrink-0">
-                        <CloudUpload className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2]" />
+                  <div className="rounded-[18px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1">
+                    <div className="rounded-[14px] bg-white border border-[#E6ECE7] divide-y divide-[#F0F2EE] overflow-hidden">
+                      {/* Row 1: Upload Report */}
+                      <div className="flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EFF5F0] flex items-center justify-center text-[#075D30] shrink-0">
+                            <CloudUpload className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] sm:text-[11.5px] font-semibold text-[#1E2629] leading-tight">
+                              {copy.phoneUploadTitle}
+                            </p>
+                            <p className="text-[9.5px] sm:text-[10px] text-[#64737A] leading-tight mt-0.5">
+                              {copy.phoneUploadSub}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#9AA69F] shrink-0" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] sm:text-[12px] font-bold text-[#252D31] leading-tight">
-                          {copy.phoneUploadTitle}
-                        </p>
-                        <p className="text-[9.5px] sm:text-[10px] text-[#5D6B73] leading-tight mt-0.5">
-                          {copy.phoneUploadSub}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#87958E] shrink-0" />
-                  </div>
 
-                  {/* Row 2: My Records */}
-                  <div className="flex items-center justify-between gap-2 rounded-[15px] bg-white border border-[#E5EFE8] px-2.5 sm:px-3 py-2.5 sm:py-3 shadow-[0_2px_8px_rgba(12,48,28,0.045)]">
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF5EC] flex items-center justify-center text-[#077A46] shrink-0">
-                        <Folder className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2]" />
+                      {/* Row 2: My Records */}
+                      <div className="flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EFF5F0] flex items-center justify-center text-[#075D30] shrink-0">
+                            <Folder className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] sm:text-[11.5px] font-semibold text-[#1E2629] leading-tight">
+                              {copy.phoneRecordsTitle}
+                            </p>
+                            <p className="text-[9.5px] sm:text-[10px] text-[#64737A] leading-tight mt-0.5">
+                              {copy.phoneRecordsSub}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#9AA69F] shrink-0" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] sm:text-[12px] font-bold text-[#252D31] leading-tight">
-                          {copy.phoneRecordsTitle}
-                        </p>
-                        <p className="text-[9.5px] sm:text-[10px] text-[#5D6B73] leading-tight mt-0.5">
-                          {copy.phoneRecordsSub}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#87958E] shrink-0" />
-                  </div>
 
-                  {/* Row 3: AI Summary */}
-                  <div className="flex items-center justify-between gap-2 rounded-[15px] bg-white border border-[#E5EFE8] px-2.5 sm:px-3 py-2.5 sm:py-3 shadow-[0_2px_8px_rgba(12,48,28,0.045)]">
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF5EC] flex items-center justify-center text-[#077A46] shrink-0">
-                        <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2]" />
+                      {/* Row 3: AI Summary */}
+                      <div className="flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EFF5F0] flex items-center justify-center text-[#075D30] shrink-0">
+                            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] sm:text-[11.5px] font-semibold text-[#1E2629] leading-tight">
+                              {copy.phoneAiTitle}
+                            </p>
+                            <p className="text-[9.5px] sm:text-[10px] text-[#64737A] leading-tight mt-0.5">
+                              {copy.phoneAiSub}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#9AA69F] shrink-0" />
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] sm:text-[12px] font-bold text-[#252D31] leading-tight">
-                          {copy.phoneAiTitle}
-                        </p>
-                        <p className="text-[9.5px] sm:text-[10px] text-[#5D6B73] leading-tight mt-0.5">
-                          {copy.phoneAiSub}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#87958E] shrink-0" />
-                  </div>
 
-                  {/* Row 4: Share with Family */}
-                  <div className="flex items-center justify-between gap-2 rounded-[15px] bg-white border border-[#E5EFE8] px-2.5 sm:px-3 py-2.5 sm:py-3 shadow-[0_2px_8px_rgba(12,48,28,0.045)]">
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EAF5EC] flex items-center justify-center text-[#077A46] shrink-0">
-                        <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2]" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] sm:text-[12px] font-bold text-[#252D31] leading-tight">
-                          {copy.phoneShareTitle}
-                        </p>
-                        <p className="text-[9.5px] sm:text-[10px] text-[#5D6B73] leading-tight mt-0.5">
-                          {copy.phoneShareSub}
-                        </p>
+                      {/* Row 4: Share with Family */}
+                      <div className="flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#EFF5F0] flex items-center justify-center text-[#075D30] shrink-0">
+                            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] sm:text-[11.5px] font-semibold text-[#1E2629] leading-tight">
+                              {copy.phoneShareTitle}
+                            </p>
+                            <p className="text-[9.5px] sm:text-[10px] text-[#64737A] leading-tight mt-0.5">
+                              {copy.phoneShareSub}
+                            </p>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#9AA69F] shrink-0" />
                       </div>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#87958E] shrink-0" />
                   </div>
                 </div>
               </div>
@@ -289,8 +293,8 @@ export const HeroVisualScene: React.FC<HeroVisualSceneProps> = ({ copy }) => {
                     <span className="text-[8.5px] font-medium">{copy.phoneTabRecords}</span>
                   </div>
                   <div className="flex flex-col items-center -mt-3.5">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#139958] to-[#066335] text-white flex items-center justify-center shadow-md ring-2 ring-white">
-                      <Plus className="w-4 h-4 stroke-[2.6]" />
+                    <div className="w-8 h-8 rounded-full bg-[#075D30] text-white flex items-center justify-center shadow-sm ring-2 ring-white">
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
                     </div>
                     <span className="text-[8.5px] font-semibold text-[#076839] mt-0.5">
                       {copy.phoneTabUpload}

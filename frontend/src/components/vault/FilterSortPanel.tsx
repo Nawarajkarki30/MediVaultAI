@@ -51,19 +51,21 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
 
   if (!isOpen) return null;
 
+  const fieldClasses =
+    'w-full px-3.5 h-10 rounded-xl border border-[#D4DDD7] text-xs text-[#1E2629] bg-[#FCFDFC] focus:bg-white focus:outline-none focus:border-[#076839] focus:ring-2 focus:ring-[#076839]/15';
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex flex-col justify-end lg:hidden animate-in fade-in duration-150"
+      className="fixed inset-0 !mt-0 z-[70] bg-[#16201B]/45 backdrop-blur-sm flex flex-col justify-end lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="filter-panel-title"
     >
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative bg-white rounded-t-3xl border-t border-brand-border p-6 space-y-5 z-10 max-h-[85vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h2 id="filter-panel-title" className="text-sm font-bold text-navy-950">
+      <div className="relative bg-white rounded-t-[24px] border-t border-[#DCE5DF] p-6 space-y-5 z-10 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-[#EFF4F1] pb-3">
+          <h2 id="filter-panel-title" className="text-sm font-bold text-[#1E2629]">
             {t.filterPanelTitle}
           </h2>
 
@@ -72,24 +74,22 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.closeModal}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 min-h-[36px] min-w-[36px] flex items-center justify-center"
+            className="p-1.5 rounded-full text-[#7A8990] hover:text-[#1E2629] hover:bg-[#F2F6F3] min-h-[36px] min-w-[36px] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Filter Form Controls */}
         <div className="space-y-4">
-          {/* Category */}
           <div>
-            <label htmlFor="mob-cat" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="mob-cat" className="block text-xs font-medium text-[#2A3438] mb-1.5">
               {t.thCategory}
             </label>
             <select
               id="mob-cat"
               value={filters.category}
               onChange={(e) => onCategoryChange(e.target.value as VaultCategory)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+              className={fieldClasses}
             >
               <option value="all">{t.allCategories}</option>
               <option value="lab-reports">{t.catLabReports}</option>
@@ -101,16 +101,15 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
             </select>
           </div>
 
-          {/* File Type */}
           <div>
-            <label htmlFor="mob-file" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="mob-file" className="block text-xs font-medium text-[#2A3438] mb-1.5">
               {t.fileType}
             </label>
             <select
               id="mob-file"
               value={filters.fileType}
               onChange={(e) => onFileTypeChange(e.target.value as VaultFileType)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+              className={fieldClasses}
             >
               <option value="all">{t.allFileTypes}</option>
               <option value="PDF">PDF</option>
@@ -119,16 +118,15 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
             </select>
           </div>
 
-          {/* Processing Status */}
           <div>
-            <label htmlFor="mob-status" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="mob-status" className="block text-xs font-medium text-[#2A3438] mb-1.5">
               {t.thStatus}
             </label>
             <select
               id="mob-status"
               value={filters.status}
               onChange={(e) => onStatusChange(e.target.value as VaultProcessingStatus | 'all')}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+              className={fieldClasses}
             >
               <option value="all">{t.allStatus}</option>
               <option value="uploaded">{t.statusUploaded}</option>
@@ -138,16 +136,15 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
             </select>
           </div>
 
-          {/* Sort By */}
           <div>
-            <label htmlFor="mob-sort" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="mob-sort" className="block text-xs font-medium text-[#2A3438] mb-1.5">
               Sort By
             </label>
             <select
               id="mob-sort"
               value={filters.sortBy}
               onChange={(e) => onSortChange(e.target.value as VaultSortOption)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+              className={fieldClasses}
             >
               <option value="newest">{t.sortNewest}</option>
               <option value="oldest">{t.sortOldest}</option>
@@ -156,10 +153,9 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
             </select>
           </div>
 
-          {/* Date Range */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="mob-from" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="mob-from" className="block text-xs font-medium text-[#2A3438] mb-1.5">
                 {t.dateRangeFrom}
               </label>
               <input
@@ -167,11 +163,11 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
                 type="date"
                 value={filters.dateFrom}
                 onChange={(e) => onDateRangeChange(e.target.value, filters.dateTo)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+                className={fieldClasses}
               />
             </div>
             <div>
-              <label htmlFor="mob-to" className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="mob-to" className="block text-xs font-medium text-[#2A3438] mb-1.5">
                 {t.dateRangeTo}
               </label>
               <input
@@ -179,18 +175,17 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
                 type="date"
                 value={filters.dateTo}
                 onChange={(e) => onDateRangeChange(filters.dateFrom, e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-navy-950 bg-slate-50/50"
+                className={fieldClasses}
               />
             </div>
           </div>
         </div>
 
-        {/* Buttons */}
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#EFF4F1]">
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-4 h-11 rounded-full text-xs font-semibold text-[#53616A] hover:bg-[#F2F6F3]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t.clearFilters}</span>
@@ -199,7 +194,7 @@ export const FilterSortPanel: React.FC<FilterSortPanelProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 shadow-xs min-h-[44px]"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-5 h-11 rounded-full text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26]"
           >
             <Check className="w-4 h-4" />
             <span>{t.applyFilters}</span>

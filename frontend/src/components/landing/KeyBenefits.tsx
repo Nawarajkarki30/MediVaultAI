@@ -10,17 +10,16 @@ export const KeyBenefits: React.FC<KeyBenefitsProps> = ({ cards }) => {
   const renderIcon = (id: LandingCopy['featureCards'][number]['id']) => {
     switch (id) {
       case 'vault':
-        return <Folder className="w-6 h-6 text-[#077A45] stroke-[1.9]" />;
+        return <Folder className="w-5 h-5 text-[#075D30] stroke-[1.9]" />;
       case 'ai':
         return (
           <svg
             viewBox="0 0 28 28"
-            className="w-6 h-6 text-[#077A45]"
+            className="w-5 h-5 text-[#075D30]"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            {/* Clean AI Brain + Sparkle matching reference */}
             <path
               d="M13 7.5a3.5 3.5 0 0 0-6.6 1.5A3.5 3.5 0 0 0 5 15.2a3.5 3.5 0 0 0 2.4 5.8A3.2 3.2 0 0 0 13 20v-12.5Z"
               stroke="currentColor"
@@ -47,12 +46,11 @@ export const KeyBenefits: React.FC<KeyBenefitsProps> = ({ cards }) => {
         return (
           <svg
             viewBox="0 0 28 28"
-            className="w-6 h-6 text-[#077A45]"
+            className="w-5 h-5 text-[#075D30]"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
           >
-            {/* Bilingual glyph (A / अ) with consistent stroke weight */}
             <text
               x="2"
               y="13.5"
@@ -85,7 +83,7 @@ export const KeyBenefits: React.FC<KeyBenefitsProps> = ({ cards }) => {
           </svg>
         );
       case 'family':
-        return <Users className="w-6 h-6 text-[#077A45] stroke-[1.9]" />;
+        return <Users className="w-5 h-5 text-[#075D30] stroke-[1.9]" />;
     }
   };
 
@@ -96,24 +94,29 @@ export const KeyBenefits: React.FC<KeyBenefitsProps> = ({ cards }) => {
       aria-label="Core MediVault AI Features"
     >
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-5">
-          {cards.map((card) => (
+        {/* Unified Crisp Hairline Feature Strip (Zero Fuzzy-Shadow Mint-Icon-Box SaaS Clutter) */}
+        <div className="bg-white rounded-2xl border border-[#E5E9E4] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#ECEFE9]">
+          {cards.map((card, idx) => (
             <a
               key={card.id}
               href={card.href}
-              className="group bg-white rounded-[18px] p-5 border border-[#E7EDE9] shadow-landing-card hover:shadow-landing-card-hover hover:border-[#CFE2D5] transition-all duration-200 flex items-start gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50"
+              className={`group p-4 sm:p-5 hover:bg-[#FAFBF9] transition-colors flex items-start gap-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#078353]/50 ${
+                idx >= 2 ? 'sm:border-t lg:border-t-0 border-[#ECEFE9]' : ''
+              } ${idx % 2 === 1 ? 'sm:border-l lg:border-l-0 border-[#ECEFE9]' : ''}`}
             >
               <div
                 aria-hidden="true"
-                className="w-12 h-12 rounded-[14px] bg-[#EFF7F1] border border-[#DFEFE3] group-hover:bg-[#E7F4EB] transition-colors flex items-center justify-center shrink-0 mt-0.5"
+                className="mt-0.5 text-[#075D30] shrink-0 transition-transform duration-200 group-hover:scale-105"
               >
                 {renderIcon(card.id)}
               </div>
               <div className="min-w-0">
-                <h2 className="text-[15.5px] font-bold text-[#252D31] group-hover:text-[#075D30] transition-colors leading-snug mb-1">
+                <h2 className="text-[14.5px] sm:text-[15px] font-bold text-[#1E2629] group-hover:text-[#075D30] transition-colors leading-snug mb-0.5">
                   {card.title}
                 </h2>
-                <p className="text-[13px] text-[#53616A] leading-[1.48]">{card.description}</p>
+                <p className="text-[12.5px] sm:text-[13px] text-[#5D6B72] leading-[1.48]">
+                  {card.description}
+                </p>
               </div>
             </a>
           ))}

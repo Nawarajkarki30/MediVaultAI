@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardHeader } from './DashboardHeader';
@@ -8,22 +8,41 @@ import { DemoUploadModal } from './DemoUploadModal';
 import { InviteFamilyModal } from './InviteFamilyModal';
 import { ComingSoonModal } from './ComingSoonModal';
 import { UseDashboardDataReturn } from '../../hooks/useDashboardData';
+import { DashboardNavTab } from '../../types/dashboard';
+import { TRANSLATIONS } from '../../lib/translations';
 
 interface DashboardLayoutProps {
   dashboard: UseDashboardDataReturn;
   children: React.ReactNode;
 }
 
+function useIsDesktop(breakpointPx = 1024): boolean {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.innerWidth >= breakpointPx;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= breakpointPx);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [breakpointPx]);
+
+  return isDesktop;
+}
+
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, children }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop(1024);
 
   const {
     language,
     setLanguage,
-    t,
-    activeNavTab,
-    setActiveNavTab,
     searchQuery,
     setSearchQuery,
     notifications,
@@ -37,34 +56,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
     setIsInviteModalOpen,
     comingSoonFeature,
     setComingSoonFeature,
+    activeNavTab,
+    setActiveNavTab,
   } = dashboard;
 
-  // Sync activeNavTab with current route
-  useEffect(() => {
-    if (location.pathname.includes('/explanations') || location.pathname.includes('/explanation')) {
-      if (activeNavTab !== 'ai') {
-        setActiveNavTab('ai');
-      }
-    } else if (
-      location.pathname.includes('/family-sharing') ||
-      location.pathname.includes('/family')
-    ) {
-      if (activeNavTab !== 'family') {
-        setActiveNavTab('family');
-      }
-    } else if (location.pathname.startsWith('/patient/vault')) {
-      if (activeNavTab !== 'vault') {
-        setActiveNavTab('vault');
-      }
-    } else if (location.pathname === '/patient/dashboard') {
-      if (activeNavTab !== 'dashboard') {
-        setActiveNavTab('dashboard');
-      }
-    }
-  }, [location.pathname, activeNavTab, setActiveNavTab]);
+  const t = TRANSLATIONS[language];
 
-  const handleNavSelect = (tab: typeof activeNavTab) => {
+  const handleNavSelect = (tab: DashboardNavTab) => {
     setActiveNavTab(tab);
+
     if (tab === 'dashboard') {
       if (location.pathname !== '/patient/dashboard') {
         navigate('/patient/dashboard');
@@ -78,13 +78,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (tab === 'ai') {
-      if (!location.pathname.startsWith('/patient/explanations')) {
-        navigate('/patient/explanations');
+      if (!location.pathname.includes('/explanations')) {
+        navigate('/patient/explanations/doc-01');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (tab === 'family') {
-      if (!location.pathname.startsWith('/patient/family-sharing')) {
+      if (
+        !location.pathname.includes('/family-sharing') &&
+        !location.pathname.includes('/family')
+      ) {
         navigate('/patient/family-sharing');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -93,55 +96,70 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
       setComingSoonFeature(t.navCaregivers);
     } else if (tab === 'settings') {
       setComingSoonFeature(t.navSettings);
-    } else if (tab === 'notifications') {
-      // Handled via header
     }
   };
 
-  const computedActiveTab = location.pathname.startsWith('/patient/vault')
-    ? 'vault'
-    : location.pathname.startsWith('/patient/explanations')
+  const computedActiveTab: DashboardNavTab =
+    location.pathname.includes('/explanations') || location.pathname.includes('/explanation')
       ? 'ai'
-      : activeNavTab;
+      : location.pathname.includes('/family-sharing') || location.pathname.includes('/family')
+        ? 'family'
+        : location.pathname.includes('/vault') || location.pathname.includes('/intelligence')
+          ? 'vault'
+          : location.pathname === '/patient/dashboard'
+            ? 'dashboard'
+            : activeNavTab;
 
   return (
-    <div className="min-h-screen bg-[#FAFBF8] flex text-[#252D31] antialiased selection:bg-[#078353]/15 selection:text-[#075D30]">
-      {/* Desktop Sidebar (Fixed on desktop >= lg) */}
-      <DashboardSidebar
-        activeTab={computedActiveTab}
-        onSelectTab={handleNavSelect}
-        language={language}
-        unreadCount={unreadNotificationsCount}
-        className="hidden lg:flex w-60 xl:w-64 shrink-0 sticky top-0 h-screen"
-      />
-
-      {/* Main Content Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <DashboardHeader
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          language={language}
-          onLanguageChange={setLanguage}
-          notifications={notifications}
-          unreadCount={unreadNotificationsCount}
-          onMarkNotificationsAsRead={markNotificationsAsRead}
-          onOpenSettings={() => setComingSoonFeature(t.navSettings)}
-        />
-
-        {/* Scrollable Page Body (pb-28 on mobile to prevent MobileBottomNav overlap) */}
-        <main className="flex-1 px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-9 pb-28 lg:pb-14 max-w-[1260px] w-full mx-auto space-y-7 sm:space-y-8">
-          {children}
-        </main>
-
-        {/* Mobile Bottom Navigation (< lg) */}
-        <MobileBottomNav
+    <div className="min-h-screen bg-[#FAF9F5] flex text-[#1E2629] antialiased selection:bg-[#078353]/15 selection:text-[#075D30]">
+      {/* Desktop 2027 Sidebar-Only Workspace (>= 1024px — Zero Empty 64px Top Bar) */}
+      {isDesktop && (
+        <DashboardSidebar
           activeTab={computedActiveTab}
           onSelectTab={handleNavSelect}
           language={language}
           onLanguageChange={setLanguage}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          notifications={notifications}
           unreadCount={unreadNotificationsCount}
+          onMarkNotificationsAsRead={markNotificationsAsRead}
+          onOpenSettings={() => setComingSoonFeature(t.navSettings)}
+          className="flex w-[244px] xl:w-[256px] shrink-0 sticky top-0 h-screen"
         />
+      )}
+
+      {/* Main Content Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Compact Mobile/Tablet Header (< 1024px — Preserved Intact) */}
+        {!isDesktop && (
+          <DashboardHeader
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            language={language}
+            onLanguageChange={setLanguage}
+            notifications={notifications}
+            unreadCount={unreadNotificationsCount}
+            onMarkNotificationsAsRead={markNotificationsAsRead}
+            onOpenSettings={() => setComingSoonFeature(t.navSettings)}
+          />
+        )}
+
+        {/* Breathable Main Canvas */}
+        <main className="flex-1 px-4 pt-4 pb-24 sm:px-7 sm:py-7 lg:px-10 lg:py-8 lg:pb-12 max-w-[1160px] w-full mx-auto space-y-4 sm:space-y-6">
+          {children}
+        </main>
+
+        {/* Mobile Bottom Navigation (< 1024px) */}
+        {!isDesktop && (
+          <MobileBottomNav
+            activeTab={computedActiveTab}
+            onSelectTab={handleNavSelect}
+            language={language}
+            onLanguageChange={setLanguage}
+            unreadCount={unreadNotificationsCount}
+          />
+        )}
       </div>
 
       {/* Modals & Dialogs */}

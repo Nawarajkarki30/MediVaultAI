@@ -9,7 +9,7 @@ interface FamilyAndCaregiversProps {
 
 export const FamilyAndCaregivers: React.FC<FamilyAndCaregiversProps> = ({ copy }) => {
   return (
-    <section className="py-16 sm:py-20 bg-[#FEFDFB]" aria-label="Family Sharing and Upcoming Scope">
+    <section className="py-14 sm:py-20 bg-[#FAF9F5]" aria-label="Family Sharing and Upcoming Scope">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 space-y-16 sm:space-y-20">
         {/* Part 1: Controlled Family Sharing (Editorial Copy + Paper Ledger Sheet) */}
         <div id="for-families" className="scroll-mt-24">
@@ -38,7 +38,7 @@ export const FamilyAndCaregivers: React.FC<FamilyAndCaregiversProps> = ({ copy }
 
               <Link
                 to="/auth/register"
-                className="inline-flex items-center gap-2 rounded-full border border-[#2F6D4B]/70 bg-white hover:bg-[#F2F8F4] text-[#075D30] font-semibold text-sm px-6 py-3 min-h-[44px] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D4DDD7] bg-white hover:bg-[#F2F6F3] text-[#075D30] font-semibold text-sm px-6 py-2.5 min-h-[44px] transition-colors"
               >
                 <span>{copy.familyCta}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -47,8 +47,8 @@ export const FamilyAndCaregivers: React.FC<FamilyAndCaregiversProps> = ({ copy }
 
             {/* Right Realistic Family Access Ledger (Fully Translated in EN & NP) */}
             <div className="lg:col-span-6 lg:mt-1">
-              <div className="bg-white rounded-[16px] border border-[#D8E4DC] shadow-[0_2px_12px_rgba(20,45,32,0.035)] overflow-hidden text-left">
-                <div className="px-5 sm:px-6 py-3.5 bg-[#FAFDFB] border-b border-[#E5EEE8] flex flex-wrap items-baseline justify-between gap-2">
+              <div className="bg-white rounded-2xl border border-[#E5E9E4] overflow-hidden text-left">
+                <div className="px-5 sm:px-6 py-3.5 bg-[#FAFBF9] border-b border-[#EAEFEA] flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-[14px] font-semibold text-[#252D31]">{copy.sheetTitle}</h3>
                   <span className="text-xs text-[#64737B]">{copy.sheetSubtitle}</span>
                 </div>

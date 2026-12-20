@@ -41,7 +41,7 @@ export const HomePage: React.FC = () => {
   return (
     <div
       lang={language === 'ne' ? 'ne' : 'en'}
-      className="landing-theme min-h-screen flex flex-col bg-[#FEFDFB] text-[#252D31] selection:bg-[#078353]/15 selection:text-[#075D30]"
+      className="landing-theme min-h-screen flex flex-col bg-[#FAF9F5] text-[#1E2629] antialiased selection:bg-[#078353]/15 selection:text-[#075D30]"
     >
       {/* Keyboard-Only Skip to Main Content Link */}
       <a

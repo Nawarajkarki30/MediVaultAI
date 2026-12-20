@@ -101,7 +101,7 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
     expect(screen.queryByText('Sunrise Clinic')).not.toBeInTheDocument();
   });
 
-  it('6. opens and closes DemoReportModal when clicking View on a report', () => {
+  it('6. opens and closes Report Overview modal when clicking View on a report', () => {
     renderWithAuth(<PatientDashboardPage />);
 
     const viewButtons = screen.getAllByRole('button', { name: /^View$/i });
@@ -109,45 +109,43 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
 
     // Modal dialog title should appear
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Medical Report Preview \(Demonstration\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Medical Report Overview/i)).toBeInTheDocument();
 
     // Close modal via first close button (X)
     const closeBtns = screen.getAllByRole('button', { name: /Close/i });
     fireEvent.click(closeBtns[0]);
 
-    expect(screen.queryByText(/Medical Report Preview \(Demonstration\)/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Medical Report Overview/i)).not.toBeInTheDocument();
   });
 
-  it('7. opens and dismisses DemoUploadModal when clicking Upload Report', () => {
+  it('7. opens and dismisses Upload Medical Report modal when clicking Upload Report', () => {
     renderWithAuth(<PatientDashboardPage />);
 
     const uploadBtns = screen.getAllByRole('button', { name: /Upload Report/i });
     fireEvent.click(uploadBtns[0]);
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Upload Medical Report \(Demonstration\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Upload Medical Report/i)).toBeInTheDocument();
 
     const closeBtns = screen.getAllByRole('button', { name: /Close/i });
     fireEvent.click(closeBtns[0]);
 
-    expect(screen.queryByText(/Upload Medical Report \(Demonstration\)/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Upload Medical Report/i)).not.toBeInTheDocument();
   });
 
-  it('8. opens InviteFamilyModal when clicking Invite Family', () => {
+  it('8. opens Invite Family modal when clicking Invite Family', () => {
     renderWithAuth(<PatientDashboardPage />);
 
     const inviteBtn = screen.getByRole('button', { name: /Invite Family/i });
     fireEvent.click(inviteBtn);
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Invite Trusted Family Member \(Demonstration\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Invite Family Member/i)).toBeInTheDocument();
 
     const closeBtns = screen.getAllByRole('button', { name: /Close/i });
     fireEvent.click(closeBtns[0]);
 
-    expect(
-      screen.queryByText(/Invite Trusted Family Member \(Demonstration\)/i)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Invite Family Member/i)).not.toBeInTheDocument();
   });
 
   it('9. toggles language in the AI Explanation Preview between English and Nepali', () => {
@@ -211,10 +209,10 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
     fireEvent.click(clearBtn);
     expect(searchInput.value).toBe('');
 
-    // Open row menu and click Download Demo PDF — uses inline toast, never window.alert
+    // Open row menu and click Download PDF — uses inline toast, never window.alert
     const optionsBtn = screen.getByRole('button', { name: /Options for Blood Test Report/i });
     fireEvent.click(optionsBtn);
-    fireEvent.click(screen.getByRole('button', { name: /Download Demo PDF/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download PDF/i }));
     expect(alertSpy).not.toHaveBeenCalled();
     expect(screen.getByRole('status')).toHaveTextContent(/Blood Test Report/i);
 

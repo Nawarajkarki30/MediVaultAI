@@ -1,203 +1,274 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, MoreVertical, Activity, FileCheck, FileSpreadsheet } from 'lucide-react';
-import { VaultDocument, VaultProcessingStatus } from '../../types/vault';
+import {
+  FileText,
+  ScanLine,
+  ClipboardList,
+  Stethoscope,
+  FileCheck2,
+  MoreHorizontal,
+  ChevronRight,
+} from 'lucide-react';
+import {
+  VaultDocument,
+  VaultCategory,
+  VaultProcessingStatus,
+  VaultSortOption,
+} from '../../types/vault';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
 interface DocumentListProps {
   documents: VaultDocument[];
   language: DashboardLanguage;
+  sortBy?: VaultSortOption;
   onOpenActionMenu: (doc: VaultDocument) => void;
+}
+
+interface DocumentMonthGroup {
+  key: string;
+  label: string;
+  items: VaultDocument[];
 }
 
 export const DocumentList: React.FC<DocumentListProps> = ({
   documents,
   language,
+  sortBy = 'newest',
   onOpenActionMenu,
 }) => {
   const navigate = useNavigate();
   const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
 
-  const getStatusBadge = (status: VaultProcessingStatus) => {
+  const getCategoryIcon = (category: VaultCategory) => {
+    switch (category) {
+      case 'imaging-reports':
+        return ScanLine;
+      case 'prescriptions':
+        return ClipboardList;
+      case 'consultation-notes':
+        return Stethoscope;
+      case 'discharge-summaries':
+        return FileCheck2;
+      default:
+        return FileText;
+    }
+  };
+
+  // Group chronologically into calm human time-buckets so everyday users never face a 12-row spreadsheet wall
+  const groups = useMemo<DocumentMonthGroup[]>(() => {
+    if (sortBy === 'name-asc') {
+      return [
+        {
+          key: 'alphabetical',
+          label: isEn ? 'Alphabetical (A – Z)' : 'वर्णानुक्रम अनुसार',
+          items: documents,
+        },
+      ];
+    }
+
+    const buckets = new Map<string, DocumentMonthGroup>();
+
+    documents.forEach((doc) => {
+      const [yearStr, monthStr] = (doc.documentDate || '').split('-');
+      const year = Number(yearStr) || 2026;
+      const month = Number(monthStr) || 1;
+
+      let key = `${year}-${String(month).padStart(2, '0')}`;
+      let label = '';
+
+      if (year === 2026 && month === 10) {
+        label = isEn ? 'October 2026' : 'अक्टोबर २०२६';
+      } else if (year === 2026 && month === 9) {
+        label = isEn ? 'September 2026' : 'सेप्टेम्बर २०२६';
+      } else if (year === 2026 && month < 9 && sortBy !== 'oldest') {
+        key = '2026-earlier';
+        label = isEn ? 'Earlier in 2026' : '२०२६ को सुरुमा';
+      } else {
+        const dt = new Date(year, Math.max(0, month - 1), 1);
+        label = dt.toLocaleDateString(isEn ? 'en-US' : 'ne-NP', {
+          month: 'long',
+          year: 'numeric',
+        });
+      }
+
+      const existing = buckets.get(key);
+      if (existing) {
+        existing.items.push(doc);
+      } else {
+        buckets.set(key, { key, label, items: [doc] });
+      }
+    });
+
+    return Array.from(buckets.values());
+  }, [documents, sortBy, isEn]);
+
+  const renderDesktopStatus = (status: VaultProcessingStatus) => {
     switch (status) {
       case 'reviewed':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-            {t.statusReviewed}
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#24322B] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#077A45] shrink-0" aria-hidden="true" />
+            <span>{t.statusReviewed}</span>
           </span>
         );
       case 'pending-review':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            {t.statusPendingReview}
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#855410] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C9851A] shrink-0" aria-hidden="true" />
+            <span>{t.statusPendingReview}</span>
           </span>
         );
       case 'uploaded':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-            {t.statusUploaded}
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C6B72] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8D9BA2] shrink-0" aria-hidden="true" />
+            <span>{t.statusUploaded}</span>
           </span>
         );
       case 'not-available':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-            {t.statusNotAvailable}
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#76848B] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#BAC4C9] shrink-0" aria-hidden="true" />
+            <span>{t.statusNotAvailable}</span>
           </span>
         );
     }
   };
 
-  const getIcon = (doc: VaultDocument) => {
-    if (doc.category === 'prescriptions') {
-      return (
-        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
-          <Activity className="w-4 h-4" />
-        </div>
-      );
-    }
-    if (doc.category === 'lab-reports') {
-      return (
-        <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
-          <FileSpreadsheet className="w-4 h-4" />
-        </div>
-      );
-    }
-    if (doc.category === 'imaging-reports') {
-      return (
-        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
-          <FileCheck className="w-4 h-4" />
-        </div>
-      );
-    }
-    return (
-      <div className="w-9 h-9 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center shrink-0 border border-blue-100">
-        <FileText className="w-4 h-4" />
-      </div>
-    );
-  };
-
   return (
-    <div className="bg-white rounded-3xl border border-brand-border shadow-subtle overflow-hidden">
-      {/* Desktop Table View */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
-              <th scope="col" className="py-3 px-6">
-                {t.thDocumentName}
-              </th>
-              <th scope="col" className="py-3 px-4">
-                {t.thCategory}
-              </th>
-              <th scope="col" className="py-3 px-4">
-                {t.documentDate}
-              </th>
-              <th scope="col" className="py-3 px-4">
-                {t.thStatus}
-              </th>
-              <th scope="col" className="py-3 px-4">
-                {t.fileType}
-              </th>
-              <th scope="col" className="py-3 px-6 text-right">
-                {t.thAction}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 text-xs">
-            {documents.map((doc) => {
-              const categoryLabel = language === 'en' ? doc.categoryLabelEn : doc.categoryLabelNe;
+    /* Signature Login & v8 Dashboard Double-Bezel Stationery Frame */
+    <div className="rounded-[22px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1.5">
+      <div className="bg-white rounded-[17px] border border-[#E6ECE7] overflow-hidden shadow-[0_1px_2px_rgba(14,38,24,0.03)]">
+        {/* Desktop Column Header Bar */}
+        <div className="hidden md:grid md:grid-cols-[minmax(0,2.3fr)_minmax(0,1.15fr)_116px_148px_86px_40px] items-center gap-3 border-b border-[#EEF1ED] bg-[#FAFBF9] px-5 py-2.5 text-[11.5px] font-medium text-[#6C7A80]">
+          <span>{t.thDocumentName}</span>
+          <span>{t.thCategory}</span>
+          <span>{t.documentDate}</span>
+          <span>{t.thStatus}</span>
+          <span className="text-right">{t.fileType}</span>
+          <span className="sr-only">{t.thAction}</span>
+        </div>
 
-              return (
-                <tr
-                  key={doc.id}
-                  onClick={() => navigate(`/patient/vault/${doc.id}`)}
-                  className="hover:bg-slate-50/70 transition-colors cursor-pointer group"
-                >
-                  {/* Title & Facility */}
-                  <td className="py-3.5 px-6">
-                    <div className="flex items-center gap-3">
-                      {getIcon(doc)}
-                      <div className="min-w-0">
-                        <span className="font-bold text-navy-950 block truncate group-hover:text-brand-600 transition-colors">
-                          {doc.title}
-                        </span>
-                        <span className="text-[11px] text-slate-400 block truncate">
-                          {doc.facility}
-                        </span>
+        {/* Time-Grouped Document Sections */}
+        <div className="divide-y divide-[#EEF1ED]">
+          {groups.map((group) => (
+            <section key={group.key} aria-label={group.label}>
+              {/* Calm Matte Month Group Divider */}
+              <div className="px-4 sm:px-5 py-1.5 bg-[#F7F8F5] border-b border-[#EEF1ED] flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-[#5C6B72] tracking-wide">
+                  {group.label}
+                </span>
+                <span className="text-[11px] text-[#8B989F] tabular-nums">
+                  {group.items.length}{' '}
+                  {isEn
+                    ? group.items.length === 1
+                      ? 'record'
+                      : 'records'
+                    : 'कागजात'}
+                </span>
+              </div>
+
+              <div role="list" className="divide-y divide-[#F1F3EF]">
+                {group.items.map((doc) => {
+                  const categoryLabel = isEn ? doc.categoryLabelEn : doc.categoryLabelNe;
+                  const RowIcon = getCategoryIcon(doc.category);
+                  const shortDate = doc.documentDateDisplay.replace(/,\s*\d{4}$/, '');
+                  const needsCheck = doc.status === 'pending-review';
+
+                  return (
+                    <div
+                      key={doc.id}
+                      role="listitem"
+                      onClick={() => navigate(`/patient/vault/${doc.id}`)}
+                      className="group flex items-center justify-between md:grid md:grid-cols-[minmax(0,2.3fr)_minmax(0,1.15fr)_116px_148px_86px_40px] gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-3 hover:bg-[#FAFBF9] transition-colors cursor-pointer min-h-[60px]"
+                    >
+                      {/* Primary Human Identity ( strictly 2 lines on mobile — zero file-size noise! ) */}
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div
+                          aria-hidden="true"
+                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F5F7F4] border border-[#E6EAE4] flex items-center justify-center text-[#075D30] shrink-0"
+                        >
+                          <RowIcon className="w-4 h-4 stroke-[1.75]" />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/patient/vault/${doc.id}`);
+                              }}
+                              className="font-semibold text-[13.5px] text-[#1E2629] truncate text-left group-hover:text-[#075D30] transition-colors focus:outline-none focus-visible:underline"
+                            >
+                              {doc.title}
+                            </button>
+                            {needsCheck && (
+                              <span
+                                className="md:hidden w-1.5 h-1.5 rounded-full bg-[#C9851A] shrink-0"
+                                title={t.statusPendingReview}
+                              />
+                            )}
+                          </div>
+
+                          {/* Line 2: Clinic · Short Date (Mobile) / Clinic only (Desktop where Date has its own column) */}
+                          <p className="text-[11.5px] sm:text-xs text-[#64737A] mt-0.5 truncate tabular-nums">
+                            <span>{doc.facility}</span>
+                            <span className="md:hidden">
+                              <span aria-hidden="true" className="mx-1 text-[#BCC7C0]">
+                                ·
+                              </span>
+                              <span>{shortDate}</span>
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Desktop Category */}
+                      <div className="hidden md:block text-xs text-[#53616A] truncate">
+                        {categoryLabel}
+                      </div>
+
+                      {/* Desktop Date */}
+                      <div className="hidden md:block text-xs text-[#53616A] tabular-nums whitespace-nowrap">
+                        {doc.documentDateDisplay}
+                      </div>
+
+                      {/* Desktop Status */}
+                      <div className="hidden md:block">{renderDesktopStatus(doc.status)}</div>
+
+                      {/* Desktop Quiet Format */}
+                      <div className="hidden md:block text-xs text-[#75848B] font-mono text-right whitespace-nowrap">
+                        {doc.fileType}
+                      </div>
+
+                      {/* Trailing Mobile Chevron + Options Menu */}
+                      <div className="flex items-center justify-end gap-0.5 shrink-0">
+                        <ChevronRight
+                          className="w-4 h-4 text-[#A4B1AA] md:hidden"
+                          aria-hidden="true"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenActionMenu(doc);
+                          }}
+                          aria-label={`Options for ${doc.title}`}
+                          className="p-1.5 rounded-lg text-[#88969D] hover:text-[#1E2629] hover:bg-[#EFF2EE] transition-colors min-h-[34px] min-w-[34px] inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30"
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
-                  </td>
-
-                  {/* Category */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-600">{categoryLabel}</td>
-
-                  {/* Document Date */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-500">
-                    {doc.documentDateDisplay}
-                  </td>
-
-                  {/* Status */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">{getStatusBadge(doc.status)}</td>
-
-                  {/* File Info */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-400 font-medium">
-                    {doc.fileSize} • {doc.fileType}
-                  </td>
-
-                  {/* Actions */}
-                  <td className="py-3.5 px-6 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenActionMenu(doc);
-                      }}
-                      aria-label={`Options for ${doc.title}`}
-                      className="p-1.5 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 transition-colors min-h-[36px] min-w-[36px] inline-flex items-center justify-center"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile List View (< md) */}
-      <div className="block md:hidden divide-y divide-slate-100">
-        {documents.map((doc) => (
-          <div
-            key={doc.id}
-            onClick={() => navigate(`/patient/vault/${doc.id}`)}
-            className="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              {getIcon(doc)}
-              <div className="min-w-0 space-y-0.5">
-                <span className="font-bold text-xs text-navy-950 block truncate">{doc.title}</span>
-                <span className="text-[11px] text-slate-400 block truncate">
-                  {doc.facility} • {doc.documentDateDisplay}
-                </span>
-                <div className="pt-0.5">{getStatusBadge(doc.status)}</div>
+                  );
+                })}
               </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenActionMenu(doc);
-              }}
-              aria-label={`Options for ${doc.title}`}
-              className="p-2 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 shrink-0 min-h-[40px] min-w-[40px] flex items-center justify-center"
-            >
-              <MoreVertical className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

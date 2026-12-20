@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, SlidersHorizontal, LayoutGrid, List, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, LayoutGrid, List, RotateCcw, X } from 'lucide-react';
 import {
   VaultCategory,
   VaultFileType,
@@ -43,52 +43,142 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
   onOpenMobileFilters,
 }) => {
   const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
 
-  const categoryChips: { id: VaultCategory; label: string; count: number }[] = [
-    { id: 'all', label: t.filterAll, count: categoryCounts.all },
-    { id: 'lab-reports', label: t.catLabReports, count: categoryCounts['lab-reports'] },
-    { id: 'prescriptions', label: t.catPrescriptions, count: categoryCounts.prescriptions },
-    { id: 'imaging-reports', label: t.catImaging, count: categoryCounts['imaging-reports'] },
+  const categoryTabs: {
+    id: VaultCategory;
+    fullLabel: string;
+    shortLabel: string;
+    count: number;
+  }[] = [
+    { id: 'all', fullLabel: t.filterAll, shortLabel: t.filterAll, count: categoryCounts.all },
+    {
+      id: 'lab-reports',
+      fullLabel: t.catLabReports,
+      shortLabel: isEn ? 'Lab Reports' : t.catLabReports,
+      count: categoryCounts['lab-reports'],
+    },
+    {
+      id: 'prescriptions',
+      fullLabel: t.catPrescriptions,
+      shortLabel: t.catPrescriptions,
+      count: categoryCounts.prescriptions,
+    },
+    {
+      id: 'imaging-reports',
+      fullLabel: t.catImaging,
+      shortLabel: isEn ? 'Imaging' : t.catImaging,
+      count: categoryCounts['imaging-reports'],
+    },
     {
       id: 'discharge-summaries',
-      label: t.catDischarge,
+      fullLabel: t.catDischarge,
+      shortLabel: isEn ? 'Discharge' : t.catDischarge,
       count: categoryCounts['discharge-summaries'],
     },
     {
       id: 'consultation-notes',
-      label: t.catConsultation,
+      fullLabel: t.catConsultation,
+      shortLabel: isEn ? 'Consultations' : t.catConsultation,
       count: categoryCounts['consultation-notes'],
     },
-    { id: 'other', label: t.catOther, count: categoryCounts.other },
+    {
+      id: 'other',
+      fullLabel: t.catOther,
+      shortLabel: isEn ? 'Other' : t.catOther,
+      count: categoryCounts.other,
+    },
   ];
 
+  const ghostSelectClasses =
+    'px-2.5 h-9 rounded-lg bg-transparent hover:bg-[#EFEFE9] border border-transparent hover:border-[#DFE4DE] text-xs font-medium text-[#4C5B61] focus:bg-white focus:outline-none focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-colors cursor-pointer';
+
+  const searchPlaceholder = isEn
+    ? 'Search test or clinic...'
+    : 'परीक्षण वा क्लिनिक खोज्नुहोस्...';
+
   return (
-    <div className="space-y-4">
-      {/* Primary Filter Toolbar Row */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Search Bar */}
-        <div className="relative flex-1 max-w-xl">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
-          </div>
+    <div className="space-y-3">
+      {/* 1. Primary Find-Anything Row (ONE Single Compact Row on Mobile & Desktop) */}
+      <div className="flex items-center justify-between gap-2">
+        {/* Human-Friendly Search Input */}
+        <div className="relative flex-1 md:max-w-sm">
+          <Search
+            className="w-4 h-4 text-[#7C8A90] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={filters.searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t.searchVaultPlaceholder}
+            placeholder={searchPlaceholder}
             aria-label="Search documents in Health Vault"
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm text-navy-950 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-brand-500 shadow-2xs transition-all"
+            className="w-full pl-9 pr-8 h-9 sm:h-10 rounded-xl bg-white border border-[#E2E6E1] text-[13px] text-[#1E2629] placeholder:text-[#849298] focus:outline-none focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-colors"
           />
+          {filters.searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label={isEn ? 'Clear search' : 'खोजी हटाउनुहोस्'}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#6C7A80] hover:text-[#1E2629] hover:bg-[#F1F3EF] flex items-center justify-center"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
-        {/* Desktop Controls (Dropdowns + View Mode Toggle) */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          {/* File Type Filter */}
+        {/* Mobile Compact Filter Icon + List/Grid Toggle (Saves an Entire Vertical Row!) */}
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenMobileFilters}
+            aria-label={t.filterPanelTitle}
+            className={`relative h-9 px-2.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              isFiltered
+                ? 'bg-[#EBF4EE] border-[#CBE0D2] text-[#075D30]'
+                : 'bg-white border-[#E2E6E1] text-[#39464C] hover:bg-[#F5F7F4]'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden min-[430px]:inline">
+              {isEn ? 'Filter' : 'फिल्टर'}
+            </span>
+            {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-[#075D30]" />}
+          </button>
+
+          <div className="flex items-center bg-[#EFEFE9] p-0.5 rounded-xl border border-[#E2E6E1] h-9">
+            <button
+              type="button"
+              onClick={() => onViewModeChange('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+              className={`px-2 h-full rounded-[9px] flex items-center justify-center transition-all ${
+                viewMode === 'list' ? 'bg-white text-[#1E2629] shadow-sm' : 'text-[#6D7C83]'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              className={`px-2 h-full rounded-[9px] flex items-center justify-center transition-all ${
+                viewMode === 'grid' ? 'bg-white text-[#1E2629] shadow-sm' : 'text-[#6D7C83]'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Quiet Secondary Filter Controls */}
+        <div className="hidden md:flex items-center gap-1 shrink-0">
           <select
             value={filters.fileType}
             onChange={(e) => onFileTypeChange(e.target.value as VaultFileType)}
             aria-label={t.allFileTypes}
-            className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-brand-500 shadow-2xs"
+            className={ghostSelectClasses}
           >
             <option value="all">{t.allFileTypes}</option>
             <option value="PDF">PDF</option>
@@ -96,12 +186,11 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
             <option value="PNG">PNG</option>
           </select>
 
-          {/* Processing Status Filter */}
           <select
             value={filters.status}
             onChange={(e) => onStatusChange(e.target.value as VaultProcessingStatus | 'all')}
             aria-label={t.allStatus}
-            className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-brand-500 shadow-2xs"
+            className={ghostSelectClasses}
           >
             <option value="all">{t.allStatus}</option>
             <option value="uploaded">{t.statusUploaded}</option>
@@ -110,12 +199,11 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
             <option value="not-available">{t.statusNotAvailable}</option>
           </select>
 
-          {/* Sort By Dropdown */}
           <select
             value={filters.sortBy}
             onChange={(e) => onSortChange(e.target.value as VaultSortOption)}
             aria-label="Sort options"
-            className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-brand-500 shadow-2xs"
+            className={ghostSelectClasses}
           >
             <option value="newest">{t.sortNewest}</option>
             <option value="oldest">{t.sortOldest}</option>
@@ -123,115 +211,86 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
             <option value="recently-added">{t.sortRecentlyAdded}</option>
           </select>
 
-          {/* View Mode Toggle (Grid / List) */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-            <button
-              type="button"
-              onClick={() => onViewModeChange('grid')}
-              aria-label="Grid view"
-              aria-pressed={viewMode === 'grid'}
-              className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-brand-500 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-navy-950'
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span className="hidden lg:inline">{t.viewGrid}</span>
-            </button>
+          <div className="w-px h-4 bg-[#E2E6E1] mx-1" aria-hidden="true" />
 
+          <div className="flex items-center bg-[#EFEFE9] p-0.5 rounded-xl border border-[#E2E6E1]">
             <button
               type="button"
               onClick={() => onViewModeChange('list')}
               aria-label="List view"
               aria-pressed={viewMode === 'list'}
-              className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+              title={t.viewList}
+              className={`p-1.5 rounded-[9px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 ${
                 viewMode === 'list'
-                  ? 'bg-brand-500 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-navy-950'
+                  ? 'bg-white text-[#1E2629] shadow-sm'
+                  : 'text-[#6D7C83] hover:text-[#1E2629]'
               }`}
             >
-              <List className="w-4 h-4" />
-              <span className="hidden lg:inline">{t.viewList}</span>
+              <List className="w-4 h-4" aria-hidden="true" />
             </button>
-          </div>
-        </div>
 
-        {/* Mobile Filter Button */}
-        <div className="flex md:hidden items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onOpenMobileFilters}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs min-h-[40px]"
-          >
-            <SlidersHorizontal className="w-4 h-4 text-brand-500" />
-            <span>{t.filterPanelTitle}</span>
-            {isFiltered && <span className="w-2 h-2 rounded-full bg-brand-500" />}
-          </button>
-
-          {/* Mobile Grid/List toggle */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button
               type="button"
               onClick={() => onViewModeChange('grid')}
               aria-label="Grid view"
-              className={`p-2 rounded-lg text-xs transition-colors ${
-                viewMode === 'grid' ? 'bg-brand-500 text-white shadow-2xs' : 'text-slate-600'
+              aria-pressed={viewMode === 'grid'}
+              title={t.viewGrid}
+              className={`p-1.5 rounded-[9px] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 ${
+                viewMode === 'grid'
+                  ? 'bg-white text-[#1E2629] shadow-sm'
+                  : 'text-[#6D7C83] hover:text-[#1E2629]'
               }`}
             >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange('list')}
-              aria-label="List view"
-              className={`p-2 rounded-lg text-xs transition-colors ${
-                viewMode === 'list' ? 'bg-brand-500 text-white shadow-2xs' : 'text-slate-600'
-              }`}
-            >
-              <List className="w-4 h-4" />
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Category Filter Chips Row (Horizontally scrollable with counts) */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200/60 pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full no-scrollbar">
-          {categoryChips.map((chip) => {
-            const isActive = filters.category === chip.id;
+      {/* 2. Friendly Category Filter Tabs */}
+      <div className="border-b border-[#E5E9E4] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar -mb-px">
+          {categoryTabs.map((tab) => {
+            const isActive = filters.category === tab.id;
             return (
               <button
-                key={chip.id}
+                key={tab.id}
                 type="button"
-                onClick={() => onCategoryChange(chip.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 min-h-[36px] flex items-center gap-1.5 ${
+                aria-label={`${tab.fullLabel} ${tab.count}`}
+                onClick={() => onCategoryChange(tab.id)}
+                className={`relative pb-2.5 pt-0.5 text-xs sm:text-[13px] transition-colors shrink-0 flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus-visible:text-[#075D30] ${
                   isActive
-                    ? 'bg-brand-500 text-white shadow-2xs'
-                    : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 hover:text-navy-950'
-                } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+                    ? 'text-[#1E2629] font-semibold'
+                    : 'text-[#64737A] hover:text-[#1E2629] font-medium'
+                }`}
               >
-                <span>{chip.label}</span>
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.fullLabel}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                  className={`text-[11px] tabular-nums ${
+                    isActive ? 'text-[#075D30] font-semibold' : 'text-[#95A29B]'
                   }`}
                 >
-                  {chip.count}
+                  {tab.count}
                 </span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#075D30] rounded-full"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Clear Filter Action */}
         {isFiltered && (
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex items-center gap-1.5 text-xs text-brand-600 hover:text-brand-700 font-semibold px-2 py-1 rounded-lg hover:bg-brand-50 transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-xs text-[#075D30] hover:underline font-medium pb-2 shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
             <span className="hidden sm:inline">{t.clearFilters}</span>
           </button>
         )}

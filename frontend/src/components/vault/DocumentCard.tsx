@@ -1,13 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  FileText,
-  Calendar,
-  MoreVertical,
-  Activity,
-  FileCheck,
-  FileSpreadsheet,
-} from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { VaultDocument, VaultProcessingStatus } from '../../types/vault';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
@@ -26,95 +19,97 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const navigate = useNavigate();
   const t = TRANSLATIONS[language];
 
-  const getStatusBadge = (status: VaultProcessingStatus) => {
+  const renderStatusDot = (status: VaultProcessingStatus) => {
     switch (status) {
       case 'reviewed':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-            {t.statusReviewed}
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#24322B] truncate">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#077A45] shrink-0" aria-hidden="true" />
+            <span className="truncate">{t.statusReviewed}</span>
           </span>
         );
       case 'pending-review':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-            {t.statusPendingReview}
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#7A5114] truncate">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C7831B] shrink-0" aria-hidden="true" />
+            <span className="truncate">{t.statusPendingReview}</span>
           </span>
         );
       case 'uploaded':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-            {t.statusUploaded}
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#53616A] truncate">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8D9BA2] shrink-0" aria-hidden="true" />
+            <span className="truncate">{t.statusUploaded}</span>
           </span>
         );
       case 'not-available':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-            {t.statusNotAvailable}
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#76848B] truncate">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#BAC4C9] shrink-0" aria-hidden="true" />
+            <span className="truncate">{t.statusNotAvailable}</span>
           </span>
         );
     }
   };
 
-  const getThumbnailVisual = () => {
+  /* Tactile Miniature Paper-Sheet Preview Stage (Zero Cartoon Icons or Black Boxes) */
+  const renderMiniPaperPreview = () => {
     if (document.previewType === 'imaging') {
-      if (document.id === 'doc-02') {
-        // Chest X-Ray thumbnail
-        return (
-          <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-            <svg viewBox="0 0 48 48" className="w-10 h-10 opacity-80" aria-hidden="true">
-              <path d="M24 6 C 14 16, 12 36, 16 42" stroke="#94A3B8" strokeWidth="2" fill="none" />
-              <path d="M24 6 C 34 16, 36 36, 32 42" stroke="#94A3B8" strokeWidth="2" fill="none" />
-              <path
-                d="M18 16 H30 M16 22 H32 M15 28 H33 M16 34 H32"
-                stroke="#CBD5E1"
-                strokeWidth="1.5"
-                strokeDasharray="2 2"
-              />
-            </svg>
-          </div>
-        );
-      }
-      // MRI Brain scan thumbnail
       return (
-        <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-          <svg viewBox="0 0 48 48" className="w-10 h-10 opacity-80" aria-hidden="true">
-            <circle cx="24" cy="24" r="16" stroke="#60A5FA" strokeWidth="1.5" fill="none" />
-            <path
-              d="M16 24 Q 24 14 32 24 Q 24 34 16 24"
-              stroke="#93C5FD"
-              strokeWidth="1.5"
-              fill="none"
-            />
-          </svg>
+        <div className="w-[74%] h-[88%] bg-white rounded-t-md border border-b-0 border-[#DCE3DE] shadow-[0_-2px_8px_rgba(20,36,26,0.04)] p-2 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between">
+            <span className="h-1 w-10 rounded-full bg-[#CBD5CF]" />
+            <span className="text-[7px] font-semibold uppercase tracking-wider text-[#7A8990]">
+              SCAN
+            </span>
+          </div>
+          <div className="flex-1 rounded-[4px] bg-[#E8ECEA] border border-[#D8DFDB] flex items-center justify-center">
+            <div className="w-8 h-6 rounded-full border border-[#96A59E]/70 flex items-center justify-center">
+              <div className="w-3.5 h-3.5 rounded-full border border-[#96A59E]/50" />
+            </div>
+          </div>
         </div>
       );
     }
 
-    if (document.fileType === 'PDF') {
-      if (document.category === 'prescriptions') {
-        return (
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs">
-            <Activity className="w-6 h-6" />
-          </div>
-        );
-      }
-      if (document.category === 'lab-reports') {
-        return (
-          <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
-            <FileSpreadsheet className="w-6 h-6" />
-          </div>
-        );
-      }
+    if (document.previewType === 'prescription') {
       return (
-        <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-brand-600 flex items-center justify-center shrink-0 shadow-2xs">
-          <FileText className="w-6 h-6" />
+        <div className="w-[74%] h-[88%] bg-white rounded-t-md border border-b-0 border-[#DCE3DE] shadow-[0_-2px_8px_rgba(20,36,26,0.04)] p-2.5 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between border-b border-[#EAF0EC] pb-1">
+            <span className="text-[10px] font-serif font-bold text-[#075D30] leading-none">Rx</span>
+            <span className="h-1 w-9 rounded-full bg-[#D8E1DC]" />
+          </div>
+          <div className="space-y-1 pt-0.5">
+            <span className="block h-1.5 w-4/5 rounded-full bg-[#D5DFD9]" />
+            <span className="block h-1 w-3/5 rounded-full bg-[#E8EEEA]" />
+            <span className="block h-1.5 w-3/4 rounded-full bg-[#D5DFD9] mt-1.5" />
+            <span className="block h-1 w-1/2 rounded-full bg-[#E8EEEA]" />
+          </div>
         </div>
       );
     }
 
+    // Lab report / structured clinical document sheet
     return (
-      <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center shrink-0 shadow-2xs">
-        <FileCheck className="w-6 h-6" />
+      <div className="w-[74%] h-[88%] bg-white rounded-t-md border border-b-0 border-[#DCE3DE] shadow-[0_-2px_8px_rgba(20,36,26,0.04)] p-2.5 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between border-b border-[#075D30]/35 pb-1">
+          <span className="h-1.5 w-12 rounded-full bg-[#BAC8C0]" />
+          <span className="h-1 w-6 rounded-full bg-[#DCE4DF]" />
+        </div>
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="h-1 w-14 rounded-full bg-[#D7E0DA]" />
+            <span className="h-1 w-5 rounded-full bg-[#077A45]/45" />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="h-1 w-12 rounded-full bg-[#E3EAE6]" />
+            <span className="h-1 w-6 rounded-full bg-[#077A45]/45" />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="h-1 w-16 rounded-full bg-[#D7E0DA]" />
+            <span className="h-1 w-4 rounded-full bg-[#C7831B]/55" />
+          </div>
+        </div>
       </div>
     );
   };
@@ -126,7 +121,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="group relative bg-white rounded-3xl border border-brand-border hover:border-brand-300 p-5 shadow-subtle hover:shadow-card transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-4 focus-within:ring-2 focus-within:ring-brand-500"
+      className="group relative bg-white rounded-xl border border-[#E4EAE6] hover:border-[#BFD2C6] hover:shadow-[0_10px_24px_-14px_rgba(14,38,24,0.12)] transition-all duration-200 cursor-pointer overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#076839]/40"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -137,45 +132,44 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
       }}
       aria-label={`View ${document.title}`}
     >
-      {/* Top Header: Thumbnail + Status + Actions */}
-      <div className="flex items-start justify-between gap-3">
-        {getThumbnailVisual()}
-
-        <div className="flex items-center gap-1.5 ml-auto">
-          {getStatusBadge(document.status)}
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenActionMenu(document);
-            }}
-            aria-label={`Options for ${document.title}`}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-navy-950 hover:bg-slate-100 transition-colors focus:outline-hidden focus:ring-2 focus:ring-brand-500 min-h-[36px] min-w-[36px] flex items-center justify-center"
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Middle: Title & Facility */}
-      <div className="space-y-1">
-        <h3 className="text-sm font-bold text-navy-950 group-hover:text-brand-600 transition-colors line-clamp-1">
-          {document.title}
-        </h3>
-        <p className="text-xs text-slate-400 line-clamp-1">{document.facility}</p>
-      </div>
-
-      {/* Bottom Row: Date & File Info */}
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-        <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span>{document.documentDateDisplay}</span>
-        </div>
-
-        <span className="font-semibold text-slate-400">
-          {document.fileSize} • {document.fileType}
+      {/* Upper Tactile Paper-Sheet Preview Stage */}
+      <div className="relative h-28 bg-[#F2F4F1] border-b border-[#E9EFEA] pt-3.5 px-3 flex items-end justify-center overflow-hidden">
+        {/* Subtle Corner File Type Label */}
+        <span className="absolute top-2.5 left-2.5 text-[9.5px] font-semibold tracking-wider uppercase px-1.5 py-0.5 rounded bg-white/90 text-[#53616A] border border-[#E2E8E3]">
+          {document.fileType}
         </span>
+
+        {/* Action Menu Trigger */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenActionMenu(document);
+          }}
+          aria-label={`Options for ${document.title}`}
+          className="absolute top-2 right-2 p-1.5 rounded-lg text-[#6E7D84] hover:text-[#1D2427] bg-white/80 hover:bg-white border border-transparent hover:border-[#DDE5DF] transition-colors min-h-[30px] min-w-[30px] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#076839]/40"
+        >
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
+
+        {renderMiniPaperPreview()}
+      </div>
+
+      {/* Lower Quiet Metadata Area */}
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
+        <div className="space-y-0.5">
+          <h3 className="text-[13.5px] font-semibold text-[#1D2427] group-hover:text-[#075D30] transition-colors line-clamp-1">
+            {document.title}
+          </h3>
+          <p className="text-[12px] text-[#73828A] line-clamp-1">{document.facility}</p>
+        </div>
+
+        <div className="pt-2 border-t border-[#EFF3F0] flex items-center justify-between gap-2">
+          {renderStatusDot(document.status)}
+          <span className="text-[11px] text-[#839198] tabular-nums shrink-0">
+            {document.documentDateDisplay}
+          </span>
+        </div>
       </div>
     </div>
   );

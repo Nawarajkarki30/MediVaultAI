@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Download, MoreVertical, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  Share2,
+  MoreHorizontal,
+  FileSearch,
+  CheckCircle2,
+} from 'lucide-react';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { DocumentPreview } from '../../components/vault/DocumentPreview';
@@ -21,12 +29,11 @@ export const PatientDocumentDetailPage: React.FC = () => {
   const dashboard = useDashboardData();
   const { language, comingSoonFeature, setComingSoonFeature } = dashboard;
   const t = TRANSLATIONS[language];
+  const isEn = language === 'en';
 
-  // Initialize or find document
   const initialDoc = DEMO_VAULT_DOCUMENTS.find((d) => d.id === documentId) || null;
   const [document, setDocument] = useState<VaultDocument | null>(initialDoc);
 
-  // Modals state
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const [isEditTitleOpen, setIsEditTitleOpen] = useState(false);
   const [isChangeCatOpen, setIsChangeCatOpen] = useState(false);
@@ -39,7 +46,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
   };
 
   useEffect(() => {
-    // If not found in demo data, check if it exists in API
     if (!initialDoc && documentId) {
       vaultApi
         .listDocuments()
@@ -71,7 +77,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
               category: 'lab-reports',
               categoryLabelEn: found.category.replace(/_/g, ' '),
               categoryLabelNe: found.category,
-              facility: 'Personal Health Vault (Encrypted)',
+              facility: 'Personal Health Vault',
               documentDate: dateStr,
               documentDateDisplay: dateDisplay,
               addedDate: found.createdAt.split('T')[0],
@@ -91,14 +97,14 @@ export const PatientDocumentDetailPage: React.FC = () => {
   if (!document) {
     return (
       <DashboardLayout dashboard={dashboard}>
-        <div className="bg-white rounded-3xl border border-brand-border p-12 text-center space-y-4 shadow-subtle">
-          <h2 className="text-lg font-bold text-navy-950">Document Not Found</h2>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            The requested medical document could not be located in this demonstration vault.
+        <div className="bg-white rounded-2xl border border-[#E5E9E4] p-10 text-center space-y-3">
+          <h2 className="text-lg font-bold text-[#1E2629]">Document Not Found</h2>
+          <p className="text-xs text-[#64737B] max-w-sm mx-auto leading-relaxed">
+            The requested medical document could not be found in your health vault.
           </p>
           <Link
             to="/patient/vault"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t.backToVault}</span>
@@ -107,6 +113,42 @@ export const PatientDocumentDetailPage: React.FC = () => {
       </DashboardLayout>
     );
   }
+
+  const categoryLabel = isEn ? document.categoryLabelEn : document.categoryLabelNe;
+  const summary = isEn ? document.summaryEn : document.summaryNe;
+
+  const renderStatusBadge = () => {
+    switch (document.status) {
+      case 'reviewed':
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#24322B]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#077A45]" aria-hidden="true" />
+            <span>{t.statusReviewed}</span>
+          </span>
+        );
+      case 'pending-review':
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#855410]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C9851A]" aria-hidden="true" />
+            <span>{t.statusPendingReview}</span>
+          </span>
+        );
+      case 'uploaded':
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C6B72]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8D9BA2]" aria-hidden="true" />
+            <span>{t.statusUploaded}</span>
+          </span>
+        );
+      case 'not-available':
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#76848B]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#BAC4C9]" aria-hidden="true" />
+            <span>{t.statusNotAvailable}</span>
+          </span>
+        );
+    }
+  };
 
   const handleDownload = async () => {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -118,7 +160,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
           document.id,
           `${document.title.replace(/\s+/g, '_')}.${document.fileType.toLowerCase()}`
         );
-        showToast('Document downloaded securely!');
+        showToast(isEn ? 'Document downloaded securely.' : 'कागजात सुरक्षित रूपमा डाउनलोड भयो।');
         return;
       } catch (err) {
         showToast((err as Error).message);
@@ -126,16 +168,15 @@ export const PatientDocumentDetailPage: React.FC = () => {
       }
     }
 
-    // Fallback for demonstration records
     const element = window.document.createElement('a');
-    const fileContent = `MEDIVAULT AI — SYNTHETIC DEMO MEDICAL REPORT\n\nTitle: ${document.title}\nFacility: ${document.facility}\nDate: ${document.documentDateDisplay}\nCategory: ${document.categoryLabelEn}\nStatus: ${document.status}\n\nClinical Summary (Demo):\n${document.summaryEn || 'Clinical verification will activate in Phase 2D.'}\n\nNotes:\n${document.notes || 'None'}\n\n[DISCLAIMER: Fictional demonstration data. Not real medical records.]`;
+    const fileContent = `MEDIVAULT AI — MEDICAL DOCUMENT RECORD\n\nTitle: ${document.title}\nFacility: ${document.facility}\nDate: ${document.documentDateDisplay}\nCategory: ${document.categoryLabelEn}\nStatus: ${document.status}\n\nSummary:\n${document.summaryEn || 'Stored privately in your encrypted MediVault.'}\n\nNotes:\n${document.notes || 'None'}\n\nNotice: MediVault AI is an informational tool and does not provide medical advice.`;
     const file = new Blob([fileContent], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
-    element.download = `${document.title.replace(/\s+/g, '_')}_demo.txt`;
+    element.download = `${document.title.replace(/\s+/g, '_')}.txt`;
     window.document.body.appendChild(element);
     element.click();
     window.document.body.removeChild(element);
-    showToast('Demo report downloaded.');
+    showToast(isEn ? 'Document downloaded.' : 'कागजात डाउनलोड भयो।');
   };
 
   const handleSaveNotes = async (newNotes: string) => {
@@ -155,7 +196,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
   const handleEditTitle = async (newTitle: string) => {
     setDocument((prev) => (prev ? { ...prev, title: newTitle } : null));
     setIsEditTitleOpen(false);
-    showToast('Title updated successfully!');
+    showToast(isEn ? 'Title updated.' : 'शीर्षक अद्यावधिक भयो।');
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       document.id
@@ -186,7 +227,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
         : null
     );
     setIsChangeCatOpen(false);
-    showToast('Category updated successfully!');
+    showToast(isEn ? 'Category updated.' : 'वर्ग अद्यावधिक भयो।');
   };
 
   const handleDelete = async () => {
@@ -206,67 +247,138 @@ export const PatientDocumentDetailPage: React.FC = () => {
 
   return (
     <DashboardLayout dashboard={dashboard}>
-      <div className="space-y-6">
-        {/* Top Breadcrumb & Action Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/60 pb-4">
+      <div className="space-y-4 sm:space-y-5">
+        {/* 1. Quiet Top Utility Row (Back Link + Single Download, Share & Options) */}
+        <div className="flex items-center justify-between gap-2">
           <Link
             to="/patient/vault"
-            className="inline-flex items-center gap-2 text-xs font-bold text-brand-600 hover:text-brand-700 hover:underline transition-colors"
+            aria-label={t.backToVault}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#5C6B72] hover:text-[#075D30] transition-colors py-1"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.backToVault}</span>
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="sm:hidden">{isEn ? 'Health Vault' : 'हेल्थ भल्ट'}</span>
+            <span className="hidden sm:inline">{t.backToVault}</span>
           </Link>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => navigate(`/patient/vault/${document.id}/intelligence`)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#2675F5] hover:bg-blue-600 transition-colors min-h-[38px] shadow-2xs"
-              data-testid="doc-detail-intelligence-btn"
+              onClick={handleDownload}
+              className="inline-flex items-center gap-1.5 px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-              <span>{t.intelligenceTitle}</span>
-              <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded-md bg-white/20 text-white">
-                {t.betaBadge}
-              </span>
+              <Download className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
+              <span>{t.downloadBtn}</span>
             </button>
 
             <button
               type="button"
-              onClick={handleDownload}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors min-h-[38px] shadow-2xs"
+              onClick={() => navigate('/patient/family-sharing/invite')}
+              aria-label={t.shareFamilyComingSoon}
+              title={t.shareFamilyComingSoon}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-xl text-xs font-medium text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-brand-500" />
-              <span>{t.downloadBtn}</span>
+              <Share2 className="w-3.5 h-3.5 text-[#5C6B72]" aria-hidden="true" />
+              <span className="hidden sm:inline">{isEn ? 'Share' : 'साझा'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsActionMenuOpen(true)}
               aria-label="Document options"
-              className="p-2 rounded-xl text-slate-400 hover:text-navy-950 bg-white border border-slate-200 hover:bg-slate-50 transition-colors min-h-[38px] min-w-[38px] flex items-center justify-center shadow-2xs"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-[#5C6B72] hover:text-[#1E2629] bg-white border border-[#DCE2DD] hover:bg-[#F5F7F4] transition-colors flex items-center justify-center"
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreHorizontal className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Toast Alert */}
-        {toastMessage && (
-          <div className="p-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold animate-in fade-in duration-200 shadow-lg inline-block">
-            {toastMessage}
+        {/* 2. Clear Document Identity Header (1st Second Eye Anchor on Mobile & Desktop) */}
+        <header className="pb-3.5 border-b border-[#E6EAE5] space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#EBF4EE] text-[#075D30]">
+              {categoryLabel}
+            </span>
+            {renderStatusBadge()}
           </div>
-        )}
 
-        {/* 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Visual Document Preview */}
-          <div className="lg:col-span-7">
+          <h1 className="text-[21px] sm:text-2xl font-bold text-[#1E2629] tracking-[-0.02em] leading-snug">
+            {document.title}
+          </h1>
+
+          <div className="text-xs text-[#64737A] tabular-nums space-y-0.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-1.5">
+            <p>
+              <span>{document.facility}</span>
+              <span aria-hidden="true" className="mx-1.5 text-[#BCC7C0]">
+                ·
+              </span>
+              <span>{document.documentDateDisplay}</span>
+            </p>
+            {document.doctorName && (
+              <p className="text-[#738288] sm:text-[#64737A]">
+                <span aria-hidden="true" className="hidden sm:inline mr-1.5 text-[#BCC7C0]">
+                  ·
+                </span>
+                <span>{document.doctorName}</span>
+              </p>
+            )}
+          </div>
+        </header>
+
+        {/* 3. Meaning-First Progressive-Disclosure Grid (Mobile: Summary -> Paper -> Notes; Desktop: Paper Left, Summary & Notes Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Block A: Plain-Language Summary & Clear Human Actions (First on Mobile, Top-Right on Desktop) */}
+          <section
+            aria-label={t.summaryHeader}
+            className="lg:col-span-5 lg:col-start-8 lg:row-start-1 bg-white rounded-2xl border border-[#E5E9E4] p-4 sm:p-5 space-y-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[14px] font-semibold text-[#1E2629] tracking-tight">
+                {isEn ? 'What This Report Says' : 'रिपोर्टको मुख्य सारांश'}
+              </h2>
+              <span className="text-[11px] text-[#78858C]">{t.sampleBadge}</span>
+            </div>
+
+            {summary ? (
+              <p className="text-[13px] text-[#283338] leading-[1.6] border-l-2 border-[#075D30]/40 pl-3">
+                {summary}
+              </p>
+            ) : (
+              <p className="text-[13px] text-[#5C6B72] leading-relaxed">
+                {isEn
+                  ? 'Open AI Explanation to read a simple breakdown of this medical record in English or नेपाली.'
+                  : 'यो स्वास्थ्य कागजातको सरल व्याख्या पढ्न तलको बटन थिच्नुहोस्।'}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => navigate(`/patient/explanations/${document.id}`)}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
+              >
+                <span>{isEn ? 'Explain Simply with AI' : 'सरल AI व्याख्या'}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(`/patient/vault/${document.id}/intelligence`)}
+                data-testid="doc-detail-intelligence-btn"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-medium text-[#1E2629] hover:text-[#075D30] bg-[#FAF9F5] hover:bg-[#EBF4EE] border border-[#E2E6E1] hover:border-[#CBE0D2] transition-colors"
+              >
+                <FileSearch className="w-3.5 h-3.5 text-[#5C6B72]" aria-hidden="true" />
+                <span>{isEn ? 'Verify Extracted Data' : 'तथ्याङ्क जाँच'}</span>
+              </button>
+            </div>
+          </section>
+
+          {/* Block B: Physical Paper-Desk Viewer (Second on Mobile, Left 7-Col Stage on Desktop) */}
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:row-span-2">
             <DocumentPreview document={document} language={language} />
           </div>
 
-          {/* Right Column: Clinical Details, Findings & Notes */}
-          <div className="lg:col-span-5">
+          {/* Block C: Personal Notes & File Information (Third on Mobile, Bottom-Right on Desktop) */}
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-2">
             <DocumentDetail
               document={document}
               language={language}
@@ -276,7 +388,17 @@ export const PatientDocumentDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Action Menu Modal */}
+        {/* Floating Feedback Toast */}
+        {toastMessage && (
+          <div
+            role="status"
+            className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#16201B] text-[#FAF9F5] text-xs font-medium shadow-lg border border-[#2C3A33]"
+          >
+            <CheckCircle2 className="w-4 h-4 text-[#4EC47F] shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+
         <DocumentActionMenu
           document={isActionMenuOpen ? document : null}
           onClose={() => setIsActionMenuOpen(false)}
@@ -299,7 +421,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
           }}
         />
 
-        {/* Edit Title Modal */}
         <EditTitleModal
           document={isEditTitleOpen ? document : null}
           onClose={() => setIsEditTitleOpen(false)}
@@ -307,7 +428,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
           onSave={handleEditTitle}
         />
 
-        {/* Change Category Modal */}
         <ChangeCategoryModal
           document={isChangeCatOpen ? document : null}
           onClose={() => setIsChangeCatOpen(false)}
@@ -315,7 +435,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
           onSave={handleChangeCategory}
         />
 
-        {/* Delete Confirm Modal */}
         <DeleteConfirmModal
           document={isDeleteOpen ? document : null}
           onClose={() => setIsDeleteOpen(false)}
@@ -323,7 +442,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
           onConfirm={handleDelete}
         />
 
-        {/* Coming Soon Modal */}
         <ComingSoonModal
           featureName={comingSoonFeature}
           onClose={() => setComingSoonFeature(null)}

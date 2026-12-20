@@ -22,23 +22,23 @@ export const FamilySharingCard: React.FC<FamilySharingCardProps> = ({
   return (
     <section
       aria-label="Family Sharing Section"
-      className="bg-white rounded-[20px] border border-[#E7EDE9] shadow-landing-card p-5 sm:p-6 space-y-3 text-left"
+      className="bg-white rounded-2xl border border-[#E5E9E4] p-4 sm:p-5 space-y-3 text-left"
     >
-      {/* Header Row */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[16px] font-bold text-[#252D31]">{t.familySharingTitle}</h2>
+        <h2 className="text-[14.5px] font-semibold text-[#1E2629] tracking-tight">
+          {t.familySharingTitle}
+        </h2>
 
         <button
           type="button"
           onClick={onManageClick}
-          className="text-xs font-semibold text-[#075D30] hover:bg-[#EFF7F1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40 rounded-full px-3 py-1 shrink-0"
+          className="text-xs font-medium text-[#075D30] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30 rounded px-1 py-0.5 shrink-0"
         >
           {t.manageLink}
         </button>
       </div>
 
-      {/* Compact Family Access Rows */}
-      <div className="divide-y divide-[#EEF3EF]">
+      <div className="divide-y divide-[#F0F2EE]">
         {familyMembers.map((member) => {
           const relationship = isEn ? member.relationshipEn : member.relationshipNe;
           const isCanView = member.permissionStatus === 'can_view';
@@ -46,32 +46,38 @@ export const FamilySharingCard: React.FC<FamilySharingCardProps> = ({
           return (
             <div
               key={member.id}
-              className="py-2.5 flex items-center justify-between gap-3"
+              className="py-2 first:pt-0.5 last:pb-0.5 flex items-center justify-between gap-3"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   aria-hidden="true"
-                  className="w-8 h-8 rounded-full bg-[#EFF7F1] border border-[#DFEFE3] text-[#075D30] flex items-center justify-center font-semibold text-[11px] shrink-0"
+                  className="w-7 h-7 rounded-full bg-[#F4F5F1] border border-[#E4E8E2] text-[#2B373C] flex items-center justify-center font-semibold text-[10.5px] shrink-0"
                 >
                   {member.initials}
                 </div>
 
                 <div className="flex items-baseline gap-1.5 min-w-0">
-                  <span className="text-[13.5px] font-semibold text-[#252D31] truncate">
+                  <span className="text-[13px] font-semibold text-[#1E2629] truncate">
                     {member.name}
                   </span>
-                  <span aria-hidden="true" className="text-[#B8C6BD] text-xs">
-                    &middot;
+                  <span aria-hidden="true" className="text-[#BCC7C0] text-xs">
+                    ·
                   </span>
-                  <span className="text-xs text-[#64737B] shrink-0">{relationship}</span>
+                  <span className="text-[11.5px] text-[#68777E] shrink-0">{relationship}</span>
                 </div>
               </div>
 
               <span
-                className={`text-[11.5px] font-medium shrink-0 ${
-                  isCanView ? 'text-[#076839]' : 'text-[#8B6A2B]'
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium shrink-0 ${
+                  isCanView ? 'text-[#075D30]' : 'text-[#8A5A12]'
                 }`}
               >
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isCanView ? 'bg-[#0B7A41]' : 'bg-[#C9851A]'
+                  }`}
+                />
                 {isCanView ? t.canViewStatus : t.pendingStatus}
               </span>
             </div>
@@ -79,17 +85,14 @@ export const FamilySharingCard: React.FC<FamilySharingCardProps> = ({
         })}
       </div>
 
-      {/* Pill Invite Action */}
-      <div className="pt-1">
-        <button
-          type="button"
-          onClick={onInviteClick}
-          className="w-full inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-full bg-white hover:bg-[#F3F8F5] text-[#075D30] font-semibold text-xs border border-[#CFE3D6] hover:border-[#B4D3BF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/40"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>{t.inviteFamilyBtn}</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onInviteClick}
+        className="w-full inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-xl bg-[#FAF9F5] hover:bg-[#EBF4EE] text-[#1E2629] hover:text-[#075D30] font-medium text-xs border border-[#E3E8E2] hover:border-[#CBE0D2] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/30"
+      >
+        <Plus className="w-3.5 h-3.5" />
+        <span>{t.inviteFamilyBtn}</span>
+      </button>
     </section>
   );
 };

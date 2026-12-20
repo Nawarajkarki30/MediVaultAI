@@ -110,7 +110,7 @@ export interface UseVaultDocumentsReturn {
 
 export const useVaultDocuments = (): UseVaultDocumentsReturn => {
   const [documents, setDocuments] = useState<VaultDocument[]>(DEMO_VAULT_DOCUMENTS);
-  const [viewMode, setViewMode] = useState<VaultViewMode>('grid');
+  const [viewMode, setViewMode] = useState<VaultViewMode>('list');
 
   const [filters, setFilters] = useState<VaultFilterState>({
     searchQuery: '',

@@ -15,9 +15,9 @@ export const CtaSection: React.FC<CtaSectionProps> = ({ copy }) => {
     auth?.user?.role === 'FAMILY_MEMBER' ? '/family/shared-with-me' : '/patient/dashboard';
 
   return (
-    <section className="py-14 sm:py-20 bg-[#FEFDFB]" aria-label="Call to Action">
+    <section className="py-12 sm:py-18 bg-[#FAF9F5]" aria-label="Call to Action">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="rounded-[20px] bg-gradient-to-br from-[#075D30] via-[#06522A] to-[#054422] text-white p-8 sm:p-10 lg:p-12 shadow-[0_14px_32px_-12px_rgba(7,93,48,0.24)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div className="rounded-[22px] bg-[#075D30] text-white p-7 sm:p-10 lg:p-12 border border-[#064B27] shadow-[0_12px_28px_-14px_rgba(7,93,48,0.28)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
           <div className="max-w-2xl text-left space-y-2.5">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {copy.heading}

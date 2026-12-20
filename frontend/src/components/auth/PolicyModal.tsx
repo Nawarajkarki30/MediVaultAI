@@ -58,7 +58,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-sm"
+      className="fixed inset-0 !mt-0 z-[70] flex items-center justify-center p-4 bg-[#16201B]/45 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="policy-modal-title"
@@ -66,7 +66,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
     >
       <div
         ref={dialogCardRef}
-        className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#DCE5DF] max-h-[85vh] flex flex-col text-left"
+        className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#E5E9E4] max-h-[85vh] flex flex-col text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -158,7 +158,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
           <button
             type="button"
             onClick={onClose}
-            className="px-6 h-10 rounded-full bg-[#075D30] hover:bg-[#054B26] text-white text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50"
+            className="px-6 h-10 rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/50"
           >
             I Understand
           </button>

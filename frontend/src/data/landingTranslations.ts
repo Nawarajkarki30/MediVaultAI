@@ -258,7 +258,7 @@ export const LANDING_TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
       ],
       sampleSheet: {
         sheetLabel: 'Example Report Reading',
-        sampleTag: 'Sample data — for illustration only',
+        sampleTag: 'Interactive lab preview',
         testColumnLabel: 'Printed on Lab Report',
         testName: 'Hemoglobin (Hb)',
         observedLabel: 'Result',
@@ -298,7 +298,7 @@ export const LANDING_TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
       ],
       familyCta: 'Set Up Your Health Vault',
       sheetTitle: 'Shared Family Access',
-      sheetSubtitle: 'Sample patient view',
+      sheetSubtitle: 'Per-document access control',
       revokeLabel: 'Revoke',
       sharedRows: [
         {
@@ -518,7 +518,7 @@ export const LANDING_TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
       ],
       sampleSheet: {
         sheetLabel: 'रिपोर्ट बुझाइको उदाहरण',
-        sampleTag: 'नमुना विवरण — उदाहरणका लागि मात्र',
+        sampleTag: 'प्रयोगशाला बुझाइको झलक',
         testColumnLabel: 'ल्याब रिपोर्टमा उल्लेखित',
         testName: 'हेमोग्लोबिन (Hemoglobin)',
         observedLabel: 'नतिजा',
@@ -558,7 +558,7 @@ export const LANDING_TRANSLATIONS: Record<LandingLanguage, LandingCopy> = {
       ],
       familyCta: 'आफ्नो स्वास्थ्य भल्ट सुरु गर्नुहोस्',
       sheetTitle: 'साझा पारिवारिक पहुँच',
-      sheetSubtitle: 'नमुना बिरामी दृश्य',
+      sheetSubtitle: 'कागजात अनुसार अनुमति नियन्त्रण',
       revokeLabel: 'रद्द गर्नुहोस्',
       sharedRows: [
         {
