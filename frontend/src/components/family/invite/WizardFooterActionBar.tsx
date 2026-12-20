@@ -1,6 +1,5 @@
 // frontend/src/components/family/invite/WizardFooterActionBar.tsx
-// MediVault AI — Screen 04: Wizard Footer Action Bar Component
-// Responsive action bar with desktop bottom card and mobile sticky bar.
+// MediVault AI — Emerald Desktop Bar & Above-Nav Mobile Sticky Action Bar
 
 import React from 'react';
 import { ArrowLeft, ArrowRight, Send, Loader2 } from 'lucide-react';
@@ -15,6 +14,7 @@ interface WizardFooterActionBarProps {
   onNext: () => void;
   isNextDisabled?: boolean;
   isSubmitting?: boolean;
+  selectedCount?: number;
   language: DashboardLanguage;
 }
 
@@ -25,6 +25,7 @@ export const WizardFooterActionBar: React.FC<WizardFooterActionBarProps> = ({
   onNext,
   isNextDisabled = false,
   isSubmitting = false,
+  selectedCount = 0,
   language,
 }) => {
   const t = TRANSLATIONS[language];
@@ -51,29 +52,29 @@ export const WizardFooterActionBar: React.FC<WizardFooterActionBarProps> = ({
 
   return (
     <>
-      {/* Desktop & Tablet Bottom Action Bar (Card) */}
-      <div className="hidden sm:flex items-center justify-between p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
+      {/* Desktop & Tablet Action Bar */}
+      <div className="hidden sm:flex items-center justify-between px-5 py-4 rounded-2xl bg-white border border-[#E5E9E4]">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors min-h-[42px] cursor-pointer"
+          className="px-4 py-2.5 rounded-xl border border-[#DCE2DC] text-xs font-semibold text-[#5B6970] hover:text-[#1E2629] hover:bg-[#FAF9F5] transition-colors min-h-[42px] cursor-pointer"
         >
           {t.wizardBtnCancel}
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
             disabled={currentStep === 1 || isSubmitting}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold min-h-[42px] transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DCE2DC] text-xs font-semibold min-h-[42px] transition-colors ${
               currentStep === 1 || isSubmitting
-                ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-50'
-                : 'text-slate-700 hover:bg-slate-50 cursor-pointer'
+                ? 'opacity-40 cursor-not-allowed text-[#8A979E] bg-[#FAF9F5]'
+                : 'text-[#1E2629] hover:bg-[#FAF9F5] cursor-pointer'
             }`}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.wizardBtnBack}</span>
           </button>
 
@@ -81,10 +82,10 @@ export const WizardFooterActionBar: React.FC<WizardFooterActionBarProps> = ({
             type="button"
             onClick={onNext}
             disabled={isNextDisabled || isSubmitting}
-            className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold min-h-[42px] transition-all shadow-xs ${
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[42px] transition-colors ${
               isNextDisabled || isSubmitting
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                : 'bg-[#2563EB] text-white hover:bg-blue-700 cursor-pointer'
+                ? 'bg-[#E5E8E2] text-[#8A979E] cursor-not-allowed'
+                : 'bg-[#075D30] text-white hover:bg-[#054A26] cursor-pointer'
             }`}
           >
             {isSubmitting ? (
@@ -94,63 +95,57 @@ export const WizardFooterActionBar: React.FC<WizardFooterActionBarProps> = ({
               </>
             ) : currentStep === 4 ? (
               <>
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{getNextLabel()}</span>
               </>
             ) : (
               <>
                 <span>{getNextLabel()}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 p-3 shadow-lg">
+      {/* Mobile Sticky Bottom Action Bar (Positioned cleanly above MobileBottomNav) */}
+      <div className="sm:hidden fixed bottom-[64px] inset-x-0 z-30 bg-[#FAF9F5]/95 backdrop-blur-md border-t border-[#E0E5DF] px-4 py-2.5">
         <div className="flex items-center justify-between gap-2 max-w-lg mx-auto">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isSubmitting}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
-          >
-            {t.wizardBtnCancel}
-          </button>
-
           <div className="flex items-center gap-2">
-            {currentStep > 1 && (
+            {currentStep === 1 ? (
+              <span className="text-xs font-semibold text-[#4C5A61] tabular-nums">
+                {language === 'ne' ? `${selectedCount} छानिएको` : `${selectedCount} selected`}
+              </span>
+            ) : (
               <button
                 type="button"
                 onClick={onBack}
                 disabled={isSubmitting}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 min-h-[42px]"
+                className="px-3.5 py-2.5 rounded-xl border border-[#DCE2DC] bg-white text-xs font-semibold text-[#1E2629] min-h-[44px]"
               >
                 {t.wizardBtnBack}
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={isNextDisabled || isSubmitting}
-              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold min-h-[42px] transition-all ${
-                isNextDisabled || isSubmitting
-                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                  : 'bg-[#2563EB] text-white hover:bg-blue-700 cursor-pointer shadow-xs'
-              }`}
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <span>{getMobileNextLabel()}</span>
-              )}
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={isNextDisabled || isSubmitting}
+            className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold min-h-[44px] transition-colors ${
+              isNextDisabled || isSubmitting
+                ? 'bg-[#E5E8E2] text-[#8A979E] cursor-not-allowed'
+                : 'bg-[#075D30] text-white hover:bg-[#054A26] cursor-pointer'
+            }`}
+          >
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <span>{getMobileNextLabel()}</span>
+            )}
+          </button>
         </div>
       </div>
     </>
   );
 };
-

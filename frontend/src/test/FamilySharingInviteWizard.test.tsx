@@ -104,9 +104,7 @@ describe('MediVault AI — Screen 04: Family Sharing Wizard Suite', () => {
 
   it('1. redirects unauthenticated users attempting to access /patient/family-sharing/invite to /auth/login', () => {
     renderInviteWizardPage(['/patient/family-sharing/invite'], unauthenticatedContext);
-    expect(
-      screen.getByRole('heading', { level: 2, name: /log in to medivault ai/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /welcome back/i })).toBeInTheDocument();
   });
 
   it('2. navigates from Screen 03 "+ Share Documents" CTA to Screen 04 invite wizard', async () => {

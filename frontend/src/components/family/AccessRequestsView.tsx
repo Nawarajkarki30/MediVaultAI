@@ -1,6 +1,5 @@
 // frontend/src/components/family/AccessRequestsView.tsx
-// MediVault AI — Screen 03: Access Requests Tab View
-// Displays incoming requests from verified family members to view specific health records.
+// MediVault AI — Access Requests Double-Bezel Sheet
 
 import React from 'react';
 import { UserCheck } from 'lucide-react';
@@ -28,24 +27,32 @@ export const AccessRequestsView: React.FC<AccessRequestsViewProps> = ({ requests
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-      <div>
-        <h2 className="text-base sm:text-lg font-bold text-navy-950">{t.tabAccessRequests}</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Pending requests from family members for additional document access.
-        </p>
-      </div>
+    <section className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
+      <div className="bg-white rounded-[20px] border border-[#E5E9E4] overflow-hidden">
+        <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 border-b border-[#EEF1EC]">
+          <h2 className="text-[15px] sm:text-base font-bold text-[#1E2629] tracking-tight">
+            {t.tabAccessRequests}
+          </h2>
+          <p className="text-xs text-[#64737A] mt-0.5">
+            {language === 'ne'
+              ? 'थप कागजात पहुँचका लागि परिवारका सदस्यहरूका अनुरोधहरू।'
+              : 'Pending requests from family members for additional document access.'}
+          </p>
+        </div>
 
-      <div className="divide-y divide-slate-100">
-        {requests.map((req) => (
-          <div key={req.id} className="py-3 flex items-center justify-between">
-            <div>
-              <span className="font-bold text-xs text-navy-950">{req.requesterName}</span>
-              <p className="text-[11px] text-slate-500">{req.documentTitle}</p>
+        <div className="divide-y divide-[#EEF1EC]">
+          {requests.map((req) => (
+            <div key={req.id} className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="font-semibold text-[13px] text-[#1E2629] block truncate">
+                  {req.requesterName}
+                </span>
+                <p className="text-xs text-[#64737A] truncate mt-0.5">{req.documentTitle}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };

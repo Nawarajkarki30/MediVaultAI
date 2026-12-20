@@ -1,6 +1,5 @@
 // frontend/src/components/family/invite/SharingWizardStepper.tsx
-// MediVault AI — Screen 04: Four-Step Progress Stepper Component
-// Matches approved wireframe with desktop expanded flow and mobile compact progress.
+// MediVault AI — Compact Emerald 4-Step Progress Stepper
 
 import React from 'react';
 import { Check } from 'lucide-react';
@@ -29,74 +28,66 @@ export const SharingWizardStepper: React.FC<SharingWizardStepperProps> = ({
   ];
 
   return (
-    <nav
-      aria-label="Sharing Wizard Progress"
-      className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs"
-    >
-      {/* Desktop & Tablet Stepper (Horizontal) */}
-      <ol className="hidden sm:flex items-center justify-between relative">
+    <nav aria-label="Sharing Wizard Progress" className="w-full">
+      {/* Desktop Horizontal Stepper */}
+      <ol className="hidden sm:flex items-center justify-between bg-white rounded-2xl border border-[#E5E9E4] px-5 py-3.5">
         {steps.map((step, idx) => {
           const isCompleted = step.number < currentStep;
           const isCurrent = step.number === currentStep;
-          const isClickable = isCompleted && onStepClick;
+          const isClickable = isCompleted && Boolean(onStepClick);
 
           return (
             <li
               key={step.number}
-              className={`flex-1 flex items-center ${
-                idx !== steps.length - 1 ? 'pr-4' : ''
-              }`}
+              className={`flex items-center ${idx !== steps.length - 1 ? 'flex-1 pr-3' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
             >
               <div
-                className={`flex items-center gap-3 ${
+                className={`flex items-center gap-2.5 ${
                   isClickable ? 'cursor-pointer group' : ''
                 }`}
                 onClick={() => {
-                  if (isClickable) onStepClick(step.number);
+                  if (isClickable && onStepClick) onStepClick(step.number);
                 }}
                 role={isClickable ? 'button' : undefined}
                 tabIndex={isClickable ? 0 : undefined}
                 onKeyDown={(e) => {
-                  if (isClickable && (e.key === 'Enter' || e.key === ' ')) {
+                  if (isClickable && onStepClick && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
                     onStepClick(step.number);
                   }
                 }}
               >
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all shrink-0 ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs transition-colors shrink-0 tabular-nums ${
                     isCompleted
-                      ? 'bg-blue-50 text-[#2563EB] border border-blue-200 group-hover:bg-blue-100'
+                      ? 'bg-[#EEF5F0] text-[#075D30] border border-[#CFE2D5] group-hover:bg-[#E1EFE6]'
                       : isCurrent
-                      ? 'bg-[#2563EB] text-white shadow-xs ring-4 ring-blue-50'
-                      : 'bg-slate-100 text-slate-400 border border-slate-200'
+                        ? 'bg-[#075D30] text-white'
+                        : 'bg-[#F3F4F0] text-[#7B8990] border border-[#E5E9E4]'
                   }`}
                   aria-hidden="true"
                 >
-                  {isCompleted ? <Check className="w-4 h-4" /> : step.number}
+                  {isCompleted ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : step.number}
                 </div>
 
-                <div className="flex flex-col">
-                  <span
-                    className={`text-xs font-semibold tracking-tight transition-colors ${
-                      isCurrent
-                        ? 'text-navy-950 font-bold'
-                        : isCompleted
-                        ? 'text-slate-700 group-hover:text-[#2563EB]'
-                        : 'text-slate-400'
-                    }`}
-                  >
-                    {step.label}
-                  </span>
-                </div>
+                <span
+                  className={`text-xs tracking-tight whitespace-nowrap transition-colors ${
+                    isCurrent
+                      ? 'text-[#1E2629] font-bold'
+                      : isCompleted
+                        ? 'text-[#4C5A61] font-medium group-hover:text-[#075D30]'
+                        : 'text-[#8A979E] font-medium'
+                  }`}
+                >
+                  {step.label}
+                </span>
               </div>
 
-              {/* Connecting Bar */}
               {idx !== steps.length - 1 && (
                 <div
-                  className={`flex-1 h-0.5 mx-3 transition-colors rounded-full ${
-                    isCompleted ? 'bg-[#2563EB]' : 'bg-slate-200'
+                  className={`flex-1 h-[2px] mx-3 rounded-full transition-colors ${
+                    isCompleted ? 'bg-[#075D30]' : 'bg-[#E5E9E4]'
                   }`}
                   aria-hidden="true"
                 />
@@ -106,28 +97,28 @@ export const SharingWizardStepper: React.FC<SharingWizardStepperProps> = ({
         })}
       </ol>
 
-      {/* Mobile Stepper (Compact Single Line + Progress Bar) */}
-      <div className="sm:hidden space-y-2.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-navy-950">
-            Step {currentStep} of 4: {steps[currentStep - 1].label}
+      {/* Mobile Slim Segmented Bar (Directly under compact header — saves vertical height) */}
+      <div className="sm:hidden space-y-1.5">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-semibold text-[#1E2629]">
+            {language === 'ne'
+              ? `चरण ${currentStep} / ४ · ${steps[currentStep - 1].label}`
+              : `Step ${currentStep} of 4 · ${steps[currentStep - 1].label}`}
           </span>
-          <span className="text-slate-400 font-medium">{Math.round((currentStep / 4) * 100)}%</span>
+          <span className="text-[#64737A] font-medium tabular-nums">
+            {Math.round((currentStep / 4) * 100)}%
+          </span>
         </div>
 
-        {/* 4 segmented progress bars */}
         <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-          {steps.map((step) => {
-            const isCompletedOrCurrent = step.number <= currentStep;
-            return (
-              <div
-                key={step.number}
-                className={`h-1.5 rounded-full transition-colors ${
-                  isCompletedOrCurrent ? 'bg-[#2563EB]' : 'bg-slate-200'
-                }`}
-              />
-            );
-          })}
+          {steps.map((step) => (
+            <div
+              key={step.number}
+              className={`h-1.5 rounded-full transition-colors ${
+                step.number <= currentStep ? 'bg-[#075D30]' : 'bg-[#E3E7E1]'
+              }`}
+            />
+          ))}
         </div>
       </div>
     </nav>

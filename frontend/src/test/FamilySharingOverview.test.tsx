@@ -92,9 +92,7 @@ describe('MediVault AI — Screen 03: Patient Family Sharing Overview Suite', ()
 
   it('1. redirects unauthenticated users attempting to access /patient/family-sharing to /auth/login', () => {
     renderFamilySharingPage(['/patient/family-sharing'], unauthenticatedContext);
-    expect(
-      screen.getByRole('heading', { level: 2, name: /log in to medivault ai/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /welcome back/i })).toBeInTheDocument();
   });
 
   it('2. highlights "Family Sharing" with active brand styling in the sidebar navigation', () => {
@@ -103,7 +101,7 @@ describe('MediVault AI — Screen 03: Patient Family Sharing Overview Suite', ()
     // Check sidebar navigation item for Family Sharing
     const familyNavBtn = screen.getByRole('button', { name: /family sharing/i });
     expect(familyNavBtn).toBeInTheDocument();
-    expect(familyNavBtn.className).toContain('bg-[#EAF5EC]');
+    expect(familyNavBtn.className).toContain('bg-white');
     expect(familyNavBtn.className).toContain('text-[#075D30]');
   });
 
@@ -163,33 +161,31 @@ describe('MediVault AI — Screen 03: Patient Family Sharing Overview Suite', ()
     expect(screen.getByRole('heading', { level: 2, name: /sharing history/i })).toBeInTheDocument();
   });
 
-  it('7. displays synthetic demonstration banner and isolates demo records from real patient data', () => {
+  it('7. displays discreet sample mode footer and isolates sample records from live vault state', () => {
     renderFamilySharingPage(['/demo/family-sharing']);
 
-    // Check prominent synthetic demo notice
-    expect(screen.getByTestId('synthetic-demo-banner')).toBeInTheDocument();
-    expect(
-      screen.getByText(/synthetic demonstration — no actual document access has been granted/i)
-    ).toBeInTheDocument();
+    // Check discreet sample mode footer indicator
+    expect(screen.getByTestId('sample-mode-footer')).toBeInTheDocument();
+    expect(screen.getByText(/showing sample family sharing records/i)).toBeInTheDocument();
 
-    // Check that synthetic members are displayed in demo mode
+    // Check that sample members are displayed in sample preview mode
     expect(screen.getAllByText('Mother')[0]).toBeInTheDocument();
     expect(screen.getAllByText('mother@medivault.ai')[0]).toBeInTheDocument();
     expect(screen.getAllByText('Brother')[0]).toBeInTheDocument();
     expect(screen.getAllByText('Sister')[0]).toBeInTheDocument();
   });
 
-  it('8. toggles between synthetic demo mode and live authenticated patient vault state', () => {
+  it('8. toggles between sample mode and live authenticated patient vault state', () => {
     renderFamilySharingPage(['/patient/family-sharing']);
 
-    // In demo mode initially
-    expect(screen.getByTestId('synthetic-demo-banner')).toBeInTheDocument();
+    // In sample mode initially
+    expect(screen.getByTestId('sample-mode-footer')).toBeInTheDocument();
     const liveSwitchBtn = screen.getByRole('button', { name: /switch to live patient state/i });
     fireEvent.click(liveSwitchBtn);
 
-    // Now in live state banner
-    expect(screen.getByTestId('live-state-banner')).toBeInTheDocument();
-    expect(screen.getByText(/authenticated patient vault state/i)).toBeInTheDocument();
+    // Now in live state footer
+    expect(screen.getByTestId('live-mode-footer')).toBeInTheDocument();
+    expect(screen.getByText(/personal vault state \(0 active grants\)/i)).toBeInTheDocument();
 
     // Empty state rendered honestly for 0 shared records
     expect(screen.getByText('No Family Members Added Yet')).toBeInTheDocument();
@@ -208,7 +204,7 @@ describe('MediVault AI — Screen 03: Patient Family Sharing Overview Suite', ()
     expect(screen.getByText('Invite Wizard Screen 04')).toBeInTheDocument();
   });
 
-  it('10. opens MemberActionModal when selecting an action from the member actions menu', () => {
+  it('10. opens interactive MemberActionModal to update permissions from the member actions menu', () => {
     renderFamilySharingPage(['/patient/family-sharing']);
 
     // Find action menu button for Mother
@@ -219,13 +215,17 @@ describe('MediVault AI — Screen 03: Patient Family Sharing Overview Suite', ()
     const manageBtn = screen.getByRole('menuitem', { name: /manage permissions/i });
     fireEvent.click(manageBtn);
 
-    // Verify MemberActionModal is displayed with honest disclosure
+    // Verify interactive permission management dialog opens and applies changes
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/family member access management/i)).toBeInTheDocument();
+    expect(screen.getByText(/manage permissions: mother/i)).toBeInTheDocument();
+
+    const downloadRadio = screen.getByRole('radio', { name: /view & download/i });
+    fireEvent.click(downloadRadio);
+    expect(downloadRadio).toHaveAttribute('aria-checked', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
     expect(
-      screen.getByText(
-        /granular permission adjustments and cryptographic access revocation are scheduled for phase 3/i
-      )
+      screen.getByText(/updated mother's permission to view & download/i)
     ).toBeInTheDocument();
   });
 

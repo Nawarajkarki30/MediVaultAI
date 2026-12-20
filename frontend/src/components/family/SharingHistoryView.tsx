@@ -1,12 +1,15 @@
 // frontend/src/components/family/SharingHistoryView.tsx
-// MediVault AI — Screen 03: Sharing History Tab View
-// Full chronological timeline of cryptographic audit events related to family sharing.
+// MediVault AI — Audited Sharing History Double-Bezel Sheet
 
 import React from 'react';
 import { Clock, Eye, Download, ShieldCheck, UserCheck, ShieldAlert } from 'lucide-react';
 import { SharingActivityItem } from '../../types/family';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
+import {
+  localizeFamilyName,
+  localizeFamilyDocumentTitle,
+} from '../../lib/familyLocalization';
 import { SharingEmptyState } from './SharingEmptyState';
 
 interface SharingHistoryViewProps {
@@ -31,84 +34,85 @@ export const SharingHistoryView: React.FC<SharingHistoryViewProps> = ({ activiti
     switch (type) {
       case 'downloaded':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-            <Download className="w-3 h-3 text-blue-600" />
-            <span>Download</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EEF5F0] text-[#075D30]">
+            <Download className="w-3 h-3" aria-hidden="true" />
+            <span>{language === 'ne' ? 'डाउनलोड' : 'Download'}</span>
           </span>
         );
       case 'granted':
       case 'accepted':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <UserCheck className="w-3 h-3 text-emerald-600" />
-            <span>Granted</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EEF5F0] text-[#075D30]">
+            <UserCheck className="w-3 h-3" aria-hidden="true" />
+            <span>{language === 'ne' ? 'अनुमति' : 'Granted'}</span>
           </span>
         );
       case 'revoked':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-            <ShieldAlert className="w-3 h-3 text-rose-600" />
-            <span>Revoked</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FDF2F2] text-[#C23B3B]">
+            <ShieldAlert className="w-3 h-3" aria-hidden="true" />
+            <span>{language === 'ne' ? 'रद्द' : 'Revoked'}</span>
           </span>
         );
       case 'viewed':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-            <Eye className="w-3 h-3 text-slate-500" />
-            <span>View</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3F4F0] text-[#4C5A61]">
+            <Eye className="w-3 h-3" aria-hidden="true" />
+            <span>{language === 'ne' ? 'हेरेको' : 'View'}</span>
           </span>
         );
     }
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-      {/* Header */}
-      <div>
-        <h2 className="text-base sm:text-lg font-bold text-navy-950">{t.tabSharingHistory}</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Audited access log of family member document views, downloads, and permission changes.
-        </p>
-      </div>
+    <section className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
+      <div className="bg-white rounded-[20px] border border-[#E5E9E4] overflow-hidden">
+        <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 border-b border-[#EEF1EC]">
+          <h2 className="text-[15px] sm:text-base font-bold text-[#1E2629] tracking-tight">
+            {t.tabSharingHistory}
+          </h2>
+          <p className="text-xs text-[#64737A] mt-0.5">
+            {language === 'ne'
+              ? 'कागजात हेरेको, डाउनलोड गरेको र अनुमति परिवर्तनको पूर्ण विवरण।'
+              : 'Audited record of document views, downloads, and permission updates.'}
+          </p>
+        </div>
 
-      {/* Timeline List */}
-      <div className="divide-y divide-slate-100/80">
-        {activities.map((item) => (
-          <div
-            key={item.id}
-            className="py-3.5 flex items-center justify-between gap-4 first:pt-1 last:pb-1"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-slate-400" aria-hidden="true" />
-              </div>
-
+        <div className="divide-y divide-[#EEF1EC]">
+          {activities.map((item) => (
+            <div
+              key={item.id}
+              className="px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4"
+            >
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs sm:text-sm text-navy-950 truncate">
-                    {item.actorName}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-semibold text-[13px] text-[#1E2629] truncate">
+                    {localizeFamilyName(item.actorName, language)}
                   </span>
                   {getActionBadge(item.actionType)}
                 </div>
-                <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                  Target: <span className="font-medium text-slate-700">{item.targetDocument}</span>
+                <p className="text-xs text-[#64737A] truncate mt-0.5">
+                  {localizeFamilyDocumentTitle(item.targetDocument, language)}
                 </p>
               </div>
+
+              <span className="text-[11px] text-[#7B8990] shrink-0 tabular-nums">
+                {item.dateFormatted}
+              </span>
             </div>
+          ))}
+        </div>
 
-            <span className="text-[11px] text-slate-400 shrink-0 font-mono">
-              {item.dateFormatted}
-            </span>
-          </div>
-        ))}
+        <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-t border-[#EEF1EC] flex items-center gap-2 text-[11px] text-[#64737A]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#075D30] shrink-0" aria-hidden="true" />
+          <span>
+            {language === 'ne'
+              ? 'हरेक पहुँच गतिविधि सुरक्षित रूपमा अभिलेख राखिन्छ।'
+              : 'Access logs are recorded automatically for your personal review.'}
+          </span>
+        </div>
       </div>
-
-      {/* Footnote */}
-      <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-400">
-        <ShieldCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-        <span>Audit logs are immutable and cryptographically bound to session identities.</span>
-      </div>
-    </div>
+    </section>
   );
 };

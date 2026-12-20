@@ -1,6 +1,5 @@
 // frontend/src/components/family/invite/Step1SelectDocuments.tsx
-// MediVault AI — Screen 04: Step 1 Select Documents Component
-// Matches approved wireframe with search, category filter chips, multi-select cards, and counter.
+// MediVault AI — Step 1: Select Documents Inside Double-Bezel Sheet
 
 import React, { useMemo } from 'react';
 import {
@@ -49,7 +48,6 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
 }) => {
   const t = TRANSLATIONS[language];
 
-  // Helper formatting for bytes
   const formatBytes = (bytes: number): string => {
     if (bytes === 0) return '0 B';
     const mb = bytes / (1024 * 1024);
@@ -57,9 +55,8 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
     return `${Math.round(bytes / 1024)} KB`;
   };
 
-  // Helper date formatter
   const formatDate = (dateStr: string | null): string => {
-    if (!dateStr) return 'Recent';
+    if (!dateStr) return language === 'ne' ? 'हालै' : 'Recent';
     try {
       const d = new Date(dateStr);
       return d.toLocaleDateString(language === 'ne' ? 'ne-NP' : 'en-US', {
@@ -72,7 +69,6 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
     }
   };
 
-  // Category counts
   const categoryCounts = useMemo(() => {
     const counts: Record<DocumentCategoryFilter, number> = {
       ALL: documents.length,
@@ -91,14 +87,11 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
     return counts;
   }, [documents]);
 
-  // Filtered documents
   const filteredDocuments = useMemo(() => {
     return documents.filter((doc) => {
-      // Category filter
       if (activeCategory !== 'ALL' && doc.category !== activeCategory) {
         return false;
       }
-      // Search filter
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const titleMatch = doc.title.toLowerCase().includes(q);
@@ -115,299 +108,227 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case 'LAB_REPORT':
-        return <FlaskConical className="w-4 h-4 text-purple-600" aria-hidden="true" />;
+        return <FlaskConical className="w-4 h-4 text-[#075D30]" aria-hidden="true" />;
       case 'IMAGING':
-        return <ImageIcon className="w-4 h-4 text-blue-600" aria-hidden="true" />;
+        return <ImageIcon className="w-4 h-4 text-[#4C5A61]" aria-hidden="true" />;
       case 'PRESCRIPTION':
-        return <Pill className="w-4 h-4 text-rose-600" aria-hidden="true" />;
+        return <Pill className="w-4 h-4 text-[#075D30]" aria-hidden="true" />;
       default:
-        return <FileText className="w-4 h-4 text-slate-600" aria-hidden="true" />;
+        return <FileText className="w-4 h-4 text-[#64737A]" aria-hidden="true" />;
     }
   };
 
-  const getCategoryBadge = (category: string) => {
+  const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'LAB_REPORT':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-            {t.wizardFilterLab}
-          </span>
-        );
+        return t.wizardFilterLab;
       case 'IMAGING':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-            {t.wizardFilterImaging}
-          </span>
-        );
+        return t.wizardFilterImaging;
       case 'PRESCRIPTION':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-            {t.wizardFilterPrescription}
-          </span>
-        );
+        return t.wizardFilterPrescription;
       default:
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-            {t.wizardFilterOther}
-          </span>
-        );
+        return t.wizardFilterOther;
     }
   };
 
-  return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-6">
-      {/* Step Header */}
-      <div>
-        <h2 className="text-lg sm:text-xl font-bold text-navy-950 tracking-tight">
-          {t.wizardStep1Heading}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-          {t.wizardStep1Desc}
-        </p>
-      </div>
+  const filters: Array<{
+    id: DocumentCategoryFilter;
+    label: string;
+    count: number;
+  }> = [
+    { id: 'ALL', label: t.wizardFilterAll, count: categoryCounts.ALL },
+    { id: 'LAB_REPORT', label: t.wizardFilterLab, count: categoryCounts.LAB_REPORT },
+    { id: 'IMAGING', label: t.wizardFilterImaging, count: categoryCounts.IMAGING },
+    { id: 'PRESCRIPTION', label: t.wizardFilterPrescription, count: categoryCounts.PRESCRIPTION },
+    { id: 'OTHER', label: t.wizardFilterOther, count: categoryCounts.OTHER },
+  ];
 
-      {/* Search Input */}
-      <div className="relative">
-        <label htmlFor="wizard-doc-search" className="sr-only">
-          {t.wizardSearchPlaceholder}
-        </label>
-        <Search
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
-          aria-hidden="true"
-        />
-        <input
-          id="wizard-doc-search"
-          type="search"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t.wizardSearchPlaceholder}
-          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm text-navy-950 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all bg-slate-50/50"
-        />
-        {searchQuery && (
+  return (
+    <section className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
+      <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-4 sm:p-6 space-y-4 sm:space-y-5">
+        {/* Step Heading */}
+        <div>
+          <h2 className="text-[16px] sm:text-lg font-bold text-[#1E2629] tracking-tight">
+            {t.wizardStep1Heading}
+          </h2>
+          <p className="text-xs sm:text-[13px] text-[#64737A] mt-0.5 leading-snug">
+            {t.wizardStep1Desc}
+          </p>
+        </div>
+
+        {/* Search + Filter Controls */}
+        <div className="space-y-2.5">
+          <div className="relative">
+            <label htmlFor="wizard-doc-search" className="sr-only">
+              {t.wizardSearchPlaceholder}
+            </label>
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7B8990]"
+              aria-hidden="true"
+            />
+            <input
+              id="wizard-doc-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={t.wizardSearchPlaceholder}
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#DCE2DC] bg-[#FAF9F5] text-xs sm:text-sm text-[#1E2629] placeholder-[#7B8990] focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/20 focus:border-[#075D30] focus:bg-white transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#7B8990] hover:text-[#1E2629] rounded-lg cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative">
+            <div
+              role="group"
+              aria-label="Filter documents by category"
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pr-6 sm:pr-0 no-scrollbar"
+            >
+              {filters.map((filter) => {
+                const isActive = activeCategory === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => onCategoryChange(filter.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] cursor-pointer ${
+                      isActive
+                        ? 'bg-[#075D30] text-white'
+                        : 'bg-[#F4F5F0] text-[#4C5A61] hover:bg-[#EAECE6] border border-[#E5E9E4]/70'
+                    }`}
+                  >
+                    <span>{filter.label}</span>
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#E5E8E2] text-[#4C5A61]'
+                      }`}
+                    >
+                      {filter.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-0 bottom-0 w-7 bg-gradient-to-l from-white to-transparent sm:hidden"
+            />
+          </div>
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="p-3 rounded-xl bg-[#FDF2F2] border border-[#F3D4D4] text-[#C23B3B] text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Selectable Document Rows */}
+        <div className="space-y-2 min-h-[180px]">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-10 text-[#64737A] gap-2">
+              <Loader2 className="w-5 h-5 animate-spin text-[#075D30]" />
+              <p className="text-xs font-medium">
+                {language === 'ne' ? 'कागजातहरू लोड हुँदैछन्...' : 'Loading your reports...'}
+              </p>
+            </div>
+          ) : filteredDocuments.length === 0 ? (
+            <div className="p-8 text-center rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] space-y-1">
+              <FileText className="w-7 h-7 text-[#9BA7AD] mx-auto" />
+              <p className="text-sm font-semibold text-[#1E2629]">
+                {language === 'ne' ? 'कुनै कागजात फेला परेन' : 'No reports match your filter'}
+              </p>
+              <p className="text-xs text-[#64737A]">
+                {language === 'ne'
+                  ? 'खोजी शब्द वा वर्ग परिवर्तन गरेर पुन: प्रयास गर्नुहोस्।'
+                  : 'Try clearing your search or switching category filters.'}
+              </p>
+            </div>
+          ) : (
+            filteredDocuments.map((doc) => {
+              const isSelected = selectedDocumentIds.includes(doc.id);
+              const inputId = `doc-checkbox-${doc.id}`;
+
+              return (
+                <label
+                  key={doc.id}
+                  htmlFor={inputId}
+                  className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl border transition-colors cursor-pointer select-none ${
+                    isSelected
+                      ? 'bg-[#F5FAF7] border-[#075D30] ring-1 ring-[#075D30]/15'
+                      : 'bg-white border-[#E5E9E4] hover:border-[#CFD6D0] hover:bg-[#FAF9F5]/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="flex items-center justify-center w-5 h-5 shrink-0">
+                      <input
+                        id={inputId}
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleDocument(doc.id)}
+                        className="w-4 h-4 accent-[#075D30] rounded border-[#C8D0CA] focus:ring-[#075D30] cursor-pointer"
+                      />
+                    </div>
+
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                        isSelected
+                          ? 'bg-[#EEF5F0] border-[#CFE2D5]'
+                          : 'bg-[#FAF9F5] border-[#E5E9E4]'
+                      }`}
+                    >
+                      {getCategoryIcon(doc.category)}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13px] sm:text-sm font-semibold text-[#1E2629] truncate leading-snug">
+                        {doc.title}
+                      </h3>
+                      <p className="text-[11px] text-[#64737A] truncate mt-0.5">
+                        {formatDate(doc.documentDate)} · {formatBytes(doc.fileSize)}
+                        {doc.notes ? ` · ${doc.notes}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F5F0] text-[#4C5A61] border border-[#E5E9E4] shrink-0">
+                    {getCategoryLabel(doc.category)}
+                  </span>
+                </label>
+              );
+            })
+          )}
+        </div>
+
+        {/* Selection Summary Footer */}
+        <div className="flex items-center justify-between pt-3 border-t border-[#EEF1EC] text-xs">
+          <span className="font-semibold text-[#1E2629] tabular-nums">
+            {t.wizardDocumentsSelected.replace('{count}', String(selectedDocumentIds.length))}
+          </span>
+
           <button
             type="button"
-            onClick={() => onSearchChange('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-            aria-label="Clear search"
+            onClick={onClearSelection}
+            disabled={selectedDocumentIds.length === 0}
+            className={`font-semibold transition-colors ${
+              selectedDocumentIds.length > 0
+                ? 'text-[#075D30] hover:text-[#054A26] cursor-pointer'
+                : 'text-[#B2BCB7] cursor-not-allowed'
+            }`}
           >
-            <X className="w-4 h-4" />
+            {t.wizardClearSelection}
           </button>
-        )}
-      </div>
-
-      {/* Category Filter Chips */}
-      <div
-        role="group"
-        aria-label="Filter documents by category"
-        className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
-      >
-        <button
-          type="button"
-          onClick={() => onCategoryChange('ALL')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
-            activeCategory === 'ALL'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-transparent'
-          }`}
-        >
-          <span>{t.wizardFilterAll}</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              activeCategory === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            {categoryCounts.ALL}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onCategoryChange('LAB_REPORT')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
-            activeCategory === 'LAB_REPORT'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-transparent'
-          }`}
-        >
-          <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{t.wizardFilterLab}</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              activeCategory === 'LAB_REPORT'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            {categoryCounts.LAB_REPORT}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onCategoryChange('IMAGING')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
-            activeCategory === 'IMAGING'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-transparent'
-          }`}
-        >
-          <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{t.wizardFilterImaging}</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              activeCategory === 'IMAGING'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            {categoryCounts.IMAGING}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onCategoryChange('PRESCRIPTION')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
-            activeCategory === 'PRESCRIPTION'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-transparent'
-          }`}
-        >
-          <Pill className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{t.wizardFilterPrescription}</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              activeCategory === 'PRESCRIPTION'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            {categoryCounts.PRESCRIPTION}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onCategoryChange('OTHER')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] ${
-            activeCategory === 'OTHER'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 border border-transparent'
-          }`}
-        >
-          <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{t.wizardFilterOther}</span>
-          <span
-            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              activeCategory === 'OTHER' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-            }`}
-          >
-            {categoryCounts.OTHER}
-          </span>
-        </button>
-      </div>
-
-      {/* Error state */}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
         </div>
-      )}
-
-      {/* Document List Cards */}
-      <div className="space-y-2.5 min-h-[220px]">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 text-slate-400 gap-2">
-            <Loader2 className="w-6 h-6 animate-spin text-[#2563EB]" />
-            <p className="text-xs font-medium">Loading sharable documents...</p>
-          </div>
-        ) : filteredDocuments.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-1">
-            <FileText className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-semibold text-slate-700">No documents match your filter</p>
-            <p className="text-xs text-slate-400">
-              Try adjusting your search query or switching category filters.
-            </p>
-          </div>
-        ) : (
-          filteredDocuments.map((doc) => {
-            const isSelected = selectedDocumentIds.includes(doc.id);
-            const inputId = `doc-checkbox-${doc.id}`;
-
-            return (
-              <label
-                key={doc.id}
-                htmlFor={inputId}
-                className={`flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer select-none group ${
-                  isSelected
-                    ? 'bg-blue-50/40 border-[#2563EB]/60 shadow-2xs ring-1 ring-[#2563EB]/20'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0 pr-3">
-                  {/* Accessible 44x44px checkbox wrapper */}
-                  <div className="flex items-center justify-center w-6 h-6 shrink-0">
-                    <input
-                      id={inputId}
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => onToggleDocument(doc.id)}
-                      className="w-4 h-4 text-[#2563EB] rounded border-slate-300 focus:ring-[#2563EB] cursor-pointer"
-                    />
-                  </div>
-
-                  {/* Icon badge */}
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-center shrink-0">
-                    {getCategoryIcon(doc.category)}
-                  </div>
-
-                  {/* Document details */}
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-navy-950 truncate tracking-tight">
-                      {doc.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 truncate mt-0.5">
-                      {doc.notes ? `${doc.notes} • ` : ''}
-                      {formatDate(doc.documentDate)}
-                      <span className="hidden sm:inline"> • PDF • {formatBytes(doc.fileSize)}</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right badges & mobile metadata */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="hidden sm:block">{getCategoryBadge(doc.category)}</div>
-                  <div className="text-right text-[11px] text-slate-400 font-medium sm:hidden">
-                    {formatBytes(doc.fileSize)}
-                  </div>
-                </div>
-              </label>
-            );
-          })
-        )}
       </div>
-
-      {/* Selection Summary Bar */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-        <div className="font-semibold text-slate-700">
-          {t.wizardDocumentsSelected.replace('{count}', String(selectedDocumentIds.length))}
-        </div>
-
-        <button
-          type="button"
-          onClick={onClearSelection}
-          disabled={selectedDocumentIds.length === 0}
-          className={`font-semibold transition-colors ${
-            selectedDocumentIds.length > 0
-              ? 'text-[#2563EB] hover:text-blue-700 cursor-pointer'
-              : 'text-slate-300 cursor-not-allowed'
-          }`}
-        >
-          {t.wizardClearSelection}
-        </button>
-      </div>
-    </div>
+    </section>
   );
 };
-
