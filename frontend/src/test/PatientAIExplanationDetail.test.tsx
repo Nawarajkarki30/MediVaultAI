@@ -300,10 +300,10 @@ describe('MediVault AI — Screen 02: Patient AI Explanation Detail Suite', () =
   it('14. correctly highlights AI Explanations in the sidebar navigation across modes', () => {
     renderExplanationPage(['/patient/explanations/doc-lft-01?mode=normal']);
     const aiNavBtn = screen.getByRole('button', { name: /ai explanations/i });
-    expect(aiNavBtn).toHaveClass('bg-[#EAF5EC]');
+    expect(aiNavBtn).toHaveClass('bg-white');
     expect(aiNavBtn).toHaveClass('text-[#075D30]');
 
     const dashboardNavBtn = screen.getByRole('button', { name: /^dashboard$/i });
-    expect(dashboardNavBtn).not.toHaveClass('bg-[#EAF5EC]');
+    expect(dashboardNavBtn).not.toHaveClass('bg-white');
   });
 });

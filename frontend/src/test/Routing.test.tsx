@@ -35,10 +35,8 @@ describe('MediVault AI Frontend Routing Tests', () => {
       </AuthProvider>
     );
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Welcome Back/i);
-    expect(
-      screen.getByRole('heading', { level: 2, name: /Log in to MediVault AI/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Welcome back/i);
+    expect(screen.getByRole('button', { name: /Log in/i })).toBeInTheDocument();
   });
 
   it('renders RegisterPage at "/auth/register"', () => {
@@ -52,9 +50,7 @@ describe('MediVault AI Frontend Routing Tests', () => {
       </AuthProvider>
     );
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /Create Your MediVault AI Account/i
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Create your account/i);
     expect(screen.getByLabelText(/Full name/i)).toBeInTheDocument();
   });
 
