@@ -160,11 +160,11 @@ export const InvitationAuthGate: React.FC<InvitationAuthGateProps> = ({
           </p>
         </div>
 
-        {/* Segmented Auth Choice Radio Cards */}
+        {/* Slim Single-Row Segmented Auth Toggle */}
         <div
           role="radiogroup"
           aria-label={t.screen05CardTitle}
-          className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5"
+          className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#EFEFE9] border border-[#E0E5DF] mb-5"
         >
           <button
             type="button"
@@ -174,29 +174,13 @@ export const InvitationAuthGate: React.FC<InvitationAuthGateProps> = ({
               setAuthMode('signin');
               setErrorMessage(null);
             }}
-            className={`text-left p-3.5 rounded-2xl border transition-all flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 min-h-[54px] cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs sm:text-[13px] transition-all text-center whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 cursor-pointer ${
               authMode === 'signin'
-                ? 'border-[#075D30] bg-[#F5FAF7] ring-1 ring-[#075D30]/15'
-                : 'border-[#E5E9E4] hover:border-[#CFD6D0] bg-[#FAF9F5]/60'
+                ? 'bg-white text-[#075D30] font-semibold shadow-2xs border border-[#E5E9E4]/80'
+                : 'text-[#64737A] hover:text-[#1E2629] font-medium border border-transparent'
             }`}
           >
-            <div
-              className={`w-4 h-4 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
-                authMode === 'signin'
-                  ? 'border-[#075D30] bg-[#075D30]'
-                  : 'border-[#C2CCC6] bg-white'
-              }`}
-            >
-              {authMode === 'signin' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-[13px] font-bold text-[#1E2629] leading-snug">
-                {t.screen05TabSignIn}
-              </div>
-              <div className="text-[11px] text-[#64737A] mt-0.5 leading-snug">
-                {t.screen05TabSignInDesc}
-              </div>
-            </div>
+            {t.screen05TabSignIn}
           </button>
 
           <button
@@ -207,29 +191,13 @@ export const InvitationAuthGate: React.FC<InvitationAuthGateProps> = ({
               setAuthMode('register');
               setErrorMessage(null);
             }}
-            className={`text-left p-3.5 rounded-2xl border transition-all flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 min-h-[54px] cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs sm:text-[13px] transition-all text-center whitespace-nowrap min-h-[40px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 cursor-pointer ${
               authMode === 'register'
-                ? 'border-[#075D30] bg-[#F5FAF7] ring-1 ring-[#075D30]/15'
-                : 'border-[#E5E9E4] hover:border-[#CFD6D0] bg-[#FAF9F5]/60'
+                ? 'bg-white text-[#075D30] font-semibold shadow-2xs border border-[#E5E9E4]/80'
+                : 'text-[#64737A] hover:text-[#1E2629] font-medium border border-transparent'
             }`}
           >
-            <div
-              className={`w-4 h-4 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 ${
-                authMode === 'register'
-                  ? 'border-[#075D30] bg-[#075D30]'
-                  : 'border-[#C2CCC6] bg-white'
-              }`}
-            >
-              {authMode === 'register' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs sm:text-[13px] font-bold text-[#1E2629] leading-snug">
-                {t.screen05TabRegister}
-              </div>
-              <div className="text-[11px] text-[#64737A] mt-0.5 leading-snug">
-                {t.screen05TabRegisterDesc}
-              </div>
-            </div>
+            {t.screen05TabRegister}
           </button>
         </div>
 
