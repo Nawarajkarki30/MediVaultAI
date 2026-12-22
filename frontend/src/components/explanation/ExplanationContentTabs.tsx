@@ -1,8 +1,8 @@
 // frontend/src/components/explanation/ExplanationContentTabs.tsx
-// MediVault AI — Screen 02: Educational Content Tabs (Overview, Test Results, Source & Safety)
-// Perfectly reproduces the approved wireframe layout with full English/Nepali localization.
+// MediVault AI — Screen 02: Flat Editorial Explanation Surface (Function Health / Apple Health craft)
+// Single calm white surface with hairline dividers — zero card-in-card-in-card nesting.
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Info,
   TestTube2,
@@ -13,11 +13,22 @@ import {
   ChevronDown,
   FileText,
   ExternalLink,
-  HelpCircle,
-  AlertCircle,
+  Copy,
+  Check,
+  ArrowRight,
 } from 'lucide-react';
-import { ExplanationTab, ReportExplanationData } from '../../types/explanation';
 import { Link } from 'react-router-dom';
+import { ExplanationTab, ReportExplanationData, AnalyteResult } from '../../types/explanation';
+import {
+  BiomarkerRangeTrack,
+  ListenPillButton,
+  buildReportDigest,
+  formatLocalizedNumber,
+  getPlainTestLabel,
+  sortAnalytesByAttention,
+  stripLeadingDisclaimerLabel,
+  useOnDeviceSpeech,
+} from './BiomarkerRangeTrack';
 
 interface ExplanationContentTabsProps {
   data: ReportExplanationData;
@@ -34,17 +45,200 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
   language,
   className = '',
 }) => {
-  const [expandedAnalyteId, setExpandedAnalyteId] = useState<string | null>(null);
+  const sortedAnalytes = useMemo(() => sortAnalytesByAttention(data.analytes), [data.analytes]);
+  const digest = useMemo(() => buildReportDigest(data), [data]);
+  const speech = useOnDeviceSpeech(language);
+
+  const defaultExpanded = useMemo(() => {
+    const firstAttention = sortedAnalytes.find(
+      (a) => a.status === 'above-range' || a.status === 'below-range'
+    );
+    return firstAttention ? firstAttention.id : null;
+  }, [sortedAnalytes]);
+
+  const [expandedAnalyteId, setExpandedAnalyteId] = useState<string | null>(defaultExpanded);
+  const [showClinicalAbout, setShowClinicalAbout] = useState(false);
+  const [resultsFilter, setResultsFilter] = useState<'all' | 'attention'>('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const toggleAnalyteExpand = (id: string) => {
     setExpandedAnalyteId((prev) => (prev === id ? null : id));
   };
 
+  const handleCopyQuestions = async (analyte: AnalyteResult) => {
+    const questions = language === 'en' ? analyte.doctorQuestionsEn : analyte.doctorQuestionsNe;
+    const header = language === 'en' ? analyte.testName : analyte.testNameNe;
+    const text = `${header} (${analyte.extractedValue}${analyte.unit ? ` ${analyte.unit}` : ''}):\n${questions
+      .map((q) => `- ${q}`)
+      .join('\n')}`;
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedId(analyte.id);
+      setTimeout(() => setCopiedId((curr) => (curr === analyte.id ? null : curr)), 2000);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const filteredAnalytes = useMemo(() => {
+    if (resultsFilter === 'attention') {
+      return sortedAnalytes.filter((a) => a.status === 'above-range' || a.status === 'below-range');
+    }
+    return sortedAnalytes;
+  }, [sortedAnalytes, resultsFilter]);
+
+  const renderAnalyteRow = (analyte: AnalyteResult) => {
+    const isWithin = analyte.status === 'within-range';
+    const isExpanded = expandedAnalyteId === analyte.id;
+    const plainLabel = getPlainTestLabel(analyte, language);
+    const officialName = language === 'en' ? analyte.testName : analyte.testNameNe;
+    const statusText = language === 'en' ? analyte.statusLabelEn : analyte.statusLabelNe;
+    const meaningText =
+      language === 'en' ? analyte.educationalMeaningEn : analyte.educationalMeaningNe;
+    const questions = language === 'en' ? analyte.doctorQuestionsEn : analyte.doctorQuestionsNe;
+    const singleSpeechText = `${plainLabel || officialName}. ${statusText}. ${meaningText}`;
+
+    return (
+      <div
+        key={analyte.id}
+        className={`transition-colors ${
+          !isWithin ? 'bg-[#FFFDF8] -mx-4 sm:-mx-6 px-4 sm:px-6' : ''
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => toggleAnalyteExpand(analyte.id)}
+          aria-expanded={isExpanded}
+          className="w-full text-left py-3.5 space-y-2 focus:outline-hidden group"
+        >
+          {/* Row 1: Dual-Label Title on left, Value + Chevron on right */}
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              {isWithin ? (
+                <CheckCircle2 className="w-4 h-4 text-[#075D30] shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-[#C9851A] shrink-0 mt-0.5" />
+              )}
+              <div className="min-w-0">
+                {plainLabel ? (
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                    <span className="text-[13.5px] font-semibold text-[#1E2629] leading-snug group-hover:text-[#075D30] transition-colors">
+                      {plainLabel}
+                    </span>
+                    <span className="text-[11.5px] text-[#7D8C92]">{officialName}</span>
+                  </div>
+                ) : (
+                  <p className="text-[13.5px] font-semibold text-[#1E2629] leading-snug">
+                    {officialName}
+                  </p>
+                )}
+                {!isWithin && (
+                  <span className="inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FEF3DF] text-[#9A600E]">
+                    {statusText}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="text-right">
+                {analyte.numericValue !== null ? (
+                  <p className="text-sm font-bold text-[#1E2629] tabular-nums whitespace-nowrap">
+                    {analyte.extractedValue} {analyte.unit}
+                  </p>
+                ) : null}
+                {isWithin && (
+                  <p className="text-[11px] font-medium text-[#075D30] whitespace-nowrap">
+                    {statusText}
+                  </p>
+                )}
+              </div>
+              {isExpanded ? (
+                <ChevronDown className="w-4 h-4 text-[#88969C] shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-[#88969C] shrink-0" />
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: Sleek 3-Zone Visual Range Bar */}
+          <div className="pl-6">
+            <BiomarkerRangeTrack analyte={analyte} language={language} />
+          </div>
+        </button>
+
+        {/* Row 3: Open Borderless Progressive Disclosure (No nested boxes!) */}
+        {isExpanded && (
+          <div className="pl-6 pb-4 pt-1 space-y-3.5 text-xs animate-in fade-in-50 duration-150">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-[#1E2629]">
+                  {language === 'en' ? 'What this measures' : 'यसले के जाँच गर्छ'}
+                </p>
+                <ListenPillButton
+                  speechId={`analyte-${analyte.id}`}
+                  text={singleSpeechText}
+                  language={language}
+                  speech={speech}
+                  compact
+                />
+              </div>
+              <p className="text-[#4B5B62] leading-relaxed">{meaningText}</p>
+            </div>
+
+            {/* Clean Left-Accent Doctor Questions (No nested card border) */}
+            <div className="pl-3.5 border-l-2 border-[#075D30]/35 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-semibold text-[#075D30]">
+                  {language === 'en'
+                    ? 'Questions to ask your doctor'
+                    : 'डाक्टरसँग सोध्न सकिने प्रश्नहरू'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleCopyQuestions(analyte)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64737A] hover:text-[#075D30] transition-colors"
+                >
+                  {copiedId === analyte.id ? (
+                    <>
+                      <Check className="w-3 h-3 text-[#075D30]" />
+                      <span className="text-[#075D30]">
+                        {language === 'en' ? 'Copied' : 'कपी भयो'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3" />
+                      <span>{language === 'en' ? 'Copy' : 'कपी'}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <ul className="space-y-1 text-[#3F4F55]">
+                {questions.map((q, qIdx) => (
+                  <li key={qIdx} className="leading-relaxed">
+                    · {q}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="text-[11px] text-[#88969C]">
+              {language === 'en'
+                ? `Page ${analyte.sourcePage}, Row ${analyte.sourceRow} · ${analyte.citationSource}`
+                : `पृष्ठ ${formatLocalizedNumber(analyte.sourcePage, 'ne')}, पङ्क्ति ${formatLocalizedNumber(analyte.sourceRow, 'ne')} · ${analyte.citationSource}`}
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className={`space-y-5 ${className}`}>
-      {/* Tab Segmented Bar */}
+      {/* Recessed Editorial Tab Bar */}
       <div
-        className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80"
+        className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#EFEFE9] border border-[#E0E5DF]"
         role="tablist"
         aria-label="Explanation sections"
       >
@@ -53,14 +247,14 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
           role="tab"
           aria-selected={activeTab === 'overview'}
           onClick={() => onChangeTab('overview')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-1.5 sm:px-2.5 rounded-xl text-[11.5px] sm:text-xs font-semibold transition-all min-h-[36px] whitespace-nowrap ${
             activeTab === 'overview'
-              ? 'bg-brand-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-          } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+              ? 'bg-white text-[#075D30] shadow-2xs'
+              : 'text-[#526066] hover:text-[#1E2629]'
+          } focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/35`}
         >
-          <Info className="w-4 h-4" />
-          <span>{language === 'en' ? 'Overview' : 'सिंहावलोकन (Overview)'}</span>
+          <Info className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+          <span>{language === 'en' ? 'Overview' : 'सारांश'}</span>
         </button>
 
         <button
@@ -68,14 +262,14 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
           role="tab"
           aria-selected={activeTab === 'test-results'}
           onClick={() => onChangeTab('test-results')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-1.5 sm:px-2.5 rounded-xl text-[11.5px] sm:text-xs font-semibold transition-all min-h-[36px] whitespace-nowrap ${
             activeTab === 'test-results'
-              ? 'bg-brand-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-          } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+              ? 'bg-white text-[#075D30] shadow-2xs'
+              : 'text-[#526066] hover:text-[#1E2629]'
+          } focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/35`}
         >
-          <TestTube2 className="w-4 h-4" />
-          <span>{language === 'en' ? 'Test Results' : 'परीक्षण नतिजा'}</span>
+          <TestTube2 className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+          <span>{language === 'en' ? 'Test Results' : 'नतिजाहरू'}</span>
         </button>
 
         <button
@@ -83,370 +277,202 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
           role="tab"
           aria-selected={activeTab === 'source-safety'}
           onClick={() => onChangeTab('source-safety')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all min-h-[40px] ${
+          className={`flex items-center justify-center gap-1.5 py-2 px-1.5 sm:px-2.5 rounded-xl text-[11.5px] sm:text-xs font-semibold transition-all min-h-[36px] whitespace-nowrap ${
             activeTab === 'source-safety'
-              ? 'bg-brand-600 text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-          } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+              ? 'bg-white text-[#075D30] shadow-2xs'
+              : 'text-[#526066] hover:text-[#1E2629]'
+          } focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/35`}
         >
-          <ShieldCheck className="w-4 h-4" />
+          <ShieldCheck className="hidden sm:block w-3.5 h-3.5 shrink-0" />
           <span>{language === 'en' ? 'Source & Safety' : 'स्रोत र सुरक्षा'}</span>
         </button>
       </div>
 
       {/* =================================================================== */}
-      {/* TAB 1: OVERVIEW */}
+      {/* TAB 1: OVERVIEW (Open Editorial Rhythm, Zero Nested Cards) */}
       {/* =================================================================== */}
       {activeTab === 'overview' && (
         <div className="space-y-5 animate-in fade-in-50 duration-200" role="tabpanel">
-          {/* About This Test Panel */}
-          <div className="space-y-2">
-            <h3 className="text-base font-bold text-slate-900">
-              {language === 'en' ? data.aboutTitleEn : data.aboutTitleNe}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {language === 'en' ? data.aboutTextEn : data.aboutTextNe}
+          {/* Single Concise Plain-Language Block (Replaces repetitive twin paragraphs) */}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#1E2629]">
+                {language === 'en' ? data.aboutTitleEn : data.aboutTitleNe}
+              </h3>
+              <span className="text-[11px] font-medium text-[#075D30]">
+                {language === 'en' ? 'In Simple Terms' : 'सरल भाषामा'}
+              </span>
+            </div>
+
+            <p className="text-xs sm:text-[13px] text-[#4B5B62] leading-relaxed">
+              {language === 'en' ? data.simpleTermsEn : data.simpleTermsNe}{' '}
+              {!showClinicalAbout && (
+                <button
+                  type="button"
+                  onClick={() => setShowClinicalAbout(true)}
+                  className="text-[#075D30] font-medium hover:underline inline"
+                >
+                  {language === 'en' ? 'More details' : 'थप पढ्नुहोस्'}
+                </button>
+              )}
+            </p>
+
+            {showClinicalAbout && (
+              <p className="text-xs text-[#64737A] leading-relaxed pt-1">
+                {language === 'en' ? data.aboutTextEn : data.aboutTextNe}
+              </p>
+            )}
+          </div>
+
+          {/* Key Tests — Single Clean Hairline-Divided List */}
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2 pb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64737A]">
+                {language === 'en' ? 'Key Tests in This Report' : 'मुख्य परीक्षणहरू'}
+              </h4>
+              {sortedAnalytes.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => onChangeTab('test-results')}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#075D30] hover:text-[#054A26] transition-colors"
+                >
+                  <span>
+                    {language === 'en'
+                      ? `All ${sortedAnalytes.length} results`
+                      : `सबै ${formatLocalizedNumber(sortedAnalytes.length, 'ne')} हेर्नुहोस्`}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="divide-y divide-[#ECEFE9] border-t border-b border-[#ECEFE9]">
+              {sortedAnalytes.slice(0, 4).map((analyte) => renderAnalyteRow(analyte))}
+            </div>
+          </div>
+
+          {/* Quiet Borderless Educational Footnote */}
+          <div className="flex items-start gap-2 text-[11.5px] text-[#64737A] leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-[#075D30] shrink-0 mt-0.5" />
+            <p>
+              <span className="font-semibold text-[#35444A]">
+                {language === 'en' ? 'Educational note: ' : 'शैक्षिक जानकारी: '}
+              </span>
+              {stripLeadingDisclaimerLabel(
+                language === 'en' ? data.disclaimerEn : data.disclaimerNe
+              )}
             </p>
           </div>
-
-          {/* In Simple Terms Callout Box (Matches Wireframe!) */}
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/70 flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 border border-blue-200 flex items-center justify-center shrink-0 mt-0.5">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-xs font-bold text-blue-900 uppercase tracking-wide">
-                {language === 'en' ? 'In Simple Terms' : 'सरल भाषामा'}
-              </h4>
-              <p className="text-xs text-blue-800 leading-relaxed">
-                {language === 'en' ? data.simpleTermsEn : data.simpleTermsNe}
-              </p>
-            </div>
-          </div>
-
-          {/* Key Tests in This Report Table (Matches Wireframe!) */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">
-                {language === 'en' ? 'Key Tests in This Report' : 'यस रिपोर्टका मुख्य परीक्षणहरू'}
-              </h4>
-              <span className="text-xs text-slate-400 font-medium">
-                {data.analytes.length} {language === 'en' ? 'tests analyzed' : 'परीक्षणहरू'}
-              </span>
-            </div>
-
-            {/* Accessible Table / List */}
-            <div className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs divide-y divide-slate-100">
-              {/* Header Row (Desktop) */}
-              <div className="hidden sm:grid grid-cols-12 gap-3 px-4 py-2.5 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <span className="col-span-4">{language === 'en' ? 'Test' : 'परीक्षण'}</span>
-                <span className="col-span-2">{language === 'en' ? 'Your Result' : 'नतिजा'}</span>
-                <span className="col-span-3">
-                  {language === 'en' ? 'Reference Range' : 'मानक दायरा'}
-                </span>
-                <span className="col-span-3 text-right">
-                  {language === 'en' ? 'Meaning (General)' : 'अर्थ (सामान्य)'}
-                </span>
-              </div>
-
-              {/* Data Rows */}
-              {data.analytes.slice(0, 5).map((analyte) => {
-                const isWithin = analyte.status === 'within-range';
-                const isExpanded = expandedAnalyteId === analyte.id;
-
-                return (
-                  <div key={analyte.id} className="transition-colors hover:bg-slate-50/80">
-                    <button
-                      type="button"
-                      onClick={() => toggleAnalyteExpand(analyte.id)}
-                      className="w-full text-left p-3.5 sm:px-4 sm:py-3 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center focus:outline-hidden focus:bg-blue-50/40"
-                      aria-expanded={isExpanded}
-                    >
-                      {/* Column 1: Test Name + Icon */}
-                      <div className="sm:col-span-4 flex items-center gap-2">
-                        {isWithin ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        ) : (
-                          <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                        )}
-                        <span className="text-xs font-bold text-slate-900 truncate">
-                          {language === 'en' ? analyte.testName : analyte.testNameNe}
-                        </span>
-                      </div>
-
-                      {/* Column 2: Extracted Value */}
-                      <div className="sm:col-span-2 text-xs font-semibold text-slate-800">
-                        <span className="sm:hidden text-slate-400 font-normal mr-1.5">Result:</span>
-                        {analyte.extractedValue} {analyte.unit}
-                      </div>
-
-                      {/* Column 3: Reference Interval */}
-                      <div className="sm:col-span-3 text-xs text-slate-500">
-                        <span className="sm:hidden text-slate-400 mr-1.5">Normal:</span>
-                        {analyte.referenceRange}
-                      </div>
-
-                      {/* Column 4: Meaning Status & Chevron */}
-                      <div className="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2">
-                        <span
-                          className={`text-xs font-semibold truncate ${
-                            isWithin ? 'text-slate-600' : 'text-amber-700'
-                          }`}
-                        >
-                          {language === 'en' ? analyte.statusLabelEn : analyte.statusLabelNe}
-                        </span>
-                        {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                        )}
-                      </div>
-                    </button>
-
-                    {/* Expandable Accordion for Analyte Details */}
-                    {isExpanded && (
-                      <div className="p-4 bg-slate-50/90 border-t border-slate-100 text-xs space-y-3 animate-in fade-in-50 duration-150">
-                        <div>
-                          <p className="font-semibold text-slate-700 mb-1">
-                            {language === 'en' ? 'What this measures:' : 'यसले के मापन गर्छ:'}
-                          </p>
-                          <p className="text-slate-600 leading-relaxed">
-                            {language === 'en'
-                              ? analyte.educationalMeaningEn
-                              : analyte.educationalMeaningNe}
-                          </p>
-                        </div>
-
-                        {/* Questions for Doctor */}
-                        <div className="space-y-1">
-                          <p className="font-semibold text-slate-700 flex items-center gap-1.5">
-                            <HelpCircle className="w-3.5 h-3.5 text-brand-600" />
-                            {language === 'en'
-                              ? 'Suggested Questions for Your Doctor:'
-                              : 'चिकित्सकसँग सोध्न सकिने प्रश्नहरू:'}
-                          </p>
-                          <ul className="list-disc list-inside space-y-0.5 text-slate-600 pl-1">
-                            {(language === 'en'
-                              ? analyte.doctorQuestionsEn
-                              : analyte.doctorQuestionsNe
-                            ).map((q, qIdx) => (
-                              <li key={qIdx}>{q}</li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Source citation */}
-                        <p className="text-[11px] text-slate-400 pt-1 border-t border-slate-200/60">
-                          {analyte.citationSource}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Important Medical Disclaimer Notice (Matches Wireframe!) */}
-          <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="space-y-1 text-xs text-amber-900 leading-relaxed">
-              <span className="font-bold">
-                {language === 'en' ? 'Important Notice: ' : 'महत्वपूर्ण सूचना: '}
-              </span>
-              <span>{language === 'en' ? data.disclaimerEn : data.disclaimerNe}</span>
-            </div>
-          </div>
         </div>
       )}
 
       {/* =================================================================== */}
-      {/* TAB 2: DETAILED TEST RESULTS */}
+      {/* TAB 2: ALL TESTED PARAMETERS */}
       {/* =================================================================== */}
       {activeTab === 'test-results' && (
-        <div className="space-y-4 animate-in fade-in-50 duration-200" role="tabpanel">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">
+        <div className="space-y-3 animate-in fade-in-50 duration-200" role="tabpanel">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <h3 className="text-sm font-semibold text-[#1E2629]">
               {language === 'en'
                 ? `All Tested Parameters (${data.analytes.length})`
-                : `सम्पूर्ण परीक्षण सूची (${data.analytes.length})`}
+                : `सम्पूर्ण परीक्षण सूची (${formatLocalizedNumber(data.analytes.length, 'ne')})`}
             </h3>
-            <span className="text-xs text-slate-500">
-              {language === 'en'
-                ? 'Click card to view doctor prompts'
-                : 'विवरण हेर्न कार्ड थिच्नुहोस्'}
-            </span>
+
+            {digest.attentionCount > 0 && (
+              <div className="inline-flex items-center p-0.5 rounded-full bg-[#EFEFE9] border border-[#E0E5DF]">
+                <button
+                  type="button"
+                  onClick={() => setResultsFilter('all')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                    resultsFilter === 'all'
+                      ? 'bg-white text-[#1E2629] shadow-2xs'
+                      : 'text-[#64737A] hover:text-[#1E2629]'
+                  }`}
+                >
+                  {language === 'en'
+                    ? `All (${data.analytes.length})`
+                    : `सबै (${formatLocalizedNumber(data.analytes.length, 'ne')})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResultsFilter('attention')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                    resultsFilter === 'attention'
+                      ? 'bg-white text-[#A3640C] shadow-2xs'
+                      : 'text-[#64737A] hover:text-[#1E2629]'
+                  }`}
+                >
+                  {language === 'en'
+                    ? `To discuss (${digest.attentionCount})`
+                    : `सोध्नुपर्ने (${formatLocalizedNumber(digest.attentionCount, 'ne')})`}
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Full List of Analytes */}
-          <div className="space-y-3">
-            {data.analytes.map((analyte) => {
-              const isWithin = analyte.status === 'within-range';
-              const isExpanded = expandedAnalyteId === analyte.id;
-
-              return (
-                <div
-                  key={analyte.id}
-                  className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs transition-all hover:border-slate-300"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleAnalyteExpand(analyte.id)}
-                    className="w-full text-left p-4 flex items-center justify-between gap-3 focus:outline-hidden"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                          isWithin
-                            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-600 border border-amber-200'
-                        }`}
-                      >
-                        {isWithin ? (
-                          <CheckCircle2 className="w-4 h-4" />
-                        ) : (
-                          <AlertTriangle className="w-4 h-4" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                          {language === 'en' ? analyte.testName : analyte.testNameNe}
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          {language === 'en' ? 'Normal Range:' : 'सामान्य सीमा:'}{' '}
-                          {analyte.referenceRange}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right">
-                        <span className="text-sm font-bold text-slate-900">
-                          {analyte.extractedValue} {analyte.unit}
-                        </span>
-                        <p
-                          className={`text-[11px] font-semibold ${
-                            isWithin ? 'text-emerald-700' : 'text-amber-700'
-                          }`}
-                        >
-                          {language === 'en' ? analyte.statusLabelEn : analyte.statusLabelNe}
-                        </p>
-                      </div>
-                      {isExpanded ? (
-                        <ChevronDown className="w-4 h-4 text-slate-400" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-slate-400" />
-                      )}
-                    </div>
-                  </button>
-
-                  {/* Expanded Detail Panel */}
-                  {isExpanded && (
-                    <div className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/60 space-y-4 text-xs">
-                      <div>
-                        <h5 className="font-bold text-slate-800 mb-1">
-                          {language === 'en' ? 'Educational Significance' : 'शैक्षिक महत्व'}
-                        </h5>
-                        <p className="text-slate-600 leading-relaxed">
-                          {language === 'en'
-                            ? analyte.educationalMeaningEn
-                            : analyte.educationalMeaningNe}
-                        </p>
-                      </div>
-
-                      {/* Doctor Discussion Questions */}
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5">
-                        <h5 className="font-bold text-brand-800 flex items-center gap-1.5">
-                          <HelpCircle className="w-4 h-4 text-brand-600" />
-                          {language === 'en'
-                            ? 'Questions to Discuss with Your Doctor'
-                            : 'चिकित्सकसँग परामर्श गर्दा सोध्न सकिने प्रश्नहरू'}
-                        </h5>
-                        <ul className="list-disc list-inside space-y-1 text-slate-700 pl-1">
-                          {(language === 'en'
-                            ? analyte.doctorQuestionsEn
-                            : analyte.doctorQuestionsNe
-                          ).map((prompt, pIdx) => (
-                            <li key={pIdx}>{prompt}</li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Grounding Citation Footer */}
-                      <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-200/60">
-                        <span>
-                          {language === 'en'
-                            ? `Location: Page ${analyte.sourcePage}, Row ${analyte.sourceRow}`
-                            : `स्थान: पृष्ठ ${analyte.sourcePage}, पङ्क्ति ${analyte.sourceRow}`}
-                        </span>
-                        <span>{analyte.citationSource}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="divide-y divide-[#ECEFE9] border-t border-b border-[#ECEFE9]">
+            {filteredAnalytes.map((analyte) => renderAnalyteRow(analyte))}
           </div>
         </div>
       )}
 
       {/* =================================================================== */}
-      {/* TAB 3: SOURCE & SAFETY */}
+      {/* TAB 3: SOURCE & SAFETY (Clean Hairline Sections) */}
       {/* =================================================================== */}
       {activeTab === 'source-safety' && (
-        <div className="space-y-5 animate-in fade-in-50 duration-200" role="tabpanel">
-          {/* Source Review Status Card */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {language === 'en'
-                  ? 'Source Review Verification • Patient Confirmed'
-                  : 'स्रोत समीक्षा प्रमाणीकरण • बिरामीद्वारा रुजु'}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+        <div
+          className="divide-y divide-[#ECEFE9] animate-in fade-in-50 duration-200"
+          role="tabpanel"
+        >
+          {/* Source Review Verification */}
+          <div className="pb-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64737A]">
+                {language === 'en' ? 'Source Review Verification' : 'स्रोत समीक्षा प्रमाणीकरण'}
+              </h4>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EAF4EE] text-[#075D30] text-[11px] font-semibold inline-flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 {language === 'en' ? 'Source Reviewed' : 'स्रोत रुजु गरिएको'}
               </span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <p>
-                <strong>
-                  {language === 'en'
-                    ? 'Clinical Verification Not Performed: '
-                    : 'चिकित्सकीय प्रमाणीकरण नगरिएको: '}
-                </strong>
-                {language === 'en'
-                  ? 'Patient confirmation verifies transcription fidelity from the physical document. Educational explanations do not constitute medical advice or clinical validation.'
-                  : 'बिरामीको रुजुले भौतिक कागजातबाट पाठ शुद्ध रूपमा उतारिएको पुष्टि गर्छ। यो कुनै चिकित्सा सल्लाह वा प्रमाणीकरण होइन।'}
-              </p>
-            </div>
-
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-[#4B5B62] leading-relaxed">
               {language === 'en' ? data.sourceNoticeEn : data.sourceNoticeNe}
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-2">
+            <p className="text-[11.5px] text-[#64737A] leading-relaxed">
+              <strong className="text-[#35444A]">
+                {language === 'en'
+                  ? 'Clinical Verification Not Performed: '
+                  : 'चिकित्सकीय प्रमाणीकरण नगरिएको: '}
+              </strong>
+              {language === 'en'
+                ? 'Patient confirmation verifies that extracted numbers match your physical report. Explanations are educational only and never replace a licensed physician.'
+                : 'बिरामीको रुजुले कागजातका मानहरू सही उतारिएको पुष्टि गर्छ। यो केवल शैक्षिक जानकारी हो र चिकित्सकको सल्लाहको विकल्प होइन।'}
+            </p>
+
+            <div className="pt-1">
               <Link
                 to={`/patient/vault/${data.documentId}/intelligence`}
-                className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF9F5] hover:bg-[#EFEFE9] border border-[#E0E5DF] text-[#1E2629] text-xs font-semibold transition-colors"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-600" />
-                <span>{language === 'en' ? 'View Review UI' : 'रिभ्यु इन्टरफेस खोल्नुहोस्'}</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
+                <FileText className="w-3.5 h-3.5 text-[#075D30]" />
+                <span>
+                  {language === 'en' ? 'View Extracted Report Values' : 'निकालिएका मानहरू हेर्नुहोस्'}
+                </span>
+                <ExternalLink className="w-3 h-3 text-[#64737A]" />
               </Link>
             </div>
           </div>
 
-          {/* Educational Grounding & Citations */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          {/* Medical Knowledge Literature */}
+          <div className="py-4 space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64737A]">
               {language === 'en' ? 'Medical Knowledge Literature' : 'चिकित्सा स्रोत तथा सन्दर्भ'}
             </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-[#4B5B62] leading-relaxed">
               {language === 'en'
-                ? 'Definitions and physiological roles are grounded in curated literature from the U.S. National Library of Medicine (MedlinePlus), the World Health Organization (WHO), and LOINC terminology standards.'
+                ? 'Definitions and physiological roles are grounded in curated public medical literature from the U.S. National Library of Medicine (MedlinePlus), the World Health Organization (WHO), and LOINC terminology standards.'
                 : 'यसमा उल्लेखित परिभाषा तथा जानकारीहरू अमेरिकी राष्ट्रिय चिकित्सा पुस्तकालय (MedlinePlus), विश्व स्वास्थ्य संगठन (WHO) र LOINC मानकहरूमा आधारित छन्।'}
             </p>
             {data.medlinePlusTopicUrl && (
@@ -454,7 +480,7 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
                 href={data.medlinePlusTopicUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#075D30] hover:text-[#054A26] hover:underline"
               >
                 <span>
                   {language === 'en' ? 'MedlinePlus Topic Guide' : 'MedlinePlus आधिकारिक गाइड'}
@@ -464,18 +490,18 @@ export const ExplanationContentTabs: React.FC<ExplanationContentTabsProps> = ({
             )}
           </div>
 
-          {/* Privacy & Zero-Cloud Guarantee */}
-          <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1.5 text-xs text-emerald-900">
-            <h4 className="font-bold flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          {/* On-Device Privacy Guarantee */}
+          <div className="pt-4 space-y-1.5 text-xs text-[#3E5248]">
+            <h4 className="font-semibold flex items-center gap-1.5 text-[#075D30]">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
               {language === 'en'
                 ? 'On-Device Privacy Guarantee'
                 : 'गोपनीयता तथा सुरक्षा ग्यारेन्टी'}
             </h4>
-            <p className="leading-relaxed">
+            <p className="leading-relaxed text-[#4B5B62]">
               {language === 'en'
-                ? 'Your personal health data is processed entirely within your authenticated local session. No medical details or numbers are transmitted to external third-party AI APIs.'
-                : 'तपाईंको स्वास्थ्य सम्बन्धी कुनै पनि जानकारी कुनै तेस्रो पक्ष वा बाह्य AI सर्भरमा पठाइँदैन। सबै प्रक्रिया स्थानीय रूपमा सुरक्षित रहन्छ।'}
+                ? 'Your personal health data and audio read-aloud are processed within your authenticated session. No personal medical numbers are sent to external third-party AI APIs.'
+                : 'तपाईंको स्वास्थ्य सम्बन्धी जानकारी र अडियो पठन कुनै तेस्रो पक्ष वा बाह्य AI सर्भरमा पठाइँदैन। सबै प्रक्रिया सुरक्षित रूपमा स्थानीय रूपमा चल्छ।'}
             </p>
           </div>
         </div>

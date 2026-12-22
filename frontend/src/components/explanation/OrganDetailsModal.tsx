@@ -1,8 +1,8 @@
 // frontend/src/components/explanation/OrganDetailsModal.tsx
-// MediVault AI — Screen 02: Organ Anatomical & Clinical Details Modal
+// MediVault AI — Screen 02: Warm Editorial Organ Details Sheet (Mobile Bottom Sheet / Desktop Dialog)
 
 import React, { useEffect, useRef } from 'react';
-import { X, Layers, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { OrganMetadata } from '../../types/explanation';
 
 interface OrganDetailsModalProps {
@@ -20,7 +20,6 @@ export const OrganDetailsModal: React.FC<OrganDetailsModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -35,33 +34,39 @@ export const OrganDetailsModal: React.FC<OrganDetailsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E2629]/45 backdrop-blur-xs animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-labelledby="organ-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
         ref={modalRef}
-        className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden space-y-5 p-6 sm:p-7"
+        className="relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E5E9E4] p-5 sm:p-6 space-y-5"
       >
         {/* Header Row */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center border shadow-xs"
+              className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: `${organ.colorHighlight}15`,
+                backgroundColor: `${organ.colorHighlight}16`,
                 borderColor: `${organ.colorHighlight}40`,
-                color: organ.colorHighlight,
               }}
+              aria-hidden="true"
             >
-              <Layers className="w-6 h-6" />
+              <span
+                className="w-3.5 h-3.5 rounded-full"
+                style={{ backgroundColor: organ.colorHighlight }}
+              />
             </div>
-            <div>
-              <h3 id="organ-modal-title" className="text-lg font-bold text-slate-900">
+            <div className="min-w-0">
+              <h3 id="organ-modal-title" className="text-lg font-semibold text-[#1E2629] truncate">
                 {language === 'en' ? organ.nameEn : organ.nameNe}
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-[#64737A]">
                 {language === 'en' ? organ.subtitleEn : organ.subtitleNe}
               </p>
             </div>
@@ -70,76 +75,76 @@ export const OrganDetailsModal: React.FC<OrganDetailsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors focus:ring-2 focus:ring-brand-500"
+            className="w-9 h-9 rounded-full bg-[#FAF9F5] hover:bg-[#EFEFE9] text-[#64737A] hover:text-[#1E2629] flex items-center justify-center shrink-0 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/40"
             aria-label="Close organ details"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Anatomical Overview */}
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {language === 'en' ? 'What It Does in Your Body' : 'शरीरमा यसको काम के हो?'}
+        {/* Plain-Language Overview */}
+        <div className="space-y-1.5">
+          <h4 className="text-xs font-semibold text-[#526066]">
+            {language === 'en' ? 'What it does in your body' : 'शरीरमा यसको काम के हो?'}
           </h4>
-          <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+          <p className="text-xs sm:text-[13px] text-[#35444A] leading-relaxed bg-[#FAF9F5] p-3.5 rounded-2xl border border-[#E5E9E4]">
             {language === 'en' ? organ.descriptionEn : organ.descriptionNe}
           </p>
         </div>
 
-        {/* Biological Role */}
-        <div className="space-y-1.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {language === 'en' ? 'Core Biological Role' : 'मुख्य जैविक भूमिका'}
+        {/* Core Biological Role */}
+        <div className="space-y-1">
+          <h4 className="text-xs font-semibold text-[#526066]">
+            {language === 'en' ? 'Why doctors check it' : 'डाक्टरले किन जाँच गर्छन्'}
           </h4>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-[#526066] leading-relaxed">
             {language === 'en' ? organ.biologicalRoleEn : organ.biologicalRoleNe}
           </p>
         </div>
 
-        {/* Common Clinical Tests */}
+        {/* Common Related Tests (Calm Emerald Chips) */}
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            {language === 'en' ? 'Tests Evaluating This Organ' : 'यस अङ्गसँग सम्बन्धित परीक्षणहरू'}
+          <h4 className="text-xs font-semibold text-[#526066]">
+            {language === 'en' ? 'Common tests for this organ' : 'यस अङ्गका मुख्य परीक्षणहरू'}
           </h4>
           <div className="flex flex-wrap gap-1.5">
             {(language === 'en' ? organ.relatedTestsEn : organ.relatedTestsNe).map(
               (testName, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold flex items-center gap-1.5"
+                  className="px-2.5 py-1 rounded-full bg-[#F3F8F5] text-[#075D30] border border-[#D4E6DC] text-xs font-medium inline-flex items-center gap-1.5"
                 >
-                  <CheckCircle2 className="w-3 h-3 text-blue-600" />
-                  {testName}
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span>{testName}</span>
                 </span>
               )
             )}
           </div>
         </div>
 
-        {/* Highlighting Safety Clarification */}
-        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3 text-amber-900 text-xs">
-          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="leading-relaxed font-medium">
+        {/* Calm Educational Note */}
+        <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-start gap-2.5 text-[#526066] text-xs">
+          <ShieldCheck className="w-4 h-4 text-[#075D30] shrink-0 mt-0.5" />
+          <div className="space-y-1 leading-relaxed">
+            <p>
               {language === 'en'
                 ? 'Educational Note: Highlighting this organ indicates that the laboratory test in your report measures its physiological functions. Highlighting does not signify illness, damage, or disease.'
                 : 'शैक्षिक जानकारी: यो अङ्ग चिन्हित हुनुको अर्थ तपाईंको रिपोर्टमा भएका परीक्षणहरू यसका कार्यहरूसँग सम्बन्धित छन् भन्ने मात्र हो। यसले कुनै रोग वा खराबी भएको संकेत गर्दैन।'}
             </p>
-            <p className="text-[11px] text-amber-800/90 leading-relaxed">
+            <p className="text-[11px] text-[#7D8C92]">
               {language === 'en'
-                ? 'Model Limitation: This 3D representation is a simplified educational guide. It is strictly non-diagnostic and not an individualized radiological or surgical reconstruction.'
-                : 'मोडल सीमा: यो ३D दृश्य एक सरलीकृत शैक्षिक गाइड हो। यो पूर्ण रूपमा गैर-निदानात्मक हो र व्यक्तिगत शल्यक्रिया वा रेडियोलोजिकल पुनर्निर्माण होइन।'}
+                ? 'This 3D visual is a simplified educational guide — not a scan of your own body.'
+                : 'यो ३D दृश्य एक सरल शैक्षिक गाइड मात्र हो — तपाईंको आफ्नै शरीरको स्क्यान होइन।'}
             </p>
           </div>
         </div>
 
-        {/* Footer Close */}
-        <div className="pt-2 flex justify-end">
+        {/* Emerald Footer CTA */}
+        <div className="pt-1 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-colors focus:ring-2 focus:ring-brand-500"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/40"
           >
             {language === 'en' ? 'Close Details' : 'बन्द गर्नुहोस्'}
           </button>

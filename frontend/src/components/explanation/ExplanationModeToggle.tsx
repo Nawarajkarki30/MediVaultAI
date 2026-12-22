@@ -1,5 +1,5 @@
 // frontend/src/components/explanation/ExplanationModeToggle.tsx
-// MediVault AI — Screen 02: Mode Toggle (3D Body vs List View / Normal Explanation)
+// MediVault AI — Screen 02: Recessed Tactile Mode Toggle (3D Body vs List View)
 
 import React from 'react';
 import { Box, List } from 'lucide-react';
@@ -20,42 +20,40 @@ export const ExplanationModeToggle: React.FC<ExplanationModeToggleProps> = ({
 }) => {
   return (
     <div
-      className={`inline-flex items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200/80 shadow-2xs ${className}`}
+      className={`inline-flex items-center p-1 rounded-full bg-[#EFEFE9] border border-[#E0E5DF] ${className}`}
       role="radiogroup"
       aria-label={language === 'en' ? 'Explanation presentation mode' : 'व्याख्या प्रस्तुति मोड'}
     >
-      {/* 3D Body Button */}
       <button
         type="button"
         role="radio"
         aria-checked={mode === '3d-body'}
         onClick={() => onChangeMode('3d-body')}
-        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[38px] ${
+        className={`flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all min-h-[34px] whitespace-nowrap ${
           mode === '3d-body'
-            ? 'bg-brand-600 text-white shadow-xs'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-        } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+            ? 'bg-[#075D30] text-white shadow-xs'
+            : 'text-[#526066] hover:text-[#1E2629]'
+        } focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/40`}
         data-testid="toggle-3d-body"
       >
-        <Box className="w-4 h-4" />
+        <Box className="w-3.5 h-3.5" />
         <span>{language === 'en' ? '3D Body' : '३D शरीर'}</span>
       </button>
 
-      {/* List View / Normal Explanation Button */}
       <button
         type="button"
         role="radio"
         aria-checked={mode === 'normal'}
         onClick={() => onChangeMode('normal')}
-        className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all min-h-[38px] ${
+        className={`flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all min-h-[34px] whitespace-nowrap ${
           mode === 'normal'
-            ? 'bg-brand-600 text-white shadow-xs'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-        } focus:outline-hidden focus:ring-2 focus:ring-brand-500`}
+            ? 'bg-[#075D30] text-white shadow-xs'
+            : 'text-[#526066] hover:text-[#1E2629]'
+        } focus:outline-hidden focus:ring-2 focus:ring-[#075D30]/40`}
         data-testid="toggle-list-view"
       >
-        <List className="w-4 h-4" />
-        <span>{language === 'en' ? 'List View' : 'सूची मोड (List View)'}</span>
+        <List className="w-3.5 h-3.5" />
+        <span>{language === 'en' ? 'List View' : 'सरल सूची'}</span>
       </button>
     </div>
   );

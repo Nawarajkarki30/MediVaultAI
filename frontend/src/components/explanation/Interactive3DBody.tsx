@@ -1,14 +1,14 @@
 // frontend/src/components/explanation/Interactive3DBody.tsx
-// MediVault AI — Screen 02: Interactive 3D Anatomical Body
+// MediVault AI — Screen 02: Botanical-Obsidian 3D Anatomical Atlas
 //
 // Renders a real, licensed anatomical reference body with co-registered organs:
 //   Source: HuBMAP Human Reference Atlas (HRA) 3D Reference Object Library v1.2
-//           (Visible Human Male: skin, liver, heart, left/right kidney)
+//           (Visible Human Male: skin, liver, heart, left/right kidney, pelvis, brain)
 //   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
-//   Modifications: materials replaced with translucent educational shading; no geometry edits.
+//   Modifications: materials replaced with calm translucent botanical shading; no geometry edits.
 // See frontend/public/models/ATTRIBUTION.md.
 //
-// Educational visualisation only — not a surgical, radiological or patient-specific reconstruction.
+// Educational visualization only — not a surgical, radiological, or patient-specific reconstruction.
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
@@ -19,9 +19,9 @@ import {
   Minus,
   RotateCcw,
   Info,
-  ShieldCheck,
   AlertTriangle,
   Loader2,
+  X,
 } from 'lucide-react';
 import { OrganSystemId, OrganMetadata } from '../../types/explanation';
 import { ORGAN_METADATA_MAP } from '../../data/demoExplanation';
@@ -48,10 +48,9 @@ export interface ClickedBodyRegion {
 
 /**
  * Maps 3D coordinates on the Visible Human Male surface to anatomical bones & joints.
- * Allows patients to click anywhere on the body to understand local skeletal structure.
  */
 export function detectBodyRegionFromCoords(x: number, y: number, z: number): ClickedBodyRegion {
-  const isRight = x < 0; // Anatomical orientation (viewer left is patient right)
+  const isRight = x < 0;
   const sideEn = isRight ? 'Right' : 'Left';
   const sideNe = isRight ? 'दायाँ' : 'बायाँ';
 
@@ -183,7 +182,6 @@ export function detectBodyRegionFromCoords(x: number, y: number, z: number): Cli
 const MODEL_BASE = '/models';
 const BODY_MODEL = `${MODEL_BASE}/VH_M_Skin.glb`;
 
-/** Organ models from the HRA library, all in the same body coordinate frame as the skin. */
 const ORGAN_MODELS: Array<{ organId: OrganSystemId; url: string }> = [
   { organId: 'liver', url: `${MODEL_BASE}/VH_M_Liver.glb` },
   { organId: 'heart', url: `${MODEL_BASE}/VH_M_Heart.glb` },
@@ -193,7 +191,6 @@ const ORGAN_MODELS: Array<{ organId: OrganSystemId; url: string }> = [
   { organId: 'brain', url: `${MODEL_BASE}/Allen_M_Brain.glb` },
 ];
 
-/** Organs and skeletal structures that have a real 3D reference mesh. Others are explained in text only. */
 const MODELLED_ORGANS: ReadonlySet<OrganSystemId> = new Set([
   'liver',
   'heart',
@@ -202,19 +199,39 @@ const MODELLED_ORGANS: ReadonlySet<OrganSystemId> = new Set([
   'brain',
 ]);
 
-/** Camera framing: Torso & organ prominence matching the approved wireframe. */
-function getCameraHome(isSmall: boolean): THREE.Vector3 {
-  return isSmall ? new THREE.Vector3(0, 0.14, 2.3) : new THREE.Vector3(0, 0.14, 2.1);
+/** Full head-to-mid-thigh framing with generous headroom above skull and clear room for bottom pill. */
+function getCameraHome(isSmall: boolean): { y: number; z: number } {
+  return isSmall ? { y: 0.21, z: 2.72 } : { y: 0.21, z: 2.5 };
 }
-const ZOOM_MIN = 0.9;
+
+/** Gentle organ camera focus targets so switching systems frames the highlighted anatomy cleanly. */
+function getCameraTargetForOrgan(organId: OrganSystemId, isSmall: boolean): { y: number; z: number } {
+  const home = getCameraHome(isSmall);
+  switch (organId) {
+    case 'brain':
+      return { y: 0.56, z: isSmall ? 2.1 : 1.95 };
+    case 'heart':
+      return { y: 0.34, z: isSmall ? 2.45 : 2.25 };
+    case 'liver':
+      return { y: 0.22, z: isSmall ? 2.6 : 2.38 };
+    case 'kidneys':
+      return { y: 0.16, z: isSmall ? 2.55 : 2.35 };
+    case 'skeletal':
+      return { y: 0.02, z: isSmall ? 2.6 : 2.4 };
+    default:
+      return home;
+  }
+}
+
+const ZOOM_MIN = 1.1;
 const ZOOM_MAX = 3.6;
 
-/** Translucent "x-ray" body shell: Fresnel rim glow, faint interior. */
+/** Calm editorial translucent botanical-ivory Fresnel shell. */
 function createBodyShellMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
-      uBase: { value: new THREE.Color(0x1d4ed8) },
-      uRim: { value: new THREE.Color(0x7dd3fc) },
+      uBase: { value: new THREE.Color(0x0b3d2b) },
+      uRim: { value: new THREE.Color(0xd6ece0) },
     },
     vertexShader: /* glsl */ `
       varying vec3 vNormal;
@@ -233,9 +250,9 @@ function createBodyShellMaterial(): THREE.ShaderMaterial {
       varying vec3 vView;
       void main() {
         float facing = abs(dot(normalize(vNormal), normalize(vView)));
-        float rim = pow(1.0 - facing, 2.2);
+        float rim = pow(1.0 - facing, 2.45);
         vec3 col = mix(uBase, uRim, rim);
-        float alpha = 0.06 + 0.65 * rim;
+        float alpha = 0.04 + 0.50 * rim;
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -248,13 +265,13 @@ function createBodyShellMaterial(): THREE.ShaderMaterial {
 
 function createOrganMaterial(): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: 0x0c4a6e,
-    emissiveIntensity: 0.4,
-    roughness: 0.45,
-    metalness: 0.05,
+    color: 0x5da883,
+    emissive: 0x0b261b,
+    emissiveIntensity: 0.18,
+    roughness: 0.52,
+    metalness: 0.04,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.11,
     depthWrite: false,
   });
 }
@@ -266,18 +283,18 @@ function applyOrganStyle(
 ) {
   const isSelected = organId === selectedOrganId;
   if (isSelected) {
-    const hex = ORGAN_METADATA_MAP[organId]?.colorHighlight ?? '#f59e0b';
+    const hex = ORGAN_METADATA_MAP[organId]?.colorHighlight ?? '#e09a2b';
     material.color.set(hex);
     material.emissive.set(hex);
-    material.emissiveIntensity = 0.55;
+    material.emissiveIntensity = 0.46;
     material.opacity = 1;
     material.transparent = false;
     material.depthWrite = true;
   } else {
-    material.color.set(0x38bdf8);
-    material.emissive.set(0x0c4a6e);
-    material.emissiveIntensity = 0.4;
-    material.opacity = 0.28;
+    material.color.set(0x5da883);
+    material.emissive.set(0x0b261b);
+    material.emissiveIntensity = 0.16;
+    material.opacity = 0.11;
     material.transparent = true;
     material.depthWrite = false;
   }
@@ -299,8 +316,8 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
   const bodyGroupRef = useRef<THREE.Group | null>(null);
   const organMaterialsRef = useRef<Map<OrganSystemId, THREE.MeshStandardMaterial>>(new Map());
   const beaconGroupRef = useRef<THREE.Group | null>(null);
+  const targetCameraRef = useRef<{ y: number; z: number }>(getCameraHome(false));
 
-  // Refs so the render loop / handlers read the latest values without rebuilding the scene.
   const autoRotateRef = useRef<boolean>(false);
   const selectedOrganRef = useRef<OrganSystemId>(selectedOrganId);
   const onSelectOrganRef = useRef(onSelectOrgan);
@@ -311,7 +328,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Interactive anatomical click-anywhere pin state
   const [clickedRegion, setClickedRegion] = useState<ClickedBodyRegion | null>(null);
   const [isRegionModalOpen, setIsRegionModalOpen] = useState<boolean>(false);
 
@@ -324,12 +340,14 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
     autoRotateRef.current = isAutoRotating;
   }, [isAutoRotating]);
 
-  // Restyle organs whenever the selection changes (no scene rebuild).
+  // Restyle organs & smoothly guide camera focus when selected organ changes.
   useEffect(() => {
     selectedOrganRef.current = selectedOrganId;
     organMaterialsRef.current.forEach((mat, organId) =>
       applyOrganStyle(mat, organId, selectedOrganId)
     );
+    const isSmall = typeof window !== 'undefined' && window.innerWidth < 640;
+    targetCameraRef.current = getCameraTargetForOrgan(selectedOrganId, isSmall);
   }, [selectedOrganId]);
 
   const activeOrgan: OrganMetadata =
@@ -337,6 +355,7 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
     ORGAN_METADATA_MAP[highlightedOrganId] ||
     ORGAN_METADATA_MAP['liver'];
   const activeOrganModelled = MODELLED_ORGANS.has(activeOrgan.id);
+  const isReportPrimaryOrgan = activeOrgan.id === highlightedOrganId;
 
   const checkWebGLSupport = useCallback((): boolean => {
     try {
@@ -348,7 +367,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
     }
   }, []);
 
-  // Build the scene once.
   useEffect(() => {
     if (!checkWebGLSupport()) {
       setWebGlAvailable(false);
@@ -364,10 +382,11 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 50);
-    const homePos = getCameraHome(isSmallScreen);
-    camera.position.copy(homePos);
-    camera.lookAt(0, 0.14, 0);
+    const camera = new THREE.PerspectiveCamera(37, width / height, 0.05, 50);
+    const initialTarget = getCameraTargetForOrgan(selectedOrganRef.current, isSmallScreen);
+    targetCameraRef.current = initialTarget;
+    camera.position.set(0, initialTarget.y, initialTarget.z);
+    camera.lookAt(0, initialTarget.y, 0);
     cameraRef.current = camera;
 
     let renderer: THREE.WebGLRenderer;
@@ -389,37 +408,37 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       return;
     }
 
-    // Lighting: Key, Fill, and Rim lights for high-fidelity holographic depth
-    scene.add(new THREE.AmbientLight(0xbfdbfe, 0.95));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(1.5, 2.5, 3);
+    // Calm editorial studio lighting (warm key + soft botanical fill + ivory-mint rim)
+    scene.add(new THREE.AmbientLight(0xd8f3e5, 0.92));
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.7);
+    keyLight.position.set(1.6, 2.5, 3);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
+    const fillLight = new THREE.DirectionalLight(0x52b788, 0.78);
     fillLight.position.set(-2, -1, -2);
     scene.add(fillLight);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
-    rimLight.position.set(0, 1.5, -3);
+    const rimLight = new THREE.DirectionalLight(0xb7e4ce, 1.0);
+    rimLight.position.set(0, 1.6, -3);
     scene.add(rimLight);
 
     const bodyGroup = new THREE.Group();
     bodyGroupRef.current = bodyGroup;
     scene.add(bodyGroup);
 
-    // Glowing 3D pinpoint marker for interactive click-to-inspect on the body
+    // Warm golden pinpoint marker for click-anywhere bone inspection
     const beaconGroup = new THREE.Group();
     beaconGroup.visible = false;
     beaconGroupRef.current = beaconGroup;
 
     const beaconSphere = new THREE.Mesh(
       new THREE.SphereGeometry(0.022, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      new THREE.MeshBasicMaterial({ color: 0xf5b942 })
     );
     beaconGroup.add(beaconSphere);
 
     const beaconRing = new THREE.Mesh(
       new THREE.RingGeometry(0.026, 0.046, 32),
       new THREE.MeshBasicMaterial({
-        color: 0xf59e0b,
+        color: 0xe09a2b,
         transparent: true,
         opacity: 0.85,
         side: THREE.DoubleSide,
@@ -429,7 +448,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
     beaconGroup.add(beaconRing);
     bodyGroup.add(beaconGroup);
 
-    // Load models
     const loader = new GLTFLoader();
     const organMaterials = new Map<OrganSystemId, THREE.MeshStandardMaterial>();
     organMaterialsRef.current = organMaterials;
@@ -468,7 +486,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
           gltf.scene.userData = { organId };
           bodyGroup.add(gltf.scene);
         })
-        // A missing organ should not take down the whole viewer.
         .catch((err) => console.warn(`[Interactive3DBody] organ model failed: ${url}`, err))
     );
 
@@ -483,7 +500,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
         onErrorFallbackRef.current?.(err?.message || 'model load failed');
       });
 
-    // Click-to-select organs (ignores drags)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downX = 0;
@@ -497,7 +513,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(bodyGroup.children, true);
 
-      // 1. Primary check: Did user click an internal organ?
       for (const hit of hits) {
         let curr: THREE.Object3D | null = hit.object;
         while (curr && curr !== bodyGroup) {
@@ -511,7 +526,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
         }
       }
 
-      // 2. Secondary check: Clicked anywhere on the 3D body surface (arms, hands, knees, ribs, head)
       const bodyHit = hits.find((h) => {
         let curr: THREE.Object3D | null = h.object;
         while (curr && curr !== bodyGroup) {
@@ -522,7 +536,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       });
 
       if (bodyHit && bodyGroupRef.current) {
-        // Transform hit point into bodyGroup local coordinates
         const localPoint = bodyGroupRef.current.worldToLocal(bodyHit.point.clone());
         const region = detectBodyRegionFromCoords(localPoint.x, localPoint.y, localPoint.z);
         setClickedRegion(region);
@@ -534,7 +547,6 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       }
     };
 
-    // Drag to orbit
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
@@ -548,7 +560,7 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       if (!isDragging || !bodyGroupRef.current) return;
       const g = bodyGroupRef.current;
       g.rotation.y += (e.clientX - prevX) * 0.008;
-      g.rotation.x = Math.max(-0.4, Math.min(0.4, g.rotation.x + (e.clientY - prevY) * 0.004));
+      g.rotation.x = Math.max(-0.35, Math.min(0.35, g.rotation.x + (e.clientY - prevY) * 0.004));
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -565,10 +577,11 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      camera.position.z = Math.max(
+      const nextZ = Math.max(
         ZOOM_MIN,
-        Math.min(ZOOM_MAX, camera.position.z + e.deltaY * 0.002)
+        Math.min(ZOOM_MAX, targetCameraRef.current.z + e.deltaY * 0.002)
       );
+      targetCameraRef.current = { ...targetCameraRef.current, z: nextZ };
     };
     dom.addEventListener('wheel', onWheel, { passive: false });
 
@@ -591,21 +604,30 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
       frameId = requestAnimationFrame(animate);
       const reduced = !!reducedMotionQuery?.matches;
 
+      // Smooth damped camera glide toward selected organ target
+      const target = targetCameraRef.current;
+      if (reduced) {
+        camera.position.y = target.y;
+        camera.position.z = target.z;
+      } else {
+        camera.position.y += (target.y - camera.position.y) * 0.08;
+        camera.position.z += (target.z - camera.position.z) * 0.08;
+      }
+      camera.lookAt(0, camera.position.y, 0);
+
       if (!reduced && autoRotateRef.current) {
-        bodyGroup.rotation.y += 0.005;
+        bodyGroup.rotation.y += 0.0045;
       }
 
-      // Gentle emissive pulse on the selected organ
       const selMat = organMaterials.get(selectedOrganRef.current);
       if (selMat) {
-        selMat.emissiveIntensity = reduced ? 0.55 : 0.5 + Math.sin(time * 0.003) * 0.15;
+        selMat.emissiveIntensity = reduced ? 0.48 : 0.45 + Math.sin(time * 0.0028) * 0.12;
       }
 
-      // Animate pulsing 3D click beacon if active
       if (beaconGroupRef.current?.visible && !reduced) {
         const ringChild = beaconGroupRef.current.children[1];
         if (ringChild) {
-          const pulse = 1 + Math.sin(time * 0.008) * 0.25;
+          const pulse = 1 + Math.sin(time * 0.007) * 0.22;
           ringChild.scale.set(pulse, pulse, pulse);
         }
       }
@@ -642,22 +664,26 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
   const handleToggleRotate = () => setIsAutoRotating((prev) => !prev);
 
   const handleZoomIn = () => {
-    if (!cameraRef.current) return;
-    cameraRef.current.position.z = Math.max(ZOOM_MIN, cameraRef.current.position.z - 0.35);
+    targetCameraRef.current = {
+      ...targetCameraRef.current,
+      z: Math.max(ZOOM_MIN, targetCameraRef.current.z - 0.35),
+    };
   };
 
   const handleZoomOut = () => {
-    if (!cameraRef.current) return;
-    cameraRef.current.position.z = Math.min(ZOOM_MAX, cameraRef.current.position.z + 0.35);
+    targetCameraRef.current = {
+      ...targetCameraRef.current,
+      z: Math.min(ZOOM_MAX, targetCameraRef.current.z + 0.35),
+    };
   };
 
   const handleReset = () => {
-    if (!cameraRef.current || !bodyGroupRef.current) return;
     const isSmall = typeof window !== 'undefined' && window.innerWidth < 640;
-    cameraRef.current.position.copy(getCameraHome(isSmall));
-    cameraRef.current.lookAt(0, 0.14, 0);
-    bodyGroupRef.current.rotation.set(0, 0, 0);
-    bodyGroupRef.current.position.set(0, 0, 0);
+    targetCameraRef.current = getCameraHome(isSmall);
+    if (bodyGroupRef.current) {
+      bodyGroupRef.current.rotation.set(0, 0, 0);
+      bodyGroupRef.current.position.set(0, 0, 0);
+    }
     setIsAutoRotating(false);
     setClickedRegion(null);
     if (beaconGroupRef.current) beaconGroupRef.current.visible = false;
@@ -665,297 +691,279 @@ export const Interactive3DBody: React.FC<Interactive3DBodyProps> = ({
 
   if (!webGlAvailable || loadingError) {
     return (
-      <div
-        className="w-full h-full min-h-[420px] rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col items-center justify-center text-center space-y-4"
-        data-testid="3d-webgl-fallback"
-      >
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <AlertTriangle className="w-7 h-7" />
-        </div>
-        <div className="space-y-1.5 max-w-sm">
-          <h3 className="text-base font-bold text-white">
-            {language === 'en' ? '3D Acceleration Unavailable' : '३D भिजुअलाइजेसन उपलब्ध छैन'}
-          </h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            {language === 'en'
-              ? 'Your device does not support WebGL, or the anatomical model could not be loaded. The complete report explanation is fully available in List View.'
-              : 'तपाईंको उपकरणले WebGL समर्थन गर्दैन वा मोडेल लोड हुन सकेन। सम्पूर्ण विवरण सूची मोडमा पूर्ण रूपमा उपलब्ध छ।'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => onErrorFallback?.('User switched to List View')}
-          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-xs transition-colors focus:ring-2 focus:ring-brand-400"
+      <div className={`p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] ${className}`}>
+        <div
+          className="w-full h-full min-h-[380px] rounded-[20px] bg-[radial-gradient(ellipse_at_50%_40%,_#173429_0%,_#0D1F18_55%,_#07110D_100%)] p-6 flex flex-col items-center justify-center text-center space-y-4"
+          data-testid="3d-webgl-fallback"
         >
-          {language === 'en' ? 'Switch to List View' : 'सूची मोडमा जानुहोस्'}
-        </button>
+          <div className="w-14 h-14 rounded-2xl bg-[#C9851A]/15 border border-[#C9851A]/35 flex items-center justify-center text-[#F2B75B]">
+            <AlertTriangle className="w-7 h-7" />
+          </div>
+          <div className="space-y-1.5 max-w-sm">
+            <h3 className="text-base font-semibold text-white">
+              {language === 'en' ? '3D Acceleration Unavailable' : '३D भिजुअलाइजेसन उपलब्ध छैन'}
+            </h3>
+            <p className="text-xs text-[#B7CEC3] leading-relaxed">
+              {language === 'en'
+                ? 'Your device does not support WebGL, or the anatomical model could not be loaded. The complete plain-language explanation is available in List View.'
+                : 'तपाईंको उपकरणले WebGL समर्थन गर्दैन वा मोडेल लोड हुन सकेन। सम्पूर्ण सरल व्याख्या सूची मोडमा उपलब्ध छ।'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onErrorFallback?.('User switched to List View')}
+            className="px-4 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors focus:ring-2 focus:ring-[#6EE7B7]"
+          >
+            {language === 'en' ? 'Switch to List View' : 'सूची मोडमा जानुहोस्'}
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div
-      className={`relative w-full h-full min-h-[460px] lg:min-h-[540px] rounded-3xl overflow-hidden bg-[radial-gradient(ellipse_at_center,_#13306b_0%,_#0b1a3d_45%,_#060d20_100%)] border border-slate-700/60 shadow-xl flex flex-col justify-between select-none ${className}`}
-      data-testid="3d-body-viewport"
-      aria-label="Interactive 3D Anatomical Body"
-    >
-      <div
-        ref={mountRef}
-        className="absolute inset-0 cursor-grab active:cursor-grabbing w-full h-full"
-        role="region"
-        aria-label="3D Anatomical Body Viewport"
-      />
-
-      {isLoading && (
+    <div className={`space-y-2 ${className}`}>
+      {/* Tactile Double-Bezel Hero Frame (#EFEFE9 outer housing -> Botanical-Obsidian 3D Studio) */}
+      <div className="p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] shadow-[0_8px_24px_-14px_rgba(14,32,24,0.16)]">
         <div
-          className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-2 text-sky-200 text-xs pointer-events-none"
-          role="status"
-          data-testid="3d-model-loading"
+          className="relative w-full h-[330px] sm:h-[430px] lg:h-[510px] rounded-[20px] overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,_#173429_0%,_#0D1F18_54%,_#07110D_100%)] flex flex-col justify-between select-none"
+          data-testid="3d-body-viewport"
+          aria-label="Interactive 3D Anatomical Body"
         >
-          <Loader2 className="w-6 h-6 animate-spin text-sky-400" />
-          <span>
-            {language === 'en' ? 'Loading anatomical model…' : 'शरीररचना मोडेल लोड हुँदैछ…'}
-          </span>
-        </div>
-      )}
+          <div
+            ref={mountRef}
+            className="absolute inset-0 cursor-grab active:cursor-grabbing w-full h-full"
+            role="region"
+            aria-label="3D Anatomical Body Viewport"
+          />
 
-      {/* Floating vertical controls */}
-      <div
-        className="absolute top-4 left-4 z-10 flex flex-col gap-2 bg-slate-900/80 backdrop-blur-md p-1.5 rounded-2xl border border-slate-700/70 shadow-lg"
-        role="toolbar"
-        aria-label="3D Viewport Controls"
-      >
-        <button
-          type="button"
-          onClick={handleToggleRotate}
-          title={isAutoRotating ? 'Pause Rotation' : 'Auto Rotate'}
-          aria-label={isAutoRotating ? 'Pause 3D rotation' : 'Start 3D auto rotation'}
-          aria-pressed={isAutoRotating}
-          className={`w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-xs font-semibold transition-all ${
-            isAutoRotating
-              ? 'bg-brand-500 text-white shadow-xs'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          } focus:outline-hidden focus:ring-2 focus:ring-brand-400`}
-        >
-          <RotateCw className={`w-4 h-4 ${isAutoRotating ? 'animate-spin' : ''}`} />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleZoomIn}
-          title="Zoom In"
-          aria-label="Zoom in on 3D anatomical model"
-          className="w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-semibold transition-all focus:outline-hidden focus:ring-2 focus:ring-brand-400"
-        >
-          <Plus className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleZoomOut}
-          title="Zoom Out"
-          aria-label="Zoom out on 3D anatomical model"
-          className="w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-semibold transition-all focus:outline-hidden focus:ring-2 focus:ring-brand-400"
-        >
-          <Minus className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          title="Reset View"
-          aria-label="Reset 3D camera to initial position"
-          className="w-11 h-11 sm:w-10 sm:h-10 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-semibold transition-all focus:outline-hidden focus:ring-2 focus:ring-brand-400"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Safety / provenance tag */}
-      <div className="absolute top-4 right-4 z-10 hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-[11px] text-sky-300 shadow-md">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-        <span>{language === 'en' ? 'Educational Anatomical Guide' : 'शैक्षिक शरीररचना गाइड'}</span>
-      </div>
-
-      {/* Highlighted organ card / Clicked Body Region + attribution */}
-      <div className="absolute bottom-4 left-4 right-4 z-10 pointer-events-auto space-y-1.5">
-        {clickedRegion ? (
-          <div className="bg-slate-900/95 backdrop-blur-md border border-amber-500/70 p-3 sm:p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3 animate-in fade-in-50">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-amber-500/60 bg-amber-500/20 text-amber-400"
-                aria-hidden="true"
-              >
-                <div className="w-3.5 h-3.5 rounded-full bg-amber-400 animate-pulse" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-amber-400 flex items-center gap-1.5">
-                  <span>{language === 'en' ? 'Selected Body Region' : 'छानिएको शारीरिक भाग'}</span>
-                  <span className="text-slate-500">•</span>
-                  <span className="text-slate-300 font-normal">
-                    {language === 'en' ? 'Bones & Joints' : 'कंकाल तथा हाडजोर्नी'}
-                  </span>
-                </p>
-                <h4 className="text-sm font-bold text-white truncate flex items-center gap-1.5">
-                  <span>{language === 'en' ? clickedRegion.nameEn : clickedRegion.nameNe}</span>
-                </h4>
-                <p className="text-[11px] text-slate-300 truncate">
-                  <span className="text-slate-400 font-medium">
-                    {language === 'en' ? 'Bones: ' : 'हड्डीहरू: '}
-                  </span>
-                  {language === 'en' ? clickedRegion.bonesEn : clickedRegion.bonesNe}
-                </p>
-              </div>
+          {isLoading && (
+            <div
+              className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-2 text-[#C8E6D6] text-xs pointer-events-none"
+              role="status"
+              data-testid="3d-model-loading"
+            >
+              <Loader2 className="w-5 h-5 animate-spin text-[#74C69D]" />
+              <span>
+                {language === 'en' ? 'Loading body atlas…' : 'शरीररचना नक्सा लोड हुँदैछ…'}
+              </span>
             </div>
+          )}
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsRegionModalOpen(true)}
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-white flex items-center justify-center shrink-0 transition-colors focus:ring-2 focus:ring-amber-400"
-                title="View Bone & Joint Details"
-                aria-label={`View bone details about ${clickedRegion.nameEn}`}
-              >
-                <Info className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setClickedRegion(null);
-                  if (beaconGroupRef.current) beaconGroupRef.current.visible = false;
-                }}
-                className="text-[10px] font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors"
-                title="Clear Pin"
-              >
-                {language === 'en' ? 'Clear' : 'हटाउनुहोस्'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-3 sm:p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
-                style={{
-                  backgroundColor: `${activeOrgan.colorHighlight}20`,
-                  borderColor: `${activeOrgan.colorHighlight}60`,
-                  color: activeOrgan.colorHighlight,
-                }}
-                aria-hidden="true"
-              >
-                <div
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: activeOrgan.colorHighlight }}
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-wider font-semibold text-sky-400 flex items-center gap-1">
-                  <span>{language === 'en' ? 'Highlighted Organ' : 'चिन्हित अङ्ग'}</span>
-                  {!activeOrganModelled && (
-                    <>
-                      <span className="text-slate-500">•</span>
-                      <span className="text-slate-400 font-normal normal-case">
-                        {language === 'en' ? 'not shown in 3D' : '३D मा देखाइएको छैन'}
-                      </span>
-                    </>
-                  )}
-                </p>
-                <h4 className="text-sm font-bold text-white truncate flex items-center gap-1.5">
-                  <span>{language === 'en' ? activeOrgan.nameEn : activeOrgan.nameNe}</span>
-                  <span className="text-[11px] font-normal text-slate-400">
-                    {language === 'en' ? '(related to this report)' : '(यस रिपोर्टसँग सम्बन्धित)'}
-                  </span>
-                </h4>
-              </div>
-            </div>
+          {/* Slim Frosted Controls (Top-Left, Gallery Breathing Room) */}
+          <div
+            className="absolute top-3 left-3 z-10 flex flex-col gap-0.5 bg-[#091611]/55 backdrop-blur-md p-1 rounded-2xl border border-white/10"
+            role="toolbar"
+            aria-label="3D Viewport Controls"
+          >
+            <button
+              type="button"
+              onClick={handleToggleRotate}
+              title={isAutoRotating ? 'Pause Rotation' : 'Auto Rotate'}
+              aria-label={isAutoRotating ? 'Pause 3D rotation' : 'Start 3D auto rotation'}
+              aria-pressed={isAutoRotating}
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
+                isAutoRotating
+                  ? 'bg-[#075D30] text-white'
+                  : 'text-[#C6DDD1] hover:text-white hover:bg-white/10'
+              } focus:outline-hidden focus:ring-2 focus:ring-[#74C69D]`}
+            >
+              <RotateCw className={`w-3.5 h-3.5 ${isAutoRotating ? 'animate-spin' : ''}`} />
+            </button>
 
             <button
               type="button"
-              onClick={() => onOpenOrganDetails(activeOrgan.id)}
-              className="w-11 h-11 sm:w-9 sm:h-9 min-w-[44px] min-h-[44px] rounded-full bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-white flex items-center justify-center shrink-0 transition-colors focus:ring-2 focus:ring-sky-400"
-              title="View Organ Details"
-              aria-label={`View details about ${activeOrgan.nameEn}`}
+              onClick={handleZoomIn}
+              title="Zoom In"
+              aria-label="Zoom in on 3D anatomical model"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-[#C6DDD1] hover:text-white hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#74C69D]"
             >
-              <Info className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleZoomOut}
+              title="Zoom Out"
+              aria-label="Zoom out on 3D anatomical model"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-[#C6DDD1] hover:text-white hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#74C69D]"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              title="Reset View"
+              aria-label="Reset 3D camera to initial position"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-[#C6DDD1] hover:text-white hover:bg-white/10 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#74C69D]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
-        )}
 
-        <p
-          className="text-[9px] text-slate-500 text-center leading-tight"
-          data-testid="3d-model-attribution"
-        >
-          3D model: Human Reference Atlas (HuBMAP), NLM Visible Human Male ·{' '}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-slate-300"
-          >
-            CC BY 4.0
-          </a>{' '}
-          · materials modified · click anywhere on the body to inspect local bones & joints
-        </p>
+          {/* Compact Bottom Floating Glass Focus Card */}
+          <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 pointer-events-auto">
+            {clickedRegion ? (
+              <div className="bg-[#091712]/88 backdrop-blur-md border border-[#E09A2B]/50 px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full bg-[#F5B942] shrink-0 animate-pulse"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#F2B75B]">
+                      {language === 'en' ? 'Body Region · Bones & Joints' : 'शारीरिक भाग · हाडजोर्नी'}
+                    </p>
+                    <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
+                      {language === 'en' ? clickedRegion.nameEn : clickedRegion.nameNe}
+                    </h4>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsRegionModalOpen(true)}
+                    className="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#F7E7C8] text-[11px] font-semibold transition-colors"
+                    title="View Bone & Joint Details"
+                    aria-label={`View bone details about ${clickedRegion.nameEn}`}
+                  >
+                    {language === 'en' ? 'Details' : 'विवरण'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClickedRegion(null);
+                      if (beaconGroupRef.current) beaconGroupRef.current.visible = false;
+                    }}
+                    className="w-7 h-7 rounded-full text-[#A6BFB3] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+                    title="Clear Pin"
+                    aria-label="Clear selected body region"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#091712]/84 backdrop-blur-md border border-white/12 px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/20"
+                    style={{ backgroundColor: activeOrgan.colorHighlight }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-medium text-[#9EC3B0] flex items-center gap-1.5">
+                      <span>
+                        {isReportPrimaryOrgan
+                          ? language === 'en'
+                            ? 'Focus of this report'
+                            : 'यस रिपोर्टको मुख्य अङ्ग'
+                          : language === 'en'
+                            ? 'Inspecting body system'
+                            : 'हेरिएको अङ्ग प्रणाली'}
+                      </span>
+                      {!activeOrganModelled && (
+                        <>
+                          <span>·</span>
+                          <span className="text-[#88A898]">
+                            {language === 'en' ? 'text guide' : 'पाठ विवरण'}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                    <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
+                      {language === 'en' ? activeOrgan.nameEn : activeOrgan.nameNe}
+                    </h4>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenOrganDetails(activeOrgan.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white/10 hover:bg-white/18 text-white text-xs font-medium shrink-0 transition-colors focus:outline-hidden focus:ring-2 focus:ring-[#74C69D]"
+                  title="View Organ Details"
+                  aria-label={`View details about ${activeOrgan.nameEn}`}
+                >
+                  <Info className="w-3.5 h-3.5 text-[#86EFAC]" />
+                  <span>{language === 'en' ? 'About' : 'जानकारी'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Interactive Region Inspection Modal */}
+      {/* Clean Readable Attribution & Tap Hint Below the Frame (Never Collides with 3D Legs!) */}
+      <p
+        className="px-1 text-[11px] text-[#64737A] leading-relaxed"
+        data-testid="3d-model-attribution"
+      >
+        {language === 'en'
+          ? 'Tap anywhere on the body to inspect bones & joints · 3D atlas: Human Reference Atlas (HuBMAP), NLM '
+          : 'हाडजोर्नी हेर्न शरीरको कुनै पनि भाग थिच्नुहोस् · ३D नक्सा: Human Reference Atlas (HuBMAP), NLM '}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-[#CBD4CE] hover:text-[#075D30]"
+        >
+          CC BY 4.0
+        </a>
+      </p>
+
+      {/* Unified Warm Bottom Sheet / Dialog for Clicked Bone Region */}
       {isRegionModalOpen && clickedRegion && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1E2629]/45 backdrop-blur-xs animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 text-white">
+          <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E9E4] p-5 sm:p-6 shadow-2xl space-y-4 text-[#1E2629]">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400">
-                  {language === 'en' ? 'Anatomical Bone Inspection' : 'शारीरिक हड्डी निरीक्षण'}
-                </span>
-                <h3 className="text-lg font-bold">
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-semibold text-[#C9851A]">
+                  {language === 'en' ? 'Body Region Guide' : 'शारीरिक भागको जानकारी'}
+                </p>
+                <h3 className="text-lg font-semibold text-[#1E2629]">
                   {language === 'en' ? clickedRegion.nameEn : clickedRegion.nameNe}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsRegionModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-9 h-9 rounded-full bg-[#FAF9F5] hover:bg-[#EFEFE9] text-[#64737A] hover:text-[#1E2629] flex items-center justify-center transition-colors"
+                aria-label="Close region details"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-1 text-xs">
-              <p className="font-semibold text-sky-300">
-                {language === 'en' ? 'Bones & Articulations' : 'हड्डी तथा जोर्नीहरू'}
+            <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] space-y-1 text-xs">
+              <p className="font-semibold text-[#1E2629]">
+                {language === 'en' ? 'Bones & Joints Here' : 'यहाँका हड्डी तथा जोर्नीहरू'}
               </p>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#4B5B62] leading-relaxed">
                 {language === 'en' ? clickedRegion.bonesEn : clickedRegion.bonesNe}
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1 text-xs">
-              <p className="font-semibold text-amber-400">
-                {language === 'en'
-                  ? 'Radiology & Fracture Evaluation'
-                  : 'एक्सरे तथा फ्र्याक्चर मूल्याङ्कन'}
+            <div className="p-3.5 rounded-2xl bg-[#F6F9F7] border border-[#DCE8E0] space-y-1 text-xs">
+              <p className="font-semibold text-[#075D30]">
+                {language === 'en' ? 'What Scans Check Here' : 'स्क्यान वा एक्सरेले यहाँ के हेर्छ'}
               </p>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#3E5248] leading-relaxed">
                 {language === 'en' ? clickedRegion.clinicalNoteEn : clickedRegion.clinicalNoteNe}
               </p>
             </div>
 
-            <p className="text-[11px] text-slate-400 leading-normal">
-              {language === 'en'
-                ? 'Educational anatomical map. If an X-ray or MRI is uploaded for this anatomical site, MediVault AI highlights findings and translates technical radiologist impression into plain language.'
-                : 'शैक्षिक शरीररचना नक्सा। यदि यस भागको एक्सरे वा MRI रिपोर्ट अपलोड गरियो भने प्रणालीले रिपोर्टका मुख्य बुँदाहरूलाई सरल भाषामा व्याख्या गर्दछ।'}
-            </p>
-
             <button
               type="button"
               onClick={() => setIsRegionModalOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 font-semibold text-xs text-white transition-colors"
+              className="w-full py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] font-semibold text-xs text-white transition-colors"
             >
-              {language === 'en' ? 'Close Inspection' : 'बन्द गर्नुहोस्'}
+              {language === 'en' ? 'Close' : 'बन्द गर्नुहोस्'}
             </button>
           </div>
         </div>

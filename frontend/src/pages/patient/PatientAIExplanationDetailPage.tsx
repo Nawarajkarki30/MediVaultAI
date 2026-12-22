@@ -1,18 +1,17 @@
 // frontend/src/pages/patient/PatientAIExplanationDetailPage.tsx
-// MediVault AI — Screen 02: AI Explanation Detail Page
-// Dual-Mode Interface: Interactive 3D Holographic Body + Normal Explanation (List View)
-// Compliant with WCAG 2.2 AA accessibility, bilingual English/Nepali localization,
-// and strict Clinical Safety Input Gate.
+// MediVault AI — Screen 02: 2027 Consumer Health AI Explanation & 3D Body Atlas
+// Mobile-first 3-second plain takeaway + audio above the fold, Botanical-Obsidian 3D Studio,
+// flat hairline editorial typography, and strict clinical safety gates.
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useParams, useSearchParams, useLocation, Link } from 'react-router-dom';
+import { useParams, useSearchParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import {
-  Sparkles,
+  ArrowLeft,
   Calendar,
-  FileText,
   CheckCircle2,
   AlertTriangle,
-  ChevronRight,
+  ShieldAlert,
+  ChevronDown,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
@@ -30,11 +29,56 @@ import { AccessibleOrganSelector } from '../../components/explanation/Accessible
 import { NormalExplanationView } from '../../components/explanation/NormalExplanationView';
 import { ExplanationUnavailableView } from '../../components/explanation/ExplanationUnavailableView';
 import { OrganDetailsModal } from '../../components/explanation/OrganDetailsModal';
+import {
+  ListenPillButton,
+  buildReportDigest,
+  formatLocalizedNumber,
+  useOnDeviceSpeech,
+} from '../../components/explanation/BiomarkerRangeTrack';
+
+const EXPLAINABLE_REPORT_OPTIONS = [
+  {
+    id: 'doc-lft-01',
+    labelEn: 'Liver Function Panel (LFT)',
+    labelNe: 'कलेजो परीक्षण (LFT)',
+  },
+  {
+    id: 'doc-cbc-02',
+    labelEn: 'Complete Blood Count (CBC)',
+    labelNe: 'रगत परीक्षण (CBC)',
+  },
+  {
+    id: 'doc-xray-01',
+    labelEn: 'Pelvis & Hip X-Ray',
+    labelNe: 'कम्मर तथा हिप एक्सरे',
+  },
+  {
+    id: 'doc-demo-brain-01',
+    labelEn: 'Brain MRI Evaluation',
+    labelNe: 'मस्तिष्कको एमआरआई (MRI)',
+  },
+] as const;
+
+const LOCALIZED_REPORT_TITLES: Record<string, { en: string; ne: string }> = {
+  'doc-lft-01': { en: 'Liver Function Panel (LFT)', ne: 'कलेजो परीक्षण (LFT)' },
+  'doc-cbc-02': { en: 'Complete Blood Count (CBC)', ne: 'कम्प्लिट ब्लड काउन्ट (CBC)' },
+  'doc-xray-01': {
+    en: 'Digital X-Ray — Pelvis & Hip Radiograph',
+    ne: 'डिजिटल एक्सरे — कम्मर तथा हिप',
+  },
+  'doc-demo-brain-01': {
+    en: 'Brain MRI (with Contrast) — Neurological Evaluation',
+    ne: 'मस्तिष्कको एमआरआई (Brain MRI)',
+  },
+  'doc-unreviewed-03': { en: 'Thyroid Function Test (TFT)', ne: 'थाइराइड परीक्षण (TFT)' },
+  'doc-rx-04': { en: 'Prescription - Dr. Sharma', ne: 'प्रेस्क्रिप्सन — डा. शर्मा' },
+};
 
 export const PatientAIExplanationDetailPage: React.FC = () => {
   const { documentId = 'doc-lft-01' } = useParams<{ documentId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const dashboard = useDashboardData();
   const { language } = dashboard;
 
@@ -42,9 +86,9 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
     location.pathname.startsWith('/demo') ||
     documentId.startsWith('doc-demo') ||
     documentId.startsWith('doc-lft') ||
-    documentId.startsWith('doc-cbc');
+    documentId.startsWith('doc-cbc') ||
+    documentId.startsWith('doc-xray');
 
-  // Presentation Mode: '3d-body' | 'normal' (Defaults to normal if prefers-reduced-motion)
   const initialMode = useMemo<ExplanationMode>(() => {
     if (typeof window !== 'undefined') {
       const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -60,32 +104,30 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
   const [mode, setMode] = useState<ExplanationMode>(initialMode);
   const [activeTab, setActiveTab] = useState<ExplanationTab>('overview');
 
-  // State parameter for testing all 12 review/error states
   const stateQuery = searchParams.get('state') || undefined;
 
-  // Load explanation data
   const explanationData = useMemo<ReportExplanationData>(() => {
     return getExplanationByDocumentId(documentId, stateQuery);
   }, [documentId, stateQuery]);
 
-  // Selected Organ for 3D inspection
+  const digest = useMemo(() => buildReportDigest(explanationData), [explanationData]);
+  const speech = useOnDeviceSpeech(language);
+
   const [selectedOrganId, setSelectedOrganId] = useState<OrganSystemId>(
     explanationData.primaryOrgan
   );
 
-  // Sync active navigation tab to AI Explanations across modes
   useEffect(() => {
     if (dashboard.activeNavTab !== 'ai') {
       dashboard.setActiveNavTab('ai');
     }
   }, [dashboard]);
 
-  // Sync organ if explanation data changes
   useEffect(() => {
     setSelectedOrganId(explanationData.primaryOrgan);
-  }, [explanationData.primaryOrgan]);
+    setActiveTab('overview');
+  }, [explanationData.documentId, explanationData.primaryOrgan]);
 
-  // Organ details modal
   const [isOrganModalOpen, setIsOrganModalOpen] = useState<boolean>(false);
   const [organModalId, setOrganModalId] = useState<OrganSystemId>(explanationData.primaryOrgan);
 
@@ -94,12 +136,10 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
     setIsOrganModalOpen(true);
   }, []);
 
-  // WebGL Fallback trigger
   const handle3DFallback = useCallback(() => {
     setMode('normal');
   }, []);
 
-  // Sync mode changes to URL if desired
   const handleChangeMode = (newMode: ExplanationMode) => {
     setMode(newMode);
     const newParams = new URLSearchParams(searchParams);
@@ -107,134 +147,173 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
     setSearchParams(newParams, { replace: true });
   };
 
+  const handleSwitchReport = (nextDocId: string) => {
+    const base = location.pathname.startsWith('/demo')
+      ? '/demo/explanation'
+      : '/patient/explanations';
+    const nextSearch = mode ? `?mode=${mode}` : '';
+    navigate(`${base}/${nextDocId}${nextSearch}`);
+  };
+
   const isReviewed = explanationData.reviewState === 'source-reviewed';
+  const isPrescriptionShielded = explanationData.reviewState === 'unsupported-category';
   const isSafetyBlocked =
     explanationData.reviewState === 'review-required' ||
     explanationData.reviewState === 'unsupported-category' ||
     explanationData.reviewState === 'api-error' ||
     explanationData.reviewState === 'empty-fields';
 
+  const localizedTitle =
+    language === 'ne'
+      ? LOCALIZED_REPORT_TITLES[explanationData.documentId]?.ne || explanationData.documentTitle
+      : explanationData.documentTitle;
+
+  const switcherValue = EXPLAINABLE_REPORT_OPTIONS.some((o) => o.id === explanationData.documentId)
+    ? explanationData.documentId
+    : 'doc-lft-01';
+
   return (
     <DashboardLayout dashboard={dashboard}>
-      <div className="space-y-5 animate-in fade-in-50 duration-200">
-        {/* Synthetic Demonstration Record Banner (Demo Mode Only) */}
-        {isDemoRecord && (
-          <div
-            className="p-3.5 sm:p-4 rounded-2xl bg-indigo-50/90 border border-indigo-200/90 flex items-start gap-3 text-xs text-indigo-950 shadow-2xs"
-            role="status"
-            data-testid="synthetic-demo-banner"
-          >
-            <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p className="font-bold text-indigo-900 flex items-center gap-2">
+      <div className="space-y-4 sm:space-y-5 pb-4 animate-in fade-in-50 duration-200">
+        {/* ================================================================= */}
+        {/* 1. COMPACT EDITORIAL HEADER (Zero duplicate title) */}
+        {/* ================================================================= */}
+        <header className="space-y-2.5">
+          {/* Quiet Top Utility Row: Back to Vault + Clean "Switch report" control */}
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              to="/patient/vault"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#526066] hover:text-[#075D30] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{language === 'en' ? 'Health Vault' : 'मेरो हेल्थ भल्ट'}</span>
+            </Link>
+
+            {!isSafetyBlocked && (
+              <div className="relative inline-flex items-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] pointer-events-none">
+                  <span>{language === 'en' ? 'Switch report' : 'अर्को रिपोर्ट'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#64737A]" aria-hidden="true" />
+                </span>
+                <select
+                  id="report-switcher"
+                  aria-label={language === 'en' ? 'Switch explained report' : 'अर्को रिपोर्ट छान्नुहोस्'}
+                  value={switcherValue}
+                  onChange={(e) => handleSwitchReport(e.target.value)}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                >
+                  {EXPLAINABLE_REPORT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {language === 'en' ? opt.labelEn : opt.labelNe}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Title + Status Metadata + Recessed Mode Toggle */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-semibold text-[#1E2629] tracking-tight leading-snug">
+                  {localizedTitle}
+                </h1>
+
+                {isReviewed ? (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full bg-[#EAF4EE] text-[#075D30] text-[11px] font-semibold inline-flex items-center gap-1"
+                    data-testid="badge-source-reviewed"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{language === 'en' ? 'Source Reviewed' : 'स्रोत रुजु गरिएको'}</span>
+                  </span>
+                ) : isPrescriptionShielded ? (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full bg-[#FDF2F2] text-[#9E2E2E] text-[11px] font-semibold inline-flex items-center gap-1"
+                    data-testid="badge-prescription-shielded"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>{language === 'en' ? 'Prescription Shielded' : 'औषधि सुरक्षित'}</span>
+                  </span>
+                ) : (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full bg-[#FEF3DF] text-[#9A600E] text-[11px] font-semibold inline-flex items-center gap-1"
+                    data-testid="badge-review-required"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>{language === 'en' ? 'Review Required' : 'समीक्षा आवश्यक'}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#64737A]">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-[#88969C]" />
+                  <span>{explanationData.documentDateDisplay}</span>
+                </span>
+                <span aria-hidden="true">·</span>
                 <span>
-                  {language === 'en' ? 'Synthetic Demonstration Record' : 'कृत्रिम नमूना अभिलेख'}
+                  {formatLocalizedNumber(explanationData.totalResultsCount, language)}{' '}
+                  {language === 'en' ? 'results' : 'नतिजाहरू'}
                 </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-300">
-                  {language === 'en' ? 'Academic Prototype' : 'शैक्षिक प्रोटोटाइप'}
+                <span aria-hidden="true">·</span>
+                <span>
+                  {language === 'en'
+                    ? explanationData.documentCategory
+                    : explanationData.documentCategoryNe}
                 </span>
-              </p>
-              <p className="text-indigo-800/90 leading-relaxed text-[11px]">
-                {language === 'en'
-                  ? 'All clinical values, units, and reference ranges are synthetic data constructed for UI/UX testing and academic defense. Educational explanations represent pre-compiled static reference mappings, not live autonomous LLM diagnoses. Patient confirmation does not constitute professional medical verification.'
-                  : 'यस स्क्रिनका सबै परीक्षण मान र मानक दायराहरू UI/UX परीक्षणका लागि सिर्जना गरिएका कृत्रिम नमूना हुन्। शैक्षिक व्याख्याहरू पूर्व-संकलित स्थिर सन्दर्भ गाइड हुन्, स्वायत्त AI निदान होइनन्। बिरामीको पुष्टि चिकित्सा प्रमाणीकरण होइन।'}
-              </p>
+              </div>
             </div>
+
+            {!isSafetyBlocked && (
+              <div className="self-start md:self-end shrink-0">
+                <ExplanationModeToggle
+                  mode={mode}
+                  onChangeMode={handleChangeMode}
+                  language={language}
+                />
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* ================================================================= */}
+        {/* 2. MOBILE-FIRST 3-SECOND TAKEAWAY + ON-DEVICE AUDIO STRIP */}
+        {/*    Visible immediately above the fold on both phone & desktop! */}
+        {/* ================================================================= */}
+        {!isSafetyBlocked && (
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 rounded-2xl bg-white border border-[#E5E9E4]">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <span
+                className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ${
+                  digest.attentionCount > 0 ? 'bg-[#C9851A]' : 'bg-[#075D30]'
+                }`}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-sm font-semibold text-[#1E2629] leading-snug">
+                  {language === 'en' ? digest.headlineEn : digest.headlineNe}
+                </p>
+                <p className="text-xs text-[#526066] leading-relaxed">
+                  {language === 'en' ? digest.sublineEn : digest.sublineNe}
+                </p>
+              </div>
+            </div>
+
+            <ListenPillButton
+              speechId="page-top-summary"
+              text={language === 'en' ? digest.spokenEn : digest.spokenNe}
+              language={language}
+              speech={speech}
+            />
           </div>
         )}
 
         {/* ================================================================= */}
-        {/* 1. TOP BREADCRUMB & METRIC HEADER ROW */}
-        {/* ================================================================= */}
-        <div className="space-y-4">
-          {/* Breadcrumb Navigation */}
-          <nav
-            aria-label="Breadcrumbs"
-            className="flex items-center gap-2 text-xs font-medium text-slate-500"
-          >
-            <Link
-              to="/patient/dashboard"
-              className="flex items-center gap-1.5 hover:text-brand-600 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-brand-500" />
-              <span>{language === 'en' ? 'AI Explanations' : 'AI व्याख्या'}</span>
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
-            <span className="text-slate-900 font-semibold" aria-current="page">
-              {language === 'en' ? 'Explanation Detail' : 'विस्तृत व्याख्या'}
-            </span>
-          </nav>
-
-          {/* Master Document Header Banner (Matches Approved Wireframe!) */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Left: Document Icon & Title Info */}
-            <div className="flex items-start sm:items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-brand-600 border border-blue-200 flex items-center justify-center shrink-0 shadow-2xs">
-                <FileText className="w-6 h-6" />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                    {explanationData.documentTitle}
-                  </h1>
-
-                  {/* Status Badge (Matches Wireframe!) */}
-                  {isReviewed ? (
-                    <span
-                      className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 shadow-2xs"
-                      data-testid="badge-source-reviewed"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{language === 'en' ? 'Source Reviewed' : 'स्रोत रुजु गरिएको'}</span>
-                    </span>
-                  ) : (
-                    <span
-                      className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 shadow-2xs"
-                      data-testid="badge-review-required"
-                    >
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                      <span>{language === 'en' ? 'Review Required' : 'समीक्षा आवश्यक'}</span>
-                    </span>
-                  )}
-                </div>
-
-                {/* Subtitle Metadata: Date, Results Count, Category */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                  <span className="flex items-center gap-1 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{explanationData.documentDateDisplay}</span>
-                  </span>
-                  <span>•</span>
-                  <span>
-                    {explanationData.totalResultsCount} {language === 'en' ? 'results' : 'नतिजाहरू'}
-                  </span>
-                  <span>•</span>
-                  <span>
-                    {language === 'en'
-                      ? explanationData.documentCategory
-                      : explanationData.documentCategoryNe}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Segmented Mode Toggle (3D Body | List View) */}
-            <div className="flex items-center gap-3 self-start md:self-center">
-              <ExplanationModeToggle
-                mode={mode}
-                onChangeMode={handleChangeMode}
-                language={language}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* ================================================================= */}
-        {/* 2. MAIN VIEWPORT AREA (DUAL MODE OR SAFETY BLOCKED) */}
+        {/* 3. MAIN WORKSPACE (3D BODY ATLAS + FLAT SHEET | LIST VIEW | GATE) */}
         {/* ================================================================= */}
         {isSafetyBlocked ? (
-          /* Safety Gate Blocked / Unavailable View */
           <ExplanationUnavailableView
             state={explanationData.reviewState}
             data={explanationData}
@@ -242,22 +321,18 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
             onRetry={() => window.location.reload()}
           />
         ) : mode === '3d-body' ? (
-          /* 3D BODY VIEW (Dual Column Desktop / Single Column Mobile) */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: 3D Holographic Body + Keyboard Organ Navigator (5 cols) */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="w-full h-[460px] sm:h-[500px] lg:h-[600px]">
-                <Interactive3DBody
-                  highlightedOrganId={explanationData.primaryOrgan}
-                  selectedOrganId={selectedOrganId}
-                  onSelectOrgan={(organId) => setSelectedOrganId(organId)}
-                  onOpenOrganDetails={handleOpenOrganDetails}
-                  language={language}
-                  onErrorFallback={handle3DFallback}
-                />
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            {/* Left Column: Botanical-Obsidian 3D Studio + Restrained Body Systems Rail */}
+            <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-3.5">
+              <Interactive3DBody
+                highlightedOrganId={explanationData.primaryOrgan}
+                selectedOrganId={selectedOrganId}
+                onSelectOrgan={(organId) => setSelectedOrganId(organId)}
+                onOpenOrganDetails={handleOpenOrganDetails}
+                language={language}
+                onErrorFallback={handle3DFallback}
+              />
 
-              {/* Accessible Organ Selector (WCAG 2.2 Alternative) */}
               <AccessibleOrganSelector
                 selectedOrganId={selectedOrganId}
                 highlightedOrganId={explanationData.primaryOrgan}
@@ -267,8 +342,8 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
               />
             </div>
 
-            {/* Right Column: Educational Content Tabs (7 cols) */}
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs">
+            {/* Right Column: Flat Editorial Explanation Surface */}
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E9E4] p-4 sm:p-6">
               <ExplanationContentTabs
                 data={explanationData}
                 activeTab={activeTab}
@@ -278,12 +353,29 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          /* NORMAL EXPLANATION / LIST VIEW MODE */
           <NormalExplanationView data={explanationData} language={language} />
         )}
 
         {/* ================================================================= */}
-        {/* 3. MODALS */}
+        {/* 4. QUIET FOOTER SAMPLE DISCLOSURE */}
+        {/* ================================================================= */}
+        {isDemoRecord && (
+          <footer
+            className="pt-4 border-t border-[#E5E9E4] text-[11px] text-[#64737A] leading-relaxed"
+            role="status"
+            data-testid="synthetic-demo-banner"
+          >
+            <span className="font-semibold text-[#526066]">
+              {language === 'en' ? 'Synthetic Demonstration Record: ' : 'नमूना अभिलेख: '}
+            </span>
+            {language === 'en'
+              ? 'Values shown are synthetic sample records. Educational explanations represent pre-compiled static reference mappings grounded in MedlinePlus, not live autonomous LLM diagnoses or clinical verification.'
+              : 'देखाइएका मानहरू नमूना विवरण हुन्। शैक्षिक व्याख्याहरू MedlinePlus मा आधारित स्थिर सन्दर्भ गाइड हुन्, स्वायत्त AI निदान वा चिकित्सा प्रमाणीकरण होइनन्।'}
+          </footer>
+        )}
+
+        {/* ================================================================= */}
+        {/* 5. ORGAN DETAILS SHEET */}
         {/* ================================================================= */}
         <OrganDetailsModal
           organ={ORGAN_METADATA_MAP[organModalId]}
