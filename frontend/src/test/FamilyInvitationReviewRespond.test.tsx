@@ -175,7 +175,7 @@ describe('MediVault AI — Screen 05 Checkpoint 4: Invitation Review & Respond S
     }));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 2, name: /Sign In or Register/i })).toBeInTheDocument();
+      expect(screen.getByTestId('invitation-auth-gate')).toBeInTheDocument();
     });
 
     // Zero-PHI pre-auth boundary

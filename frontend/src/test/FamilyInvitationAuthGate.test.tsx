@@ -114,43 +114,38 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
   // --------------------------------------------------------------------------
   // Scenario 1: Unauthenticated recipient sees Screen A with Sign In & Create Account options
   // --------------------------------------------------------------------------
-  it('1. renders Screen A with Sign In and Create Account options for unauthenticated recipient', () => {
+  it('1. renders Screen A centered auth card matching /auth/login with sign-in form and create-account link', () => {
     renderInvitationPage();
 
-    // Hero title and subtitle (Zero PHI)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Invitation to Access Health Documents/i);
+    // Centered card heading and Zero-PHI subtitle
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Sign in to view invitation/i);
     expect(screen.getByText(/A family member has invited you to view specific health documents/i)).toBeInTheDocument();
-
-    // Step 1 card heading & privacy sidebar heading
-    expect(screen.getByRole('heading', { level: 2, name: /Sign In or Register/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /Your Privacy & Security/i })).toBeInTheDocument();
-
-    // Segmented radio buttons
-    expect(screen.getByRole('radio', { name: /Sign In/i })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Create New Account/i })).toBeInTheDocument();
 
     // Default inputs for sign in
     expect(screen.getByPlaceholderText(/Enter the email address you were invited on/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/^Enter your password$/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sign In and Continue/i })).toBeInTheDocument();
 
-    // Privacy Sidebar pillars
+    // Quiet bottom-tray switch to registration
+    expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument();
+
+    // Quiet privacy reassurance footnote
     expect(screen.getByText(/Secure & Private/i)).toBeInTheDocument();
     expect(screen.getByText(/Time-Limited/i)).toBeInTheDocument();
     expect(screen.getByText(/Patient Controlled/i)).toBeInTheDocument();
   });
 
   // --------------------------------------------------------------------------
-  // Scenario 2: Switching between Sign In and Create New Account tabs updates form fields
+  // Scenario 2: Switching between Sign In and Create Account updates form fields in-place
   // --------------------------------------------------------------------------
-  it('2. toggles between Sign In and Create New Account options and updates inputs dynamically', async () => {
+  it('2. toggles between Sign In and Create Account via bottom tray and updates inputs dynamically', async () => {
     renderInvitationPage();
 
-    // Click "Create New Account" radio pill
-    const createAccountTab = screen.getByRole('radio', { name: /Create New Account/i });
-    fireEvent.click(createAccountTab);
+    // Click "Create account" in the bottom tray
+    fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
 
     // Registration inputs should now be visible
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Create your account/i);
     expect(screen.getByPlaceholderText(/Enter your full name/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Enter the email address you were invited on/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/^Enter your password$/i)).toBeInTheDocument();
@@ -158,9 +153,8 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
     expect(screen.getByRole('checkbox', { name: /I agree to the Terms of Service/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Create Account and Continue/i })).toBeInTheDocument();
 
-    // Switch back to "Sign In"
-    const signInTab = screen.getByRole('radio', { name: /Sign In/i });
-    fireEvent.click(signInTab);
+    // Switch back to "Sign in" in the bottom tray
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
 
     // Registration specific fields disappear
     expect(screen.queryByPlaceholderText(/Enter your full name/i)).not.toBeInTheDocument();
@@ -195,8 +189,8 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
     const mockRegister = vi.fn().mockResolvedValue(undefined);
     renderInvitationPage(['/family/invitation?token=valid-token'], createMockAuthContext({ register: mockRegister }));
 
-    // Switch to register
-    fireEvent.click(screen.getByRole('radio', { name: /Create New Account/i }));
+    // Switch to register via bottom tray
+    fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
 
     const submitBtn = screen.getByRole('button', { name: /Create Account and Continue/i });
 
@@ -243,7 +237,7 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
     );
 
     // Screen A elements should NOT be present
-    expect(screen.queryByRole('heading', { level: 2, name: /Sign In or Register/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('invitation-auth-gate')).not.toBeInTheDocument();
 
     // Screen B review container is rendered (Screen A bypassed)
     await waitFor(() => {
@@ -371,7 +365,7 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
     renderInvitationPage();
 
     // Initially English
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Invitation to Access Health Documents/i);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Sign in to view invitation/i);
 
     // Open language menu and select Nepali
     const langToggle = screen.getByRole('button', { name: /Select language/i });
@@ -382,8 +376,8 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
 
     // Nepali translation verified
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/स्वास्थ्य कागजात पहुँच गर्न आमन्त्रण/i);
-      expect(screen.getByRole('heading', { level: 2, name: /साइन इन वा दर्ता गर्नुहोस्/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/आमन्त्रण हेर्न साइन इन गर्नुहोस्/i);
+      expect(screen.getByRole('button', { name: /खाता बनाउनुहोस्/i })).toBeInTheDocument();
     });
   });
 
@@ -422,18 +416,13 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
   // --------------------------------------------------------------------------
   // Scenario 14: Keyboard navigation and accessible attributes verified
   // --------------------------------------------------------------------------
-  it('14. verifies accessible radio group, button roles, and focus outlines', () => {
+  it('14. verifies accessible form controls, mode switch, and submit button roles', () => {
     renderInvitationPage();
 
-    // Radiogroup has role and aria attributes
-    const radioGroup = screen.getByRole('radiogroup');
-    expect(radioGroup).toBeInTheDocument();
-
-    const signInRadio = screen.getByRole('radio', { name: /Sign In/i });
-    expect(signInRadio).toHaveAttribute('aria-checked', 'true');
-
-    const createRadio = screen.getByRole('radio', { name: /Create New Account/i });
-    expect(createRadio).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByTestId('invitation-auth-gate')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create account/i })).toBeInTheDocument();
 
     // Submit button has accessible button role
     const submitBtn = screen.getByRole('button', { name: /Sign In and Continue/i });
@@ -448,8 +437,8 @@ describe('MediVault AI — Screen 05 Checkpoint 3: Recipient Authentication Gate
     const mockRegister = vi.fn().mockResolvedValue(undefined);
     renderInvitationPage(['/family/invitation?token=valid-token'], createMockAuthContext({ register: mockRegister }));
 
-    // Switch to register
-    fireEvent.click(screen.getByRole('radio', { name: /Create New Account/i }));
+    // Switch to register via bottom tray
+    fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
 
     fireEvent.change(screen.getByPlaceholderText(/Enter your full name/i), { target: { value: 'Alex Mercer' } });
     fireEvent.change(screen.getByPlaceholderText(/Enter the email address you were invited on/i), { target: { value: 'alex@example.com' } });

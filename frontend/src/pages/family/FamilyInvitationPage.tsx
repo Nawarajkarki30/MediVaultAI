@@ -3,7 +3,7 @@
 // Adheres strictly to the 2-screen conditional architecture (Design Doc v2.0.0).
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
@@ -12,14 +12,14 @@ import { InvitationReviewDTO, AcceptInvitationResponse } from '../../types/famil
 import { InvitationNavbar } from '../../components/family/invitation/InvitationNavbar';
 import { InvitationHeroHeader } from '../../components/family/invitation/InvitationHeroHeader';
 import { InvitationAuthGate } from '../../components/family/invitation/InvitationAuthGate';
-import { InvitationPrivacySidebar } from '../../components/family/invitation/InvitationPrivacySidebar';
 import { AccountMismatchState } from '../../components/family/invitation/AccountMismatchState';
 import { EmailUnverifiedState } from '../../components/family/invitation/EmailUnverifiedState';
 import { InvitationErrorState } from '../../components/family/invitation/InvitationErrorState';
 import { InvitationReviewManifest } from '../../components/family/invitation/InvitationReviewManifest';
 import { InvitationAcceptedState } from '../../components/family/invitation/InvitationAcceptedState';
 import { InvitationDeclinedState } from '../../components/family/invitation/InvitationDeclinedState';
-import { Loader2 } from 'lucide-react';
+import { Logo } from '../../components/common/Logo';
+import { Loader2, ArrowLeft, Check } from 'lucide-react';
 
 export const FamilyInvitationPage: React.FC = () => {
   const navigate = useNavigate();
@@ -172,6 +172,109 @@ export const FamilyInvitationPage: React.FC = () => {
       navigate('/');
     }
   };
+
+  const demoState = searchParams.get('demoState');
+  const isCleanAuthGateView =
+    pageResult === 'NONE' &&
+    Boolean(token) &&
+    !demoState &&
+    !isAuthLoading &&
+    !isAuthenticated;
+
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+
+  if (isCleanAuthGateView) {
+    return (
+      <div className="landing-theme relative min-h-screen bg-[#FAF9F5] text-[#1E2629] flex flex-col overflow-x-hidden selection:bg-[#078353]/15 selection:text-[#075D30]">
+        {/* Subtle Warm Botanical Ambient Wash — Identical to /auth/login */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+          style={{
+            background:
+              'radial-gradient(680px circle at 50% 0%, rgba(7, 104, 57, 0.055), rgba(250, 249, 245, 0) 72%)',
+          }}
+        />
+
+        {/* Quiet Header: Back to home + EN · ने pill */}
+        <header className="relative z-20 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#53616A] hover:text-[#075D30] transition-colors py-1.5 px-3 -ml-2 rounded-full hover:bg-[#EDEFE9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#078353]/30"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{language === 'ne' ? 'गृहपृष्ठमा फर्कनुहोस्' : 'Back to home'}</span>
+          </Link>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsLangMenuOpen((prev) => !prev)}
+              aria-label="Select language"
+              aria-expanded={isLangMenuOpen}
+              className="inline-flex items-center justify-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#EFEFE9] hover:bg-white text-[#1E2629] hover:text-[#075D30] border border-[#E0E5DF] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#075D30]/35 min-h-[36px] cursor-pointer"
+            >
+              {language === 'en' ? 'EN · ने' : 'ने · EN'}
+            </button>
+
+            {isLangMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#E0E5DF] py-1 z-50"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    handleLanguageChange('en');
+                    setIsLangMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                    language === 'en'
+                      ? 'text-[#075D30] bg-[#EEF5F0] font-semibold'
+                      : 'text-[#1E2629] hover:bg-[#FAF9F5] font-medium'
+                  }`}
+                >
+                  <span>English</span>
+                  {language === 'en' && <Check className="w-3.5 h-3.5 text-[#075D30]" />}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    handleLanguageChange('ne');
+                    setIsLangMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer ${
+                    language === 'ne'
+                      ? 'text-[#075D30] bg-[#EEF5F0] font-semibold'
+                      : 'text-[#1E2629] hover:bg-[#FAF9F5] font-medium'
+                  }`}
+                >
+                  <span>नेपाली (Nepali)</span>
+                  {language === 'ne' && <Check className="w-3.5 h-3.5 text-[#075D30]" />}
+                </button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* Centered Focal Composition — Identical to /auth/login */}
+        <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pt-3 pb-10 sm:py-8">
+          <div className="mb-5 sm:mb-6">
+            <Logo variant="emerald" size="md" />
+          </div>
+
+          <InvitationAuthGate
+            t={t}
+            language={language}
+            onAuthSuccess={handleAuthSuccess}
+            initialEmail={initialEmail}
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] flex flex-col font-sans text-[#1E2629] antialiased selection:bg-[#075D30]/15 selection:text-[#075D30] overflow-x-hidden w-full">
@@ -351,24 +454,15 @@ export const FamilyInvitationPage: React.FC = () => {
             );
           }
 
-          // 3. Unauthenticated State (Screen A: Sign In / Register Gate)
+          // 3. Unauthenticated State fallback
           if (!isAuthenticated) {
             return (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-                {/* Left: Authentication Gate Form */}
-                <div className="lg:col-span-7">
-                  <InvitationAuthGate
-                    t={t}
-                    onAuthSuccess={handleAuthSuccess}
-                    initialEmail={initialEmail}
-                  />
-                </div>
-
-                {/* Right: Privacy & Security Sidebar */}
-                <div className="lg:col-span-5">
-                  <InvitationPrivacySidebar t={t} />
-                </div>
-              </div>
+              <InvitationAuthGate
+                t={t}
+                language={language}
+                onAuthSuccess={handleAuthSuccess}
+                initialEmail={initialEmail}
+              />
             );
           }
 
