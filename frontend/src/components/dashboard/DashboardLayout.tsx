@@ -79,7 +79,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
       }
     } else if (tab === 'ai') {
       if (!location.pathname.includes('/explanations')) {
-        navigate('/patient/explanations/doc-01');
+        navigate('/patient/explanations/doc-lft-01');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -95,20 +95,26 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
     } else if (tab === 'caregivers') {
       setComingSoonFeature(t.navCaregivers);
     } else if (tab === 'settings') {
-      setComingSoonFeature(t.navSettings);
+      if (location.pathname !== '/patient/settings') {
+        navigate('/patient/settings');
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   };
 
   const computedActiveTab: DashboardNavTab =
-    location.pathname.includes('/explanations') || location.pathname.includes('/explanation')
-      ? 'ai'
-      : location.pathname.includes('/family-sharing') || location.pathname.includes('/family')
-        ? 'family'
-        : location.pathname.includes('/vault') || location.pathname.includes('/intelligence')
-          ? 'vault'
-          : location.pathname === '/patient/dashboard'
-            ? 'dashboard'
-            : activeNavTab;
+    location.pathname.includes('/settings')
+      ? 'settings'
+      : location.pathname.includes('/explanations') || location.pathname.includes('/explanation')
+        ? 'ai'
+        : location.pathname.includes('/family-sharing') || location.pathname.includes('/family')
+          ? 'family'
+          : location.pathname.includes('/vault') || location.pathname.includes('/intelligence')
+            ? 'vault'
+            : location.pathname === '/patient/dashboard'
+              ? 'dashboard'
+              : activeNavTab;
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] flex text-[#1E2629] antialiased selection:bg-[#078353]/15 selection:text-[#075D30]">
@@ -124,7 +130,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
           notifications={notifications}
           unreadCount={unreadNotificationsCount}
           onMarkNotificationsAsRead={markNotificationsAsRead}
-          onOpenSettings={() => setComingSoonFeature(t.navSettings)}
+          onOpenSettings={() => navigate('/patient/settings')}
           className="flex w-[244px] xl:w-[256px] shrink-0 sticky top-0 h-screen"
         />
       )}
@@ -141,7 +147,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
             notifications={notifications}
             unreadCount={unreadNotificationsCount}
             onMarkNotificationsAsRead={markNotificationsAsRead}
-            onOpenSettings={() => setComingSoonFeature(t.navSettings)}
+            onOpenSettings={() => navigate('/patient/settings')}
           />
         )}
 

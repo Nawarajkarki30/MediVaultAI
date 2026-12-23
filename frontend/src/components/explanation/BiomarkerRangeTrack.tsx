@@ -156,13 +156,19 @@ export function buildReportDigest(data: ReportExplanationData): ReportDigestSumm
   };
 }
 
+export const AUDIO_SLOW_STORAGE_KEY = 'medivault_audio_slow_mode';
+
 /**
  * 100% on-device Web Speech API hook for low-literacy & elder accessibility.
+ * Respects default voice speed preference saved in Profile & Settings.
  */
 export function useOnDeviceSpeech(language: 'en' | 'ne') {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [activeSpeechId, setActiveSpeechId] = useState<string | null>(null);
-  const [slowMode, setSlowMode] = useState(false);
+  const [slowMode, setSlowMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(AUDIO_SLOW_STORAGE_KEY) === 'true';
+  });
   const activeIdRef = useRef<string | null>(null);
 
   const isSupported =
@@ -236,7 +242,16 @@ export function useOnDeviceSpeech(language: 'en' | 'ne') {
     isSpeaking,
     activeSpeechId,
     slowMode,
-    toggleSlowMode: () => setSlowMode((prev) => !prev),
+    toggleSlowMode: () =>
+      setSlowMode((prev) => {
+        const next = !prev;
+        try {
+          window.localStorage.setItem(AUDIO_SLOW_STORAGE_KEY, next ? 'true' : 'false');
+        } catch {
+          // ignore storage errors
+        }
+        return next;
+      }),
     toggleSpeak,
     stop,
   };

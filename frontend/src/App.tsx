@@ -14,6 +14,7 @@ import { PatientDocumentIntelligencePage } from './pages/patient/PatientDocument
 import { PatientAIExplanationDetailPage } from './pages/patient/PatientAIExplanationDetailPage';
 import { PatientFamilySharingPage } from './pages/patient/PatientFamilySharingPage';
 import { PatientFamilyInvitePage } from './pages/patient/PatientFamilyInvitePage';
+import { PatientSettingsPage } from './pages/patient/PatientSettingsPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -178,6 +179,16 @@ export const App: React.FC = () => {
           <Route
             path="/demo/shared-with-me"
             element={<SharedWithMePage isDemo={true} />}
+          />
+
+          {/* Patient Profile & Settings */}
+          <Route
+            path="/patient/settings"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientSettingsPage />
+              </ProtectedRoute>
+            }
           />
 
           {/* 404 Fallback */}

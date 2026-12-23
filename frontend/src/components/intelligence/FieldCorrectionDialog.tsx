@@ -74,13 +74,13 @@ export const FieldCorrectionDialog: React.FC<FieldCorrectionDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 !mt-0 z-[70] overflow-y-auto bg-[#16201B]/45 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 !mt-0 z-[70] overflow-y-auto bg-[#16201B]/45 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="correction-dialog-title"
       data-testid="field-correction-dialog"
     >
-      <div className="relative w-full max-w-lg bg-[#FFFFFF] rounded-2xl shadow-xl border border-[#E6EAE6] overflow-hidden">
+      <div className="relative w-full sm:max-w-lg bg-[#FFFFFF] rounded-t-3xl sm:rounded-2xl shadow-xl border border-[#E6EAE6] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#EDF0ED] bg-[#FAFBF9]">
           <div className="flex items-center gap-2.5">
