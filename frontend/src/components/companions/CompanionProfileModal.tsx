@@ -70,11 +70,12 @@ export const CompanionProfileModal: React.FC<CompanionProfileModalProps> = ({
                   <span>{isEn ? 'ID Verified' : 'पहिचान प्रमाणित'}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#64737A] mt-0.5">
+              <p className="text-xs text-[#64737A] mt-0.5 tabular-nums">
+                {companion.badgeCode ? `${companion.badgeCode} · ` : ''}
                 {isEn ? companion.cityEn : companion.cityNe} ·{' '}
                 {isEn
-                  ? `${companion.completedVisits} completed visits`
-                  : `${companion.completedVisits} सफल अस्पताल साथ`}
+                  ? `${companion.completedVisits} completed visits · Rs. ${companion.fixedFeeNpr || 500}/visit`
+                  : `${companion.completedVisits} सफल अस्पताल साथ · रू ${companion.fixedFeeNpr || 500}/भेट`}
               </p>
             </div>
           </div>

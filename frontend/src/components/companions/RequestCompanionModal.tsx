@@ -53,7 +53,9 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
     preselectedCompanion?.id || DEMO_COMPANIONS[0].id
   );
   const [hospitalId, setHospitalId] = useState<string>('tuth');
-  const [visitDate, setVisitDate] = useState<string>('2026-11-02');
+  const [visitDate, setVisitDate] = useState<string>(
+    () => new Date(Date.now() + 86400000).toISOString().split('T')[0]
+  );
   const [timeSlotId, setTimeSlotId] = useState<'morning' | 'midday'>('morning');
   const [selectedNeeds, setSelectedNeeds] = useState<SupportNeedId[]>([
     'opd-registration',
@@ -106,6 +108,8 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
       companionNameEn: selectedCompanion.nameEn,
       companionNameNe: selectedCompanion.nameNe,
       companionInitials: selectedCompanion.initials,
+      companionBadgeCode: selectedCompanion.badgeCode,
+      fixedFeeNpr: selectedCompanion.fixedFeeNpr || 500,
       hospitalEn: selectedHospital.fullNameEn,
       hospitalNe: selectedHospital.fullNameNe,
       dateDisplayEn: visitDate,

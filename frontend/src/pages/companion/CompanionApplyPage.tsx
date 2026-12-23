@@ -6,18 +6,21 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Loader2, ShieldCheck, ArrowRight } from 'lucide-react';
 import { AuthLayout } from '../../components/auth/AuthLayout';
 import { HOSPITAL_AREAS, SUPPORT_NEED_LABELS } from '../../data/demoCompanions';
+import { NEPAL_CITIES } from '../../data/nepalLocations';
 import { SupportNeedId } from '../../types/companions';
 import { companionPortalApi } from '../../services/companionPortal.api';
 
-const LANGUAGE_CHOICES = ['Nepali', 'English', 'Newari', 'Maithili', 'Gurung', 'Tamang'];
+const LANGUAGE_CHOICES = ['Nepali', 'English', 'Maithili', 'Newari', 'Gurung', 'Tamang'];
 const SKILL_IDS = Object.keys(SUPPORT_NEED_LABELS) as SupportNeedId[];
 
 export const CompanionApplyPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [city, setCity] = useState('Kathmandu');
-  const [selectedAreas, setSelectedAreas] = useState<string[]>(['tuth']);
+  const [cityId, setCityId] = useState('biratnagar');
+  const [gender, setGender] = useState<'female' | 'male' | 'other'>('female');
+  const [radiusKm, setRadiusKm] = useState<number>(3);
+  const [selectedAreas, setSelectedAreas] = useState<string[]>(['biratnagar']);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['Nepali', 'English']);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([
     'opd-registration',
@@ -80,20 +83,27 @@ export const CompanionApplyPage: React.FC = () => {
       (a) => a.fullNameNe
     );
 
+    const selectedCityHub = NEPAL_CITIES.find((c) => c.id === cityId) || NEPAL_CITIES[0];
+
     setIsSubmitting(true);
     try {
       await companionPortalApi.apply({
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         password,
-        cityEn: city.trim() || 'Kathmandu',
+        gender,
+        cityEn: selectedCityHub.nameEn,
+        cityNe: selectedCityHub.nameNe,
+        baseLat: selectedCityHub.lat,
+        baseLng: selectedCityHub.lng,
+        serviceRadiusKm: radiusKm,
         hospitalAreas: selectedAreas,
         familiarHospitalsEn,
         familiarHospitalsNe,
         languagesEn: selectedLanguages,
         supportSkills: selectedSkills.length > 0 ? selectedSkills : ['opd-registration'],
-        availabilityEn: 'Available weekdays',
-        availabilityNe: 'हप्ताको दिनमा उपलब्ध',
+        availabilityEn: `Available · ${selectedCityHub.nameEn} (${radiusKm} km)`,
+        availabilityNe: `उपलब्ध · ${selectedCityHub.nameNe} (${radiusKm} किमी)`,
         bioEn: bio.trim(),
         acknowledgedNonMedicalPledge: true,
       });
@@ -214,17 +224,54 @@ export const CompanionApplyPage: React.FC = () => {
 
               <div className="space-y-1">
                 <label htmlFor="comp-city" className="block text-xs font-medium text-[#2A3438]">
-                  City / Area
+                  Nepal city hub
                 </label>
-                <input
+                <select
                   id="comp-city"
-                  type="text"
-                  required
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="e.g. Lalitpur"
+                  value={cityId}
+                  onChange={(e) => setCityId(e.target.value)}
                   className={inputClasses}
-                />
+                >
+                  {NEPAL_CITIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nameEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label htmlFor="comp-gender" className="block text-xs font-medium text-[#2A3438]">
+                  Gender
+                </label>
+                <select
+                  id="comp-gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as 'female' | 'male' | 'other')}
+                  className={inputClasses}
+                >
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="other">Other / Prefer not to say</option>
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="comp-radius" className="block text-xs font-medium text-[#2A3438]">
+                  Service radius
+                </label>
+                <select
+                  id="comp-radius"
+                  value={radiusKm}
+                  onChange={(e) => setRadiusKm(Number(e.target.value))}
+                  className={inputClasses}
+                >
+                  <option value={3}>Within 3 km (fastest)</option>
+                  <option value={5}>Within 5 km</option>
+                  <option value={10}>Within 10 km</option>
+                </select>
               </div>
             </div>
 
