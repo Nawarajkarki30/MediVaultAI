@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
 
 interface LogoProps {
@@ -18,6 +18,9 @@ export const Logo: React.FC<LogoProps> = ({
   tagline,
   iconOnly = false,
 }) => {
+  const uid = useId().replace(/:/g, '');
+  const leftGradId = `mv-emerald-left-${uid}`;
+  const rightGradId = `mv-emerald-right-${uid}`;
   const iconSizeClasses = {
     xs: 'w-6 h-6',
     sm: 'w-7 h-7',
@@ -58,11 +61,11 @@ export const Logo: React.FC<LogoProps> = ({
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="mv-emerald-left" x1="4" y1="2" x2="20" y2="38" gradientUnits="userSpaceOnUse">
+            <linearGradient id={leftGradId} x1="4" y1="2" x2="20" y2="38" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#1DB968" />
               <stop offset="100%" stopColor="#0A7C45" />
             </linearGradient>
-            <linearGradient id="mv-emerald-right" x1="18" y1="2" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+            <linearGradient id={rightGradId} x1="18" y1="2" x2="34" y2="38" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#129955" />
               <stop offset="100%" stopColor="#065D30" />
             </linearGradient>
@@ -70,12 +73,12 @@ export const Logo: React.FC<LogoProps> = ({
           {/* Full Shield Base */}
           <path
             d="M18 2.2L4.2 8.2v11.1c0 8.9 5.85 16.85 13.8 19.3 7.95-2.45 13.8-10.4 13.8-19.3V8.2L18 2.2z"
-            fill="url(#mv-emerald-left)"
+            fill={`url(#${leftGradId})`}
           />
           {/* Right Shield Facet for subtle depth */}
           <path
             d="M18 2.2v36.4c7.95-2.45 13.8-10.4 13.8-19.3V8.2L18 2.2z"
-            fill="url(#mv-emerald-right)"
+            fill={`url(#${rightGradId})`}
           />
           {/* Crisp Medical Cross */}
           <path

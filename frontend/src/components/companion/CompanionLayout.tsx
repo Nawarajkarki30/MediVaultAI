@@ -7,12 +7,12 @@ import {
   CalendarCheck2,
   ClipboardList,
   UserCheck,
-  ShieldCheck,
   LogOut,
   Lock,
 } from 'lucide-react';
 import { DashboardLanguage } from '../../types/dashboard';
 import { useAuth } from '../../contexts/AuthContext';
+import { Logo } from '../common/Logo';
 
 export type CompanionPortalTab = 'visits' | 'history' | 'profile';
 
@@ -96,9 +96,7 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
           {/* Brand Mark */}
           <div className="px-2 space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#075D30] flex items-center justify-center text-white shadow-sm">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              </div>
+              <Logo variant="emerald" size="xs" iconOnly showLink={false} />
               <div className="min-w-0">
                 <p className="text-[14.5px] font-bold tracking-tight text-[#1E2629] leading-none">
                   MediVault <span className="text-[#075D30]">AI</span>
@@ -223,9 +221,7 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
         {/* Compact Mobile Header (< 1024px) */}
         <header className="lg:hidden sticky top-0 z-30 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#E6EAE4] px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#075D30] flex items-center justify-center text-white shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            </div>
+            <Logo variant="emerald" size="xs" iconOnly showLink={false} />
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold tracking-tight text-[#1E2629] leading-snug truncate">
                 {isEn ? 'Companion Portal' : 'सहयोगी पोर्टल'}

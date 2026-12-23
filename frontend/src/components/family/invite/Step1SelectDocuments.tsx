@@ -146,12 +146,12 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
   return (
     <section className="rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF] p-1.5 sm:p-2">
       <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-4 sm:p-6 space-y-4 sm:space-y-5">
-        {/* Step Heading */}
+        {/* Step Heading (Hidden visually on mobile since top progress bar already labels Step 1 of 4 · Select Documents) */}
         <div>
-          <h2 className="text-[16px] sm:text-lg font-bold text-[#1E2629] tracking-tight">
+          <h2 className="sr-only sm:not-sr-only text-[16px] sm:text-lg font-bold text-[#1E2629] tracking-tight">
             {t.wizardStep1Heading}
           </h2>
-          <p className="text-xs sm:text-[13px] text-[#64737A] mt-0.5 leading-snug">
+          <p className="text-xs sm:text-[13px] text-[#64737A] sm:mt-0.5 leading-snug">
             {t.wizardStep1Desc}
           </p>
         </div>

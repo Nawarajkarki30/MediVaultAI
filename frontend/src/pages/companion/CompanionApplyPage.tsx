@@ -122,6 +122,9 @@ export const CompanionApplyPage: React.FC = () => {
   const inputClasses =
     'w-full px-3.5 h-10 rounded-[11px] border border-[#D4DDD7] bg-[#FCFDFC] focus:bg-white text-[#1E2629] text-sm placeholder:text-[#8E9CA3] focus:outline-none focus:border-[#076839] focus:ring-2 focus:ring-[#076839]/15 transition-all';
 
+  const selectClasses =
+    "w-full pl-3.5 pr-9 h-10 rounded-[11px] border border-[#D4DDD7] bg-[#FCFDFC] focus:bg-white text-[#1E2629] text-sm focus:outline-none focus:border-[#076839] focus:ring-2 focus:ring-[#076839]/15 transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat";
+
   return (
     <AuthLayout
       footer={
@@ -230,7 +233,7 @@ export const CompanionApplyPage: React.FC = () => {
                   id="comp-city"
                   value={cityId}
                   onChange={(e) => setCityId(e.target.value)}
-                  className={inputClasses}
+                  className={selectClasses}
                 >
                   {NEPAL_CITIES.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -250,7 +253,7 @@ export const CompanionApplyPage: React.FC = () => {
                   id="comp-gender"
                   value={gender}
                   onChange={(e) => setGender(e.target.value as 'female' | 'male' | 'other')}
-                  className={inputClasses}
+                  className={selectClasses}
                 >
                   <option value="female">Female</option>
                   <option value="male">Male</option>
@@ -266,7 +269,7 @@ export const CompanionApplyPage: React.FC = () => {
                   id="comp-radius"
                   value={radiusKm}
                   onChange={(e) => setRadiusKm(Number(e.target.value))}
-                  className={inputClasses}
+                  className={selectClasses}
                 >
                   <option value={3}>Within 3 km (fastest)</option>
                   <option value={5}>Within 5 km</option>

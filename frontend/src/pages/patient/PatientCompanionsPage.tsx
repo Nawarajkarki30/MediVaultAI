@@ -602,56 +602,53 @@ export const PatientCompanionsPage: React.FC = () => {
               </div>
             )}
 
-            {/* Nepal Hospital Area Chips + Compact Inline Language Filter */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <div
-                  className="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  role="group"
-                  aria-label={isEn ? 'Filter by hospital' : 'अस्पताल अनुसार छान्नुहोस्'}
-                >
-                  {HOSPITAL_AREAS.map((area) => {
-                    const isActive = selectedHospitalArea === area.id;
-                    return (
-                      <button
-                        key={area.id}
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={() => setSelectedHospitalArea(area.id)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                          isActive
-                            ? 'bg-[#075D30] text-white'
-                            : 'bg-white border border-[#E5E9E4] text-[#35444A] hover:bg-[#F3F6F3]'
-                        }`}
-                      >
-                        {isEn ? area.labelEn : area.labelNe}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="shrink-0">
-                  <label htmlFor="companion-lang-filter" className="sr-only">
-                    {isEn ? 'Filter by spoken language' : 'भाषा अनुसार छान्नुहोस्'}
-                  </label>
-                  <select
-                    id="companion-lang-filter"
-                    value={selectedLanguage}
-                    onChange={(e) => setSelectedLanguage(e.target.value)}
-                    className="h-8 px-2.5 sm:px-3 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] focus:outline-hidden focus:border-[#075D30]"
-                  >
-                    {COMPANION_LANGUAGE_FILTERS.map((lang) => (
-                      <option key={lang.id} value={lang.id}>
-                        {isEn ? lang.labelEn : lang.labelNe}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            {/* Clean 2-Tier Filter Bar (Full-Width Hospital Chips Row + Compact Secondary Filter Row) */}
+            <div className="space-y-2.5">
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                role="group"
+                aria-label={isEn ? 'Filter by hospital' : 'अस्पताल अनुसार छान्नुहोस्'}
+              >
+                {HOSPITAL_AREAS.map((area) => {
+                  const isActive = selectedHospitalArea === area.id;
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedHospitalArea(area.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        isActive
+                          ? 'bg-[#075D30] text-white'
+                          : 'bg-white border border-[#E5E9E4] text-[#35444A] hover:bg-[#F3F6F3]'
+                      }`}
+                    >
+                      {isEn ? area.labelEn : area.labelNe}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* 3 km Hyperlocal Nearby Broadcast + Female Companion Preference Strip */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="relative shrink-0">
+                    <label htmlFor="companion-lang-filter" className="sr-only">
+                      {isEn ? 'Filter by spoken language' : 'भाषा अनुसार छान्नुहोस्'}
+                    </label>
+                    <select
+                      id="companion-lang-filter"
+                      value={selectedLanguage}
+                      onChange={(e) => setSelectedLanguage(e.target.value)}
+                      className="appearance-none h-8 pl-3 pr-7 rounded-full bg-white border border-[#E0E5DF] text-[11.5px] font-medium text-[#35444A] focus:outline-hidden focus:border-[#075D30] bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:13px_13px] bg-[right_9px_center] bg-no-repeat"
+                    >
+                      {COMPANION_LANGUAGE_FILTERS.map((lang) => (
+                        <option key={lang.id} value={lang.id}>
+                          {isEn ? lang.labelEn : lang.labelNe}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   <button
                     type="button"
                     aria-pressed={femaleOnly}
@@ -659,23 +656,26 @@ export const PatientCompanionsPage: React.FC = () => {
                     className={`px-3 h-8 rounded-full border text-[11.5px] font-medium transition-colors ${
                       femaleOnly
                         ? 'bg-[#EBF4EE] border-[#075D30] text-[#075D30] font-semibold'
-                        : 'bg-white border-[#E5E9E4] text-[#526066] hover:border-[#BFD6C6]'
+                        : 'bg-white border-[#E0E5DF] text-[#526066] hover:border-[#BFD6C6]'
                     }`}
                   >
-                    {isEn ? 'Female companion only' : 'महिला सहयोगी मात्र'}
+                    {isEn ? 'Female only' : 'महिला मात्र'}
                   </button>
 
-                  <div className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full bg-white border border-[#E5E9E4] text-[11.5px] text-[#526066]">
-                    <Radio className="w-3 h-3 text-[#075D30]" aria-hidden="true" />
+                  <div className="relative inline-flex items-center">
+                    <Radio
+                      className="w-3 h-3 text-[#075D30] absolute left-2.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
                     <select
                       aria-label={isEn ? 'Nearby dispatch radius' : 'नजिकको दूरी दायरा'}
                       value={radiusKm}
                       onChange={(e) => setRadiusKm(Number(e.target.value))}
-                      className="bg-transparent font-semibold text-[#1E2629] focus:outline-none"
+                      className="appearance-none h-8 pl-7 pr-7 rounded-full bg-white border border-[#E0E5DF] text-[11.5px] font-semibold text-[#1E2629] focus:outline-none focus:border-[#075D30] bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:13px_13px] bg-[right_9px_center] bg-no-repeat"
                     >
-                      <option value={3}>{isEn ? 'Within 3 km' : '३ किमी भित्र'}</option>
-                      <option value={5}>{isEn ? 'Within 5 km' : '५ किमी भित्र'}</option>
-                      <option value={10}>{isEn ? 'Within 10 km' : '१० किमी भित्र'}</option>
+                      <option value={3}>{isEn ? '3 km' : '३ किमी'}</option>
+                      <option value={5}>{isEn ? '5 km' : '५ किमी'}</option>
+                      <option value={10}>{isEn ? '10 km' : '१० किमी'}</option>
                     </select>
                   </div>
                 </div>
@@ -685,7 +685,7 @@ export const PatientCompanionsPage: React.FC = () => {
                   onClick={() => {
                     void handleBroadcastNearby3Km();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-[11.5px] font-semibold transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 h-8 rounded-full bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-[11.5px] font-semibold transition-colors"
                 >
                   <Radio className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
@@ -966,28 +966,28 @@ export const PatientCompanionsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Family Status Toggle + Safety SOS / Report / Confirm Safe / Cancel */}
+                    {/* Family Status Toggle + Clean Balanced Safety & Actions Bar */}
                     <div className="pt-3 border-t border-[#ECEFE9] space-y-3 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="inline-flex items-center gap-2 text-[#35444A] cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={visit.shareStatusWithFamily}
-                            onChange={() => handleToggleFamilyShare(visit.id)}
-                            className="rounded accent-[#075D30]"
-                          />
-                          <Users className="w-3.5 h-3.5 text-[#075D30]" />
-                          <span>
-                            {isEn
-                              ? 'Share arrival & safe-return check-in with family'
-                              : 'परिवारलाई अस्पताल पुगेको जानकारी पठाउनुहोस्'}
-                          </span>
-                        </label>
+                      <label className="inline-flex items-center gap-2 text-[#35444A] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={visit.shareStatusWithFamily}
+                          onChange={() => handleToggleFamilyShare(visit.id)}
+                          className="rounded accent-[#075D30]"
+                        />
+                        <Users className="w-3.5 h-3.5 text-[#075D30]" />
+                        <span>
+                          {isEn
+                            ? 'Share arrival & safe-return check-in with family'
+                            : 'परिवारलाई अस्पताल पुगेको जानकारी पठाउनुहोस्'}
+                        </span>
+                      </label>
 
+                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                         {visit.patientSafeConfirmedAt ? (
-                          <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#075D30]">
+                          <span className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-[#EAF4EE] text-[#075D30] text-xs font-semibold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{isEn ? 'Safe return confirmed' : 'सुरक्षित फिर्ती पुष्टि'}</span>
+                            <span>{isEn ? 'Safe confirmed' : 'सुरक्षित पुष्टि'}</span>
                           </span>
                         ) : (
                           <button
@@ -995,38 +995,37 @@ export const PatientCompanionsPage: React.FC = () => {
                             onClick={() => {
                               void handleConfirmSafeReturn(visit.id);
                             }}
-                            className="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-[11.5px] font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-xs font-semibold transition-colors"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{isEn ? "Confirm I'm Safe" : 'म सुरक्षित छु पुष्टि'}</span>
+                            <span>{isEn ? "Confirm I'm Safe" : 'म सुरक्षित छु'}</span>
                           </button>
                         )}
+
+                        <button
+                          type="button"
+                          onClick={() => setSosModalVisit(visit)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#FDF2F2] hover:bg-[#F9E2E2] border border-[#EBCACA] text-[#A83232] text-xs font-semibold transition-colors"
+                        >
+                          <ShieldAlert className="w-3.5 h-3.5" />
+                          <span>{isEn ? 'Safety & SOS (100)' : 'सुरक्षा र SOS (१००)'}</span>
+                        </button>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F2F4F0]">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSosModalVisit(visit)}
-                            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#FDF2F2] hover:bg-[#F9E2E2] border border-[#EBCACA] text-[#A83232] text-[11.5px] font-semibold transition-colors"
-                          >
-                            <ShieldAlert className="w-3.5 h-3.5" />
-                            <span>{isEn ? 'Safety & SOS (100)' : 'सुरक्षा र SOS (१००)'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setReportModalVisit(visit)}
-                            className="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-white hover:bg-[#FAF9F5] border border-[#DCE2DC] text-[#526066] text-[11.5px] font-medium transition-colors"
-                          >
-                            <Flag className="w-3 h-3" />
-                            <span>{isEn ? 'Report Issue / Theft' : 'उजुरी / चोरी रिपोर्ट'}</span>
-                          </button>
-                        </div>
+                      <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[#F2F4F0] text-[11.5px]">
+                        <button
+                          type="button"
+                          onClick={() => setReportModalVisit(visit)}
+                          className="inline-flex items-center gap-1 text-[#526066] hover:text-[#1E2629] font-medium hover:underline"
+                        >
+                          <Flag className="w-3 h-3" />
+                          <span>{isEn ? 'Report issue or theft' : 'उजुरी वा चोरी रिपोर्ट'}</span>
+                        </button>
 
                         <button
                           type="button"
                           onClick={() => handleCancelVisit(visit.id)}
-                          className="text-xs font-semibold text-[#A83232] hover:underline whitespace-nowrap"
+                          className="font-semibold text-[#A83232] hover:underline whitespace-nowrap"
                         >
                           {isEn ? 'Cancel request' : 'अनुरोध रद्द गर्नुहोस्'}
                         </button>
@@ -1051,11 +1050,11 @@ export const PatientCompanionsPage: React.FC = () => {
           </div>
         )}
 
-        {/* Quiet Preview Scope Footnote */}
+        {/* Quiet Non-Medical Scope Footnote */}
         <footer className="pt-3 border-t border-[#E5E9E4] text-[11px] text-[#64737A] leading-relaxed">
           {isEn
-            ? 'Hospital Companions provide strictly non-medical logistics support (counters, queues, mobility, and accompaniment) and never access your Health Vault or provide clinical advice. Companion listings shown here are preview records for scheduling workflow verification.'
-            : 'अस्पताल सहयोगीहरूले पूर्ण रूपमा गैर-चिकित्सकीय सहयोग मात्र प्रदान गर्छन् र तपाईंको हेल्थ भल्ट वा स्वास्थ्य सल्लाहमा पहुँच पाउँदैनन्। यहाँ देखाइएका विवरणहरू परीक्षण पूर्वावलोकन हुन्।'}
+            ? 'Hospital Companions provide strictly non-medical logistics support (counters, queues, mobility, and accompaniment), never handle patient cash or valuables, and have zero access to your Health Vault.'
+            : 'अस्पताल सहयोगीहरूले पूर्ण रूपमा गैर-चिकित्सकीय सहयोग मात्र प्रदान गर्छन्, नगद वा सामान छुँदैनन्, र तपाईंको हेल्थ भल्टमा शून्य पहुँच हुन्छ।'}
         </footer>
 
         {/* Modals */}

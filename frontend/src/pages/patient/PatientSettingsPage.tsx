@@ -253,7 +253,7 @@ export const PatientSettingsPage: React.FC = () => {
                   id="settings-blood-group"
                   value={prefs.bloodGroup}
                   onChange={(e) => setPrefs((p) => ({ ...p, bloodGroup: e.target.value }))}
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all"
+                  className="w-full h-10 pl-3 pr-9 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat"
                 >
                   {BLOOD_GROUPS.map((bg) => (
                     <option key={bg} value={bg}>
@@ -303,8 +303,8 @@ export const PatientSettingsPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#ECEFE9]">
               <p className="text-[11px] text-[#64737A]">
                 {language === 'en'
-                  ? 'Stored locally on your device for quick reference during hospital visits.'
-                  : 'अस्पताल जाँदा छिटो हेर्नका लागि तपाईंको उपकरणमा सुरक्षित रहन्छ।'}
+                  ? 'Encrypted and synced to your MediVault account for hospital visits and SOS.'
+                  : 'अस्पताल भ्रमण र आपतकालीन SOS का लागि तपाईंको सुरक्षित मेडिभल्ट खातामा सेभ रहन्छ।'}
               </p>
 
               <div className="flex items-center gap-3">

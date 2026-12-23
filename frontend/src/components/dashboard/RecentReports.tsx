@@ -25,6 +25,7 @@ interface RecentReportsProps {
   onShareReport?: (report: DashboardReport) => void;
   onViewAllClick: () => void;
   onResetFilters: () => void;
+  onUploadClick?: () => void;
   isFiltered: boolean;
 }
 
@@ -45,6 +46,7 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
   onShareReport,
   onViewAllClick,
   onResetFilters,
+  onUploadClick,
   isFiltered,
 }) => {
   const t = TRANSLATIONS[language];
@@ -150,23 +152,52 @@ export const RecentReports: React.FC<RecentReportsProps> = ({
 
         {/* Empty State */}
         {reports.length === 0 ? (
-          <div className="py-10 px-5 text-center space-y-2.5">
-            <div className="w-10 h-10 mx-auto rounded-xl bg-[#F4F6F3] text-[#5C6B72] flex items-center justify-center border border-[#E4E7E2]">
-              <Inbox className="w-4 h-4" />
+          isFiltered ? (
+            <div className="py-10 px-5 text-center space-y-2.5">
+              <div className="w-10 h-10 mx-auto rounded-xl bg-[#F4F6F3] text-[#5C6B72] flex items-center justify-center border border-[#E4E7E2]">
+                <Inbox className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-[#1E2629]">{t.emptyReportsTitle}</p>
+                <p className="text-xs text-[#64736A] max-w-xs mx-auto">{t.emptyReportsDesc}</p>
+              </div>
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[#075D30] bg-[#EBF4EE] hover:bg-[#DFEDE4] transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{t.resetFiltersBtn}</span>
+              </button>
             </div>
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-[#1E2629]">{t.emptyReportsTitle}</p>
-              <p className="text-xs text-[#64736A] max-w-xs mx-auto">{t.emptyReportsDesc}</p>
+          ) : (
+            <div className="py-9 px-5 text-center space-y-3">
+              <div className="w-10 h-10 mx-auto rounded-xl bg-[#EBF4EE] text-[#075D30] flex items-center justify-center border border-[#D4E6DA]">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-[#1E2629]">
+                  {language === 'en'
+                    ? 'Your encrypted vault is ready'
+                    : 'तपाईंको सुरक्षित हेल्थ भल्ट तयार छ'}
+                </p>
+                <p className="text-xs text-[#64736A] max-w-xs mx-auto leading-relaxed">
+                  {language === 'en'
+                    ? 'Upload your first lab report or prescription to read clear explanations in English or नेपाली.'
+                    : 'आफ्नो पहिलो ल्याब रिपोर्ट वा प्रेस्क्रिप्सन अपलोड गरी सरल भाषामा व्याख्या पढ्नुहोस्।'}
+                </p>
+              </div>
+              {onUploadClick && (
+                <button
+                  type="button"
+                  onClick={onUploadClick}
+                  className="inline-flex items-center gap-1.5 px-4 h-9 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors shadow-xs"
+                >
+                  <span>{t.uploadReportBtn}</span>
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-[#075D30] bg-[#EBF4EE] hover:bg-[#DFEDE4] transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t.resetFiltersBtn}</span>
-            </button>
-          </div>
+          )
         ) : (
           /* Native Tappable Document Rows */
           <div className="divide-y divide-[#F0F2EE]" ref={menuRef}>

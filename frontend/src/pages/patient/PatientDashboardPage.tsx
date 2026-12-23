@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, X, ChevronRight, ShieldCheck, Plus, FileSearch, Sparkles } from 'lucide-react';
+import { CheckCircle2, X, ChevronRight, FileSearch, Sparkles } from 'lucide-react';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { vaultApi } from '../../services/vault.api';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
@@ -165,6 +165,7 @@ export const PatientDashboardPage: React.FC = () => {
               }}
               onShareReport={() => setIsInviteModalOpen(true)}
               onViewAllClick={() => navigate('/patient/vault')}
+              onUploadClick={() => setIsUploadModalOpen(true)}
               onResetFilters={() => {
                 setSelectedCategory('all');
                 setSearchQuery('');
@@ -327,36 +328,7 @@ export const PatientDashboardPage: React.FC = () => {
                 })}
               </div>
             </section>
-          ) : (
-            <section
-              aria-label="First Report Onboarding"
-              className="bg-white rounded-2xl border border-[#E5E9E4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left"
-            >
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#075D30]">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>
-                    {language === 'en'
-                      ? 'AES-256-GCM Private Health Vault'
-                      : 'सुरक्षित व्यक्तिगत स्वास्थ्य भल्ट'}
-                  </span>
-                </div>
-                <p className="text-xs text-[#5C6B72] leading-relaxed max-w-md">
-                  {language === 'en'
-                    ? 'Upload your first lab report or prescription to get clear explanations in English or नेपाली.'
-                    : 'आफ्नो पहिलो ल्याब रिपोर्ट वा प्रेस्क्रिप्सन अपलोड गरी सरल भाषामा व्याख्या पाउनुहोस्।'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsUploadModalOpen(true)}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-xs px-4 h-9 transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>{t.uploadReportBtn}</span>
-              </button>
-            </section>
-          )}
+          ) : null}
         </div>
 
         {/* Right Quiet Column: Hairline Cards (Zero Frame Fatigue) */}
