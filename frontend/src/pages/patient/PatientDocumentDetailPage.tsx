@@ -17,7 +17,6 @@ import { DocumentActionMenu } from '../../components/vault/DocumentActionMenu';
 import { EditTitleModal } from '../../components/vault/EditTitleModal';
 import { ChangeCategoryModal } from '../../components/vault/ChangeCategoryModal';
 import { DeleteConfirmModal } from '../../components/vault/DeleteConfirmModal';
-import { ComingSoonModal } from '../../components/dashboard/ComingSoonModal';
 import { DEMO_VAULT_DOCUMENTS } from '../../data/demoVault';
 import { VaultDocument, VaultCategory } from '../../types/vault';
 import { TRANSLATIONS } from '../../lib/translations';
@@ -27,7 +26,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
   const { documentId } = useParams<{ documentId: string }>();
   const navigate = useNavigate();
   const dashboard = useDashboardData();
-  const { language, comingSoonFeature, setComingSoonFeature } = dashboard;
+  const { language } = dashboard;
   const t = TRANSLATIONS[language];
   const isEn = language === 'en';
 
@@ -337,7 +336,15 @@ export const PatientDocumentDetailPage: React.FC = () => {
               <h2 className="text-[14px] font-semibold text-[#1E2629] tracking-tight">
                 {isEn ? 'What This Report Says' : 'रिपोर्टको मुख्य सारांश'}
               </h2>
-              <span className="text-[11px] text-[#78858C]">{t.sampleBadge}</span>
+              {/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+                document.id
+              ) ? (
+                <span className="text-[11px] font-medium text-[#075D30]">
+                  {isEn ? 'Encrypted Vault' : 'सुरक्षित भल्ट'}
+                </span>
+              ) : (
+                <span className="text-[11px] text-[#78858C]">{t.sampleBadge}</span>
+              )}
             </div>
 
             {summary ? (
@@ -417,10 +424,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
             setIsActionMenuOpen(false);
             setIsDeleteOpen(true);
           }}
-          onComingSoon={(feature) => {
-            setIsActionMenuOpen(false);
-            setComingSoonFeature(feature);
-          }}
         />
 
         <EditTitleModal
@@ -442,12 +445,6 @@ export const PatientDocumentDetailPage: React.FC = () => {
           onClose={() => setIsDeleteOpen(false)}
           language={language}
           onConfirm={handleDelete}
-        />
-
-        <ComingSoonModal
-          featureName={comingSoonFeature}
-          onClose={() => setComingSoonFeature(null)}
-          language={language}
         />
       </div>
     </DashboardLayout>

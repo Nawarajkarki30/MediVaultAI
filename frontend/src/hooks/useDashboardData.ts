@@ -41,6 +41,10 @@ export interface UseDashboardDataReturn {
   unreadNotificationsCount: number;
   markNotificationsAsRead: () => void;
 
+  // Live session & refresh
+  isLiveSession: boolean;
+  refreshDashboard: () => Promise<void>;
+
   // Modals & Active Selections
   selectedReport: DashboardReport | null;
   setSelectedReport: (report: DashboardReport | null) => void;
@@ -48,8 +52,6 @@ export interface UseDashboardDataReturn {
   setIsUploadModalOpen: (open: boolean) => void;
   isInviteModalOpen: boolean;
   setIsInviteModalOpen: (open: boolean) => void;
-  comingSoonFeature: string | null;
-  setComingSoonFeature: (featureName: string | null) => void;
 
   // AI Explanation language toggle inside the preview card
   aiExplanationLanguage: DashboardLanguage;
@@ -90,115 +92,126 @@ export const useDashboardData = (): UseDashboardDataReturn => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ReportCategory>('all');
 
-  const [reports, setReports] = useState<DashboardReport[]>(DEMO_REPORTS);
-  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(DEMO_FAMILY_MEMBERS);
-  const [stats, setStats] = useState<DashboardStats>(DEMO_STATS);
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true';
+
+  const [reports, setReports] = useState<DashboardReport[]>(isLiveSession ? [] : DEMO_REPORTS);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(
+    isLiveSession ? [] : DEMO_FAMILY_MEMBERS
+  );
+  const [stats, setStats] = useState<DashboardStats>(
+    isLiveSession
+      ? {
+          totalReports: 0,
+          familyMembersCount: 0,
+          aiExplanationsCount: 0,
+          reportsDelta: 0,
+          explanationsDelta: 0,
+        }
+      : DEMO_STATS
+  );
   const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
+
+  const mapApiDocToDashboardReport = useCallback((doc: ApiDocument): DashboardReport => {
+    const cat: ReportCategory =
+      doc.category === 'LABORATORY_REPORT'
+        ? 'blood-test'
+        : doc.category === 'IMAGING_REPORT'
+          ? 'x-ray'
+          : doc.category === 'PRESCRIPTION'
+            ? 'prescription'
+            : 'checkup';
+
+    const dateObj = doc.documentDate ? new Date(doc.documentDate) : new Date(doc.createdAt);
+    const dateStr = dateObj.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const sizeStr =
+      doc.fileSize >= 1024 * 1024
+        ? `${(doc.fileSize / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(doc.fileSize / 1024))} KB`;
+
+    return {
+      id: doc.id,
+      name: doc.title,
+      category: cat,
+      categoryLabelEn: doc.category.replace(/_/g, ' '),
+      categoryLabelNe: doc.category.replace(/_/g, ' '),
+      dateUploaded: dateStr,
+      status: 'processed',
+      fileSize: sizeStr,
+      facility: 'Personal Health Vault',
+      sampleSummaryEn:
+        doc.notes || 'Encrypted medical report stored securely in your Personal Health Vault.',
+      sampleSummaryNe:
+        doc.notes || 'तपाईंको व्यक्तिगत हेल्थ भल्टमा सुरक्षित रूपमा राखिएको मेडिकल रिपोर्ट।',
+      keyFindingsEn: [],
+      keyFindingsNe: [],
+    };
+  }, []);
+
+  const refreshDashboard = useCallback(async () => {
+    if (!isLiveSession) return;
+
+    const [docsResult, grantsResult] = await Promise.allSettled([
+      vaultApi.listDocuments(),
+      familySharingApi.getPatientGrants(),
+    ]);
+
+    let liveDocCount: number | null = null;
+    let liveAiCount: number | null = null;
+    let liveSharedCount: number | null = null;
+
+    if (docsResult.status === 'fulfilled') {
+      const mapped = docsResult.value.documents.map(mapApiDocToDashboardReport);
+      setReports(mapped);
+      liveDocCount = docsResult.value.documents.length;
+      liveAiCount = docsResult.value.documents.filter(
+        (d) => d.category !== 'PRESCRIPTION'
+      ).length;
+    }
+
+    if (grantsResult.status === 'fulfilled') {
+      const activeGrants = grantsResult.value.grants.filter(
+        (g) => g.effectiveStatus === 'ACTIVE'
+      );
+      setFamilyMembers(
+        activeGrants.map((g) => ({
+          id: g.id,
+          name: g.recipientName || g.recipientEmail,
+          relationshipEn: g.relationship || 'Family',
+          relationshipNe: g.relationship || 'परिवार',
+          initials: (g.recipientName || g.recipientEmail).slice(0, 2).toUpperCase(),
+          avatarColor: 'bg-[#E6F2EB] text-[#075D30]',
+          permissionStatus: 'can_view',
+          sharedReportsCount: g.documentCount,
+        }))
+      );
+      liveSharedCount = activeGrants.length;
+    }
+
+    if (liveDocCount !== null || liveSharedCount !== null || liveAiCount !== null) {
+      setStats((prev) => ({
+        ...prev,
+        ...(liveDocCount !== null ? { totalReports: liveDocCount } : {}),
+        ...(liveSharedCount !== null ? { familyMembersCount: liveSharedCount } : {}),
+        ...(liveAiCount !== null ? { aiExplanationsCount: liveAiCount } : {}),
+      }));
+    }
+  }, [isLiveSession, mapApiDocToDashboardReport]);
 
   // Hydrate real reports & family access counts from PostgreSQL when a live session is active
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.localStorage.getItem('medivault_live_session') !== 'true'
-    ) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const mapApiDocToDashboardReport = (doc: ApiDocument): DashboardReport => {
-      const cat: ReportCategory =
-        doc.category === 'LABORATORY_REPORT'
-          ? 'blood-test'
-          : doc.category === 'IMAGING_REPORT'
-            ? 'x-ray'
-            : doc.category === 'PRESCRIPTION'
-              ? 'prescription'
-              : 'checkup';
-
-      const dateObj = doc.documentDate ? new Date(doc.documentDate) : new Date(doc.createdAt);
-      const dateStr = dateObj.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
-      const sizeStr =
-        doc.fileSize >= 1024 * 1024
-          ? `${(doc.fileSize / (1024 * 1024)).toFixed(1)} MB`
-          : `${Math.max(1, Math.round(doc.fileSize / 1024))} KB`;
-
-      return {
-        id: doc.id,
-        name: doc.title,
-        category: cat,
-        categoryLabelEn: doc.category.replace(/_/g, ' '),
-        categoryLabelNe: doc.category.replace(/_/g, ' '),
-        dateUploaded: dateStr,
-        status: 'processed',
-        fileSize: sizeStr,
-        facility: 'Personal Health Vault',
-        sampleSummaryEn:
-          doc.notes || 'Encrypted medical report stored securely in your Personal Health Vault.',
-        sampleSummaryNe:
-          doc.notes || 'तपाईंको व्यक्तिगत हेल्थ भल्टमा सुरक्षित रूपमा राखिएको मेडिकल रिपोर्ट।',
-        keyFindingsEn: [],
-        keyFindingsNe: [],
-      };
-    };
-
-    Promise.allSettled([vaultApi.listDocuments(), familySharingApi.getPatientGrants()]).then(
-      ([docsResult, grantsResult]) => {
-        if (cancelled) return;
-
-        let liveDocCount: number | null = null;
-        let liveSharedCount: number | null = null;
-
-        if (docsResult.status === 'fulfilled' && docsResult.value.documents.length > 0) {
-          const mapped = docsResult.value.documents.map(mapApiDocToDashboardReport);
-          setReports(mapped);
-          liveDocCount = docsResult.value.documents.length;
-        }
-
-        if (grantsResult.status === 'fulfilled') {
-          const activeGrants = grantsResult.value.grants.filter(
-            (g) => g.effectiveStatus === 'ACTIVE'
-          );
-          if (activeGrants.length > 0) {
-            setFamilyMembers(
-              activeGrants.map((g) => ({
-                id: g.id,
-                name: g.recipientName || g.recipientEmail,
-                relationshipEn: g.relationship || 'Family',
-                relationshipNe: g.relationship || 'परिवार',
-                initials: (g.recipientName || g.recipientEmail).slice(0, 2).toUpperCase(),
-                avatarColor: 'bg-[#E6F2EB] text-[#075D30]',
-                permissionStatus: 'can_view',
-                sharedReportsCount: g.documentCount,
-              }))
-            );
-            liveSharedCount = activeGrants.length;
-          }
-        }
-
-        if (liveDocCount !== null || liveSharedCount !== null) {
-          setStats((prev) => ({
-            ...prev,
-            ...(liveDocCount !== null ? { totalReports: liveDocCount } : {}),
-            ...(liveSharedCount !== null ? { familyMembersCount: liveSharedCount } : {}),
-          }));
-        }
-      }
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (!isLiveSession) return;
+    void refreshDashboard();
+  }, [isLiveSession, refreshDashboard]);
 
   const [selectedReport, setSelectedReport] = useState<DashboardReport | null>(null);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [comingSoonFeature, setComingSoonFeature] = useState<string | null>(null);
 
   // Active translation dictionary
   const t = useMemo(() => TRANSLATIONS[language], [language]);
@@ -257,14 +270,14 @@ export const useDashboardData = (): UseDashboardDataReturn => {
     notifications,
     unreadNotificationsCount,
     markNotificationsAsRead,
+    isLiveSession,
+    refreshDashboard,
     selectedReport,
     setSelectedReport,
     isUploadModalOpen,
     setIsUploadModalOpen,
     isInviteModalOpen,
     setIsInviteModalOpen,
-    comingSoonFeature,
-    setComingSoonFeature,
     aiExplanationLanguage,
     setAiExplanationLanguage,
     getTimeGreetingKey,

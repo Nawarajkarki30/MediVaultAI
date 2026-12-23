@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   X,
   FileText,
@@ -8,9 +9,13 @@ import {
   Download,
   Share2,
   CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
 import { DashboardReport, DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
+import { vaultApi } from '../../services/vault.api';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface DemoReportModalProps {
   report: DashboardReport | null;
@@ -19,6 +24,7 @@ interface DemoReportModalProps {
 }
 
 export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClose, language }) => {
+  const navigate = useNavigate();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const t = TRANSLATIONS[language];
@@ -38,9 +44,37 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
   if (!report) return null;
 
   const isEn = language === 'en';
+  const isRealDocument = UUID_REGEX.test(report.id);
   const categoryLabel = isEn ? report.categoryLabelEn : report.categoryLabelNe;
   const summaryText = isEn ? report.sampleSummaryEn : report.sampleSummaryNe;
   const keyFindings = isEn ? report.keyFindingsEn : report.keyFindingsNe;
+
+  const handleDownload = async () => {
+    if (isRealDocument) {
+      try {
+        await vaultApi.downloadDocument(report.id, `${report.name.replace(/\s+/g, '_')}.pdf`);
+        setActionNotice(
+          isEn
+            ? `Downloaded encrypted file "${report.name}".`
+            : `"${report.name}" सुरक्षित रूपमा डाउनलोड भयो।`
+        );
+        return;
+      } catch {
+        setActionNotice(
+          isEn
+            ? 'Unable to download right now. Open this report in your Vault to retry.'
+            : 'अहिले डाउनलोड गर्न सकिएन। भल्टमा खोलेर पुनः प्रयास गर्नुहोस्।'
+        );
+        return;
+      }
+    }
+
+    setActionNotice(
+      isEn
+        ? `Sample PDF prepared for "${report.name}".`
+        : `"${report.name}" को नमुना PDF तयार भयो।`
+    );
+  };
 
   return (
     <div
@@ -141,20 +175,22 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
           </div>
 
           {/* Key Simplified Findings */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-[#44545B]">{t.keyFindingsHeader}</h4>
-            <ul className="divide-y divide-[#ECF1EE] border-t border-[#ECF1EE] text-xs text-[#252D31]">
-              {keyFindings.map((finding, idx) => (
-                <li key={idx} className="py-2.5 flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-[#078353] shrink-0 mt-1.5"
-                  />
-                  <span className="leading-relaxed">{finding}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {keyFindings.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold text-[#44545B]">{t.keyFindingsHeader}</h4>
+              <ul className="divide-y divide-[#ECF1EE] border-t border-[#ECF1EE] text-xs text-[#252D31]">
+                {keyFindings.map((finding, idx) => (
+                  <li key={idx} className="py-2.5 flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full bg-[#078353] shrink-0 mt-1.5"
+                    />
+                    <span className="leading-relaxed">{finding}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Inline Action Confirmation (Replaces window.alert) */}
           {actionNotice && (
@@ -178,13 +214,9 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
-              onClick={() =>
-                setActionNotice(
-                  isEn
-                    ? `Sample PDF prepared for "${report.name}".`
-                    : `"${report.name}" को नमुना PDF तयार भयो।`
-                )
-              }
+              onClick={() => {
+                void handleDownload();
+              }}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl text-xs font-semibold text-[#1E272B] bg-white border border-[#D4DFD7] hover:bg-[#F2F7F4] transition-colors w-full sm:w-auto"
             >
               <Download className="w-3.5 h-3.5 text-[#076839]" />
@@ -192,13 +224,10 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
             </button>
             <button
               type="button"
-              onClick={() =>
-                setActionNotice(
-                  isEn
-                    ? 'Use Family Sharing to grant time-limited access to this report.'
-                    : 'समय-सीमित पहुँच दिन परिवार साझेदारी पृष्ठ प्रयोग गर्नुहोस्।'
-                )
-              }
+              onClick={() => {
+                onClose();
+                navigate('/patient/family-sharing/invite');
+              }}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-xl text-xs font-semibold text-[#1E272B] bg-white border border-[#D4DFD7] hover:bg-[#F2F7F4] transition-colors w-full sm:w-auto"
             >
               <Share2 className="w-3.5 h-3.5 text-[#076839]" />
@@ -206,13 +235,26 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full sm:w-auto px-5 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054B26] transition-colors shadow-sm"
-          >
-            {t.closeModal}
-          </button>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(`/patient/vault/${report.id}`);
+              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors shadow-sm"
+            >
+              <span>{isEn ? 'Open in Vault' : 'भल्टमा खोल्नुहोस्'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full sm:w-auto px-4 h-10 rounded-xl text-xs font-medium text-[#5C6B72] hover:bg-[#EFF5F1] transition-colors"
+            >
+              {t.closeModal}
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Users, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, Users, ArrowRight } from 'lucide-react';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
@@ -20,16 +20,14 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
   const t = TRANSLATIONS[language];
   const isEn = language === 'en';
 
-  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [relationship, setRelationship] = useState('');
-  const [sentSuccess, setSentSuccess] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       closeButtonRef.current?.focus();
-      setName('');
+      setEmail('');
       setRelationship('');
-      setSentSuccess(false);
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose();
@@ -43,10 +41,13 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSentSuccess(true);
-    setTimeout(() => {
-      onClose();
-    }, 1500);
+    onClose();
+    navigate('/patient/family-sharing/invite', {
+      state: {
+        prefillEmail: email.trim(),
+        prefillRelationship: relationship.trim(),
+      },
+    });
   };
 
   return (
@@ -92,16 +93,16 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
           <div>
-            <label htmlFor="fam-name" className="block text-xs font-medium text-[#2A3438] mb-1">
-              {t.inviteNameLabel}
+            <label htmlFor="fam-email" className="block text-xs font-medium text-[#2A3438] mb-1">
+              {isEn ? 'Family member email' : 'परिवारको सदस्यको इमेल'}
             </label>
             <input
-              id="fam-name"
-              type="text"
+              id="fam-email"
+              type="email"
               required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={isEn ? 'e.g. Maya Sharma' : 'जस्तै: माया शर्मा'}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={isEn ? 'e.g. maya.sharma@example.com' : 'जस्तै: maya.sharma@example.com'}
               className="w-full px-3.5 h-10 rounded-xl border border-[#D4DDD7] text-xs text-[#1E2629] focus:outline-none focus:ring-2 focus:ring-[#075D30]/20 focus:border-[#075D30] bg-white"
             />
           </div>
@@ -123,44 +124,19 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
 
           <div>
             <span className="block text-xs font-medium text-[#2A3438] mb-1">
-              {isEn ? 'Default access' : 'प्रारम्भिक अनुमति'}
+              {isEn ? 'Next step' : 'अर्को चरण'}
             </span>
             <div className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center justify-between text-xs">
               <span className="font-medium text-[#1E2629]">
-                {isEn ? 'View selected reports only' : 'चुनिएका रिपोर्ट मात्र हेर्न मिल्ने'}
+                {isEn
+                  ? 'Select exact reports & expiry window'
+                  : 'चुनिएका रिपोर्ट र म्याद छान्नुहोस्'}
               </span>
               <span className="text-[11px] font-semibold text-[#075D30]">
                 {isEn ? 'Revocable' : 'रद्द गर्न मिल्ने'}
               </span>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              navigate('/patient/family-sharing/invite');
-            }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#075D30] hover:underline"
-          >
-            <span>
-              {isEn
-                ? 'Choose specific reports & expiry date'
-                : 'विशिष्ट रिपोर्ट र म्याद छान्नुहोस्'}
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-
-          {sentSuccess && (
-            <div className="p-3 rounded-xl bg-[#EAF5EC] border border-[#CFE3D6] text-[#075D30] text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#075D30] shrink-0" />
-              <span>
-                {isEn
-                  ? `Invitation sent to ${name}. You can adjust or revoke access anytime.`
-                  : `${name} लाई निमन्त्रणा पठाइयो।`}
-              </span>
-            </div>
-          )}
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
             <button
@@ -172,10 +148,10 @@ export const InviteFamilyModal: React.FC<InviteFamilyModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={sentSuccess}
-              className="px-5 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors disabled:opacity-60 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-5 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors shadow-sm"
             >
-              {t.inviteSubmit}
+              <span>{isEn ? 'Choose Reports' : 'रिपोर्ट छान्नुहोस्'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </form>

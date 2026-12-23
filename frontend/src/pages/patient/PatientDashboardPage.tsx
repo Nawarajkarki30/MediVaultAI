@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, X, ChevronRight, ShieldCheck, Plus } from 'lucide-react';
+import { CheckCircle2, X, ChevronRight, ShieldCheck, Plus, FileSearch, Sparkles } from 'lucide-react';
 import { useDashboardData } from '../../hooks/useDashboardData';
+import { vaultApi } from '../../services/vault.api';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { WelcomeHero } from '../../components/dashboard/WelcomeHero';
 import { SummaryCards } from '../../components/dashboard/SummaryCards';
@@ -75,6 +76,7 @@ export const PatientDashboardPage: React.FC = () => {
 
   const {
     language,
+    isLiveSession,
     getTimeGreetingKey,
     setIsUploadModalOpen,
     setSelectedReport,
@@ -91,6 +93,34 @@ export const PatientDashboardPage: React.FC = () => {
     setAiExplanationLanguage,
     t,
   } = dashboard;
+
+  const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  const handleDownloadReport = async (report: { id: string; name: string }) => {
+    if (UUID_REGEX.test(report.id)) {
+      try {
+        await vaultApi.downloadDocument(report.id, `${report.name.replace(/\s+/g, '_')}.pdf`);
+        setToastMessage(
+          language === 'en'
+            ? `Downloaded "${report.name}" from your encrypted vault.`
+            : `"${report.name}" तपाईंको सुरक्षित भल्टबाट डाउनलोड भयो।`
+        );
+        return;
+      } catch {
+        setToastMessage(
+          language === 'en'
+            ? `Unable to download "${report.name}". Open it in your Vault to retry.`
+            : `"${report.name}" डाउनलोड गर्न सकिएन। भल्टमा खोलेर प्रयास गर्नुहोस्।`
+        );
+        return;
+      }
+    }
+    setToastMessage(
+      language === 'en'
+        ? `Preparing PDF download for "${report.name}".`
+        : `"${report.name}" को PDF डाउनलोड तयार हुँदैछ।`
+    );
+  };
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -130,13 +160,9 @@ export const PatientDashboardPage: React.FC = () => {
               onSelectCategory={setSelectedCategory}
               language={language}
               onViewReport={(report) => setSelectedReport(report)}
-              onDownloadReport={(report) =>
-                setToastMessage(
-                  language === 'en'
-                    ? `Preparing PDF download for "${report.name}".`
-                    : `"${report.name}" को PDF डाउनलोड तयार हुँदैछ।`
-                )
-              }
+              onDownloadReport={(report) => {
+                void handleDownloadReport(report);
+              }}
               onShareReport={() => setIsInviteModalOpen(true)}
               onViewAllClick={() => navigate('/patient/vault')}
               onResetFilters={() => {
@@ -147,8 +173,64 @@ export const PatientDashboardPage: React.FC = () => {
             />
           </div>
 
-          {/* State-Aware Secondary Section: Latest Lab Highlights OR New-User Onboarding */}
-          {hasRealReports ? (
+          {/* State-Aware Secondary Section: Live Latest Report Actions vs Sample Lab Highlights vs Onboarding */}
+          {hasRealReports && isLiveSession ? (
+            <section
+              aria-label="Latest Report Next Steps"
+              className="bg-white rounded-2xl border border-[#E5E9E4] p-4 sm:p-5 space-y-3.5 text-left"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[14px] sm:text-[14.5px] font-semibold text-[#1E2629] tracking-tight">
+                    {language === 'en' ? 'Latest Vault Document' : 'पछिल्लो भल्ट कागजात'}
+                  </h2>
+                  <p className="text-xs text-[#64737A] mt-0.5 truncate">
+                    {filteredReports[0]?.name || latestLabReport?.name}
+                    {filteredReports[0]?.dateUploaded ? ` · ${filteredReports[0].dateUploaded}` : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/patient/vault/${filteredReports[0]?.id || latestLabReport?.id || ''}`)
+                  }
+                  className="inline-flex items-center gap-0.5 text-xs font-medium text-[#075D30] hover:underline shrink-0"
+                >
+                  <span>{language === 'en' ? 'Open report' : 'रिपोर्ट हेर्नुहोस्'}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <p className="text-xs text-[#5C6B72] leading-relaxed">
+                {language === 'en'
+                  ? 'Review extracted values or open a plain-language explanation for your most recent uploaded record.'
+                  : 'आफ्नो पछिल्लो अपलोड गरिएको रिपोर्टको विवरण जाँच्नुहोस् वा सरल भाषामा व्याख्या पढ्नुहोस्।'}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(
+                      `/patient/vault/${filteredReports[0]?.id || latestLabReport?.id}/intelligence`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-semibold text-[#075D30] bg-[#EBF4EE] hover:bg-[#DCECE1] transition-colors"
+                >
+                  <FileSearch className="w-3.5 h-3.5" />
+                  <span>{language === 'en' ? 'Review Extracted Fields' : 'विवरण जाँच्नुहोस्'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/patient/explanations/${filteredReports[0]?.id || latestLabReport?.id}`)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{language === 'en' ? 'Explain Simply' : 'सरल व्याख्या'}</span>
+                </button>
+              </div>
+            </section>
+          ) : hasRealReports ? (
             <section
               aria-label="Latest Key Biomarkers"
               className="bg-white rounded-2xl border border-[#E5E9E4] overflow-hidden text-left"
@@ -168,7 +250,7 @@ export const PatientDashboardPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/patient/vault/doc-01')}
+                  onClick={() => navigate(`/patient/vault/${latestLabReport?.id || 'doc-01'}`)}
                   className="inline-flex items-center gap-0.5 text-xs font-medium text-[#075D30] hover:underline shrink-0"
                 >
                   <span>{language === 'en' ? 'Open report' : 'रिपोर्ट हेर्नुहोस्'}</span>
@@ -288,10 +370,11 @@ export const PatientDashboardPage: React.FC = () => {
                 aiExplanationLanguage === 'en' ? latestLabReport?.name : undefined
               }
               onExploreAIClick={() => {
-                if (filteredReports.length > 0) {
-                  setSelectedReport(filteredReports[0]);
+                const targetId = latestLabReport?.id || filteredReports[0]?.id;
+                if (targetId && UUID_REGEX.test(targetId)) {
+                  navigate(`/patient/explanations/${targetId}`);
                 } else {
-                  navigate('/patient/explanations');
+                  navigate('/patient/explanations/doc-lft-01');
                 }
               }}
             />

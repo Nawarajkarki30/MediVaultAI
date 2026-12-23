@@ -13,7 +13,6 @@ interface DocumentActionMenuProps {
   onEditTitle: (doc: VaultDocument) => void;
   onChangeCategory: (doc: VaultDocument) => void;
   onDelete: (doc: VaultDocument) => void;
-  onComingSoon: (featureName: string) => void;
 }
 
 export const DocumentActionMenu: React.FC<DocumentActionMenuProps> = ({

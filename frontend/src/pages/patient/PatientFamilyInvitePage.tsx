@@ -63,9 +63,14 @@ export const PatientFamilyInvitePage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeCategory, setActiveCategory] = useState<DocumentCategoryFilter>('ALL');
 
+  const navState = (location.state ?? {}) as {
+    prefillEmail?: string;
+    prefillRelationship?: string;
+  };
+
   // Step 2
-  const [recipientEmail, setRecipientEmail] = useState<string>('');
-  const [relationship, setRelationship] = useState<string>('');
+  const [recipientEmail, setRecipientEmail] = useState<string>(navState.prefillEmail ?? '');
+  const [relationship, setRelationship] = useState<string>(navState.prefillRelationship ?? '');
   const [invitationNote, setInvitationNote] = useState<string>('');
   const [recipientError, setRecipientError] = useState<string | null>(null);
 

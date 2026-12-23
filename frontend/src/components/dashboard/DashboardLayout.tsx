@@ -6,7 +6,6 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { DemoReportModal } from './DemoReportModal';
 import { DemoUploadModal } from './DemoUploadModal';
 import { InviteFamilyModal } from './InviteFamilyModal';
-import { ComingSoonModal } from './ComingSoonModal';
 import { UseDashboardDataReturn } from '../../hooks/useDashboardData';
 import { DashboardNavTab } from '../../types/dashboard';
 
@@ -53,8 +52,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
     setIsUploadModalOpen,
     isInviteModalOpen,
     setIsInviteModalOpen,
-    comingSoonFeature,
-    setComingSoonFeature,
+    refreshDashboard,
     activeNavTab,
     setActiveNavTab,
   } = dashboard;
@@ -182,17 +180,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
         isOpen={isUploadModalOpen}
         onClose={() => setIsUploadModalOpen(false)}
         language={language}
+        onUploadSuccess={() => {
+          void refreshDashboard();
+        }}
       />
 
       <InviteFamilyModal
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
-        language={language}
-      />
-
-      <ComingSoonModal
-        featureName={comingSoonFeature}
-        onClose={() => setComingSoonFeature(null)}
         language={language}
       />
     </div>

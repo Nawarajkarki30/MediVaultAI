@@ -1,15 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Upload, FileText, CheckCircle2, Lock, Loader2 } from 'lucide-react';
+import { X, Upload, FileText, CheckCircle2, Lock, Loader2, AlertCircle } from 'lucide-react';
 import { DashboardLanguage, ReportCategory } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
+import { vaultApi } from '../../services/vault.api';
 
 interface DemoUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   language: DashboardLanguage;
+  onUploadSuccess?: () => void;
 }
 
-export const DemoUploadModal: React.FC<DemoUploadModalProps> = ({ isOpen, onClose, language }) => {
+const mapCategoryToApi = (cat: ReportCategory): string => {
+  switch (cat) {
+    case 'blood-test':
+      return 'LABORATORY_REPORT';
+    case 'x-ray':
+      return 'IMAGING_REPORT';
+    case 'prescription':
+      return 'PRESCRIPTION';
+    default:
+      return 'CONSULTATION_NOTE';
+  }
+};
+
+export const DemoUploadModal: React.FC<DemoUploadModalProps> = ({
+  isOpen,
+  onClose,
+  language,
+  onUploadSuccess,
+}) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const t = TRANSLATIONS[language];
@@ -18,16 +38,20 @@ export const DemoUploadModal: React.FC<DemoUploadModalProps> = ({ isOpen, onClos
   const [documentName, setDocumentName] = useState('');
   const [category, setCategory] = useState<ReportCategory>('blood-test');
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
+  const [selectedFileObj, setSelectedFileObj] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       closeButtonRef.current?.focus();
       setDocumentName('');
       setSelectedFile(null);
+      setSelectedFileObj(null);
       setIsUploading(false);
       setUploadSuccess(false);
+      setUploadError(null);
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose();
@@ -43,19 +67,62 @@ export const DemoUploadModal: React.FC<DemoUploadModalProps> = ({ isOpen, onClos
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file.name);
+      setSelectedFileObj(file);
+      setUploadError(null);
       if (!documentName.trim()) {
         setDocumentName(file.name.replace(/\.[^.]+$/, ''));
       }
     }
   };
 
-  const handleUploadSubmit = (e: React.FormEvent) => {
+  const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUploadError(null);
+
+    const isLive =
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('medivault_live_session') === 'true';
+
+    if (isLive) {
+      if (!selectedFileObj) {
+        setUploadError(
+          isEn
+            ? 'Please choose a PDF or image file to encrypt and upload.'
+            : 'कृपया अपलोड गर्न PDF वा फोटो फाइल छान्नुहोस्।'
+        );
+        return;
+      }
+
+      setIsUploading(true);
+      try {
+        await vaultApi.uploadDocument(selectedFileObj, {
+          title: documentName.trim() || selectedFileObj.name.replace(/\.[^.]+$/, ''),
+          category: mapCategoryToApi(category),
+        });
+        setUploadSuccess(true);
+        onUploadSuccess?.();
+        window.setTimeout(() => {
+          onClose();
+        }, 1200);
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? 'Unable to upload report. Please try again.'
+              : 'रिपोर्ट अपलोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
+      } finally {
+        setIsUploading(false);
+      }
+      return;
+    }
+
     setIsUploading(true);
-    setTimeout(() => {
+    window.setTimeout(() => {
       setIsUploading(false);
       setUploadSuccess(true);
-      setTimeout(() => {
+      window.setTimeout(() => {
         onClose();
       }, 1500);
     }, 900);
@@ -177,6 +244,17 @@ export const DemoUploadModal: React.FC<DemoUploadModalProps> = ({ isOpen, onClos
                 : 'तपाईंको निजी भल्टमा सुरक्षित राख्नुअघि AES-256-GCM द्वारा इन्क्रिप्ट गरिन्छ।'}
             </span>
           </p>
+
+          {/* Error Notification */}
+          {uploadError && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[#FDF2F2] border border-[#EBCACA] text-[#A83232] text-xs flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{uploadError}</span>
+            </div>
+          )}
 
           {/* Success Notification */}
           {uploadSuccess && (

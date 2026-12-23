@@ -14,13 +14,12 @@ import { DocumentActionMenu } from '../../components/vault/DocumentActionMenu';
 import { EditTitleModal } from '../../components/vault/EditTitleModal';
 import { ChangeCategoryModal } from '../../components/vault/ChangeCategoryModal';
 import { DeleteConfirmModal } from '../../components/vault/DeleteConfirmModal';
-import { ComingSoonModal } from '../../components/dashboard/ComingSoonModal';
 
 export const PatientVaultPage: React.FC = () => {
   const dashboard = useDashboardData();
   const vault = useVaultDocuments();
 
-  const { language, comingSoonFeature, setComingSoonFeature } = dashboard;
+  const { language } = dashboard;
 
   const {
     documents,
@@ -160,10 +159,6 @@ export const PatientVaultPage: React.FC = () => {
           setActiveActionDocument(null);
           setActiveDeleteDocument(doc);
         }}
-        onComingSoon={(feature) => {
-          setActiveActionDocument(null);
-          setComingSoonFeature(feature);
-        }}
       />
 
       <EditTitleModal
@@ -194,12 +189,6 @@ export const PatientVaultPage: React.FC = () => {
           deleteDocument(id);
           showToast('Document removed from vault.');
         }}
-      />
-
-      <ComingSoonModal
-        featureName={comingSoonFeature}
-        onClose={() => setComingSoonFeature(null)}
-        language={language}
       />
 
       {/* Floating Status Toast */}
