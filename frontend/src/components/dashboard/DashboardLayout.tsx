@@ -9,7 +9,6 @@ import { InviteFamilyModal } from './InviteFamilyModal';
 import { ComingSoonModal } from './ComingSoonModal';
 import { UseDashboardDataReturn } from '../../hooks/useDashboardData';
 import { DashboardNavTab } from '../../types/dashboard';
-import { TRANSLATIONS } from '../../lib/translations';
 
 interface DashboardLayoutProps {
   dashboard: UseDashboardDataReturn;
@@ -60,8 +59,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
     setActiveNavTab,
   } = dashboard;
 
-  const t = TRANSLATIONS[language];
-
   const handleNavSelect = (tab: DashboardNavTab) => {
     setActiveNavTab(tab);
 
@@ -93,7 +90,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (tab === 'caregivers') {
-      setComingSoonFeature(t.navCaregivers);
+      if (location.pathname !== '/patient/companions') {
+        navigate('/patient/companions');
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } else if (tab === 'settings') {
       if (location.pathname !== '/patient/settings') {
         navigate('/patient/settings');
@@ -104,17 +105,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ dashboard, chi
   };
 
   const computedActiveTab: DashboardNavTab =
-    location.pathname.includes('/settings')
-      ? 'settings'
-      : location.pathname.includes('/explanations') || location.pathname.includes('/explanation')
-        ? 'ai'
-        : location.pathname.includes('/family-sharing') || location.pathname.includes('/family')
-          ? 'family'
-          : location.pathname.includes('/vault') || location.pathname.includes('/intelligence')
-            ? 'vault'
-            : location.pathname === '/patient/dashboard'
-              ? 'dashboard'
-              : activeNavTab;
+    location.pathname.includes('/companions')
+      ? 'caregivers'
+      : location.pathname.includes('/settings')
+        ? 'settings'
+        : location.pathname.includes('/explanations') || location.pathname.includes('/explanation')
+          ? 'ai'
+          : location.pathname.includes('/family-sharing') || location.pathname.includes('/family')
+            ? 'family'
+            : location.pathname.includes('/vault') || location.pathname.includes('/intelligence')
+              ? 'vault'
+              : location.pathname === '/patient/dashboard'
+                ? 'dashboard'
+                : activeNavTab;
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] flex text-[#1E2629] antialiased selection:bg-[#078353]/15 selection:text-[#075D30]">

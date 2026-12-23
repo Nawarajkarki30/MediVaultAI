@@ -1,0 +1,653 @@
+// frontend/src/pages/patient/PatientCompanionsPage.tsx
+// MediVault AI — Hospital Companions (Non-Medical Patient Support Assistants)
+// Calm 2027 editorial workspace: Nepal hospital directory, verified credentials sheet,
+// 4-digit Secure Handshake gate code, live visit progress, and zero-PHI isolation.
+
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+  ShieldCheck,
+  MapPin,
+  Globe,
+  Plus,
+  CheckCircle2,
+  KeyRound,
+  Users,
+  Calendar,
+  Clock,
+  Lock,
+} from 'lucide-react';
+import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
+import { useDashboardData } from '../../hooks/useDashboardData';
+import {
+  HospitalAreaId,
+  HospitalCompanion,
+  CompanionVisit,
+  VisitStage,
+} from '../../types/companions';
+import {
+  COMPANION_LANGUAGE_FILTERS,
+  DEMO_COMPANIONS,
+  HOSPITAL_AREAS,
+  INITIAL_COMPANION_VISITS,
+  SUPPORT_NEED_LABELS,
+} from '../../data/demoCompanions';
+import { CompanionProfileModal } from '../../components/companions/CompanionProfileModal';
+import { RequestCompanionModal } from '../../components/companions/RequestCompanionModal';
+import { formatLocalizedNumber } from '../../components/explanation/BiomarkerRangeTrack';
+
+type CompanionTab = 'find' | 'visits';
+
+const VISIT_STAGES: Array<{ id: VisitStage; en: string; ne: string }> = [
+  { id: 'scheduled', en: 'Confirmed', ne: 'निश्चित' },
+  { id: 'met-at-gate', en: 'Met at Gate', ne: 'गेटमा भेट' },
+  { id: 'at-opd-lab', en: 'At OPD / Lab', ne: 'ओपीडी / ल्याब' },
+  { id: 'returned-safely', en: 'Returned Safely', ne: 'सुरक्षित फिर्ता' },
+];
+
+export const PatientCompanionsPage: React.FC = () => {
+  const dashboard = useDashboardData();
+  const { language } = dashboard;
+  const isEn = language === 'en';
+
+  useEffect(() => {
+    if (dashboard.activeNavTab !== 'caregivers') {
+      dashboard.setActiveNavTab('caregivers');
+    }
+  }, [dashboard]);
+
+  const [activeTab, setActiveTab] = useState<CompanionTab>('find');
+  const [selectedHospitalArea, setSelectedHospitalArea] = useState<HospitalAreaId>('all');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
+  const [visits, setVisits] = useState<CompanionVisit[]>(INITIAL_COMPANION_VISITS);
+
+  const [profileCompanion, setProfileCompanion] = useState<HospitalCompanion | null>(null);
+  const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
+  const [preselectedCompanion, setPreselectedCompanion] = useState<HospitalCompanion | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
+
+  const activeVisits = useMemo(() => visits.filter((v) => v.status === 'upcoming'), [visits]);
+
+  const filteredCompanions = useMemo(() => {
+    return DEMO_COMPANIONS.filter((c) => {
+      const matchesArea =
+        selectedHospitalArea === 'all' || c.hospitalAreas.includes(selectedHospitalArea);
+      const matchesLang =
+        selectedLanguage === 'all' || c.languagesEn.includes(selectedLanguage);
+      return matchesArea && matchesLang;
+    });
+  }, [selectedHospitalArea, selectedLanguage]);
+
+  const handleOpenRequestModal = (companion: HospitalCompanion | null = null) => {
+    setPreselectedCompanion(companion);
+    setIsRequestModalOpen(true);
+  };
+
+  const handleConfirmVisit = (newVisit: CompanionVisit) => {
+    setVisits((prev) => [newVisit, ...prev]);
+    setActiveTab('visits');
+    showToast(
+      isEn
+        ? `Visit scheduled with ${newVisit.companionNameEn}. Gate Code: ${newVisit.gateCode}`
+        : `${newVisit.companionNameNe} सँग भेट निश्चित भयो। गेट कोड: ${formatLocalizedNumber(newVisit.gateCode, 'ne')}`
+    );
+  };
+
+  const handleToggleFamilyShare = (visitId: string) => {
+    setVisits((prev) =>
+      prev.map((v) =>
+        v.id === visitId ? { ...v, shareStatusWithFamily: !v.shareStatusWithFamily } : v
+      )
+    );
+  };
+
+  const handleCancelVisit = (visitId: string) => {
+    setVisits((prev) =>
+      prev.map((v) => (v.id === visitId ? { ...v, status: 'cancelled' } : v))
+    );
+    showToast(
+      isEn ? 'Visit request cancelled.' : 'अस्पताल सहयोगी अनुरोध रद्द गरियो।'
+    );
+  };
+
+  return (
+    <DashboardLayout dashboard={dashboard}>
+      <div className="space-y-5 pb-6 animate-in fade-in-50 duration-200">
+        {/* ================================================================= */}
+        {/* 1. COMPACT EDITORIAL HEADER + INLINE SAFEGUARDS + TAB/CTA ROW */}
+        {/* ================================================================= */}
+        <header className="space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-semibold text-[#1E2629] tracking-tight">
+                {isEn ? 'Hospital Companions' : 'अस्पताल सहयोगी'}
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[#526066]">
+                {isEn
+                  ? 'Verified non-medical support for hospital counters, queues, and safe accompaniment.'
+                  : 'अस्पताल दर्ता काउन्टर, लाइन र सुरक्षित साथका लागि प्रमाणित गैर-चिकित्सकीय सहयोगी।'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOpenRequestModal(null)}
+              data-testid="request-companion-cta"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Request Visit' : 'सहयोगी अनुरोध'}</span>
+            </button>
+          </div>
+
+          {/* Compact Single-Line Scrollable/Wrapping Safeguard Strip (Reclaims mobile fold space) */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#526066]">
+            <span className="inline-flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#075D30] shrink-0" />
+              <span>
+                {isEn ? 'National ID & Background Verified' : 'नागरिकता र सुरक्षा प्रमाणित'}
+              </span>
+            </span>
+            <span className="text-[#CBD4CE] hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Lock className="w-3.5 h-3.5 text-[#075D30] shrink-0" />
+              <span>
+                {isEn ? 'Zero Access to Medical Records' : 'मेडिकल रिपोर्टमा शून्य पहुँच'}
+              </span>
+            </span>
+            <span className="text-[#CBD4CE] hidden sm:inline" aria-hidden="true">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#075D30] shrink-0" />
+              <span>{isEn ? 'Non-Medical Only' : 'गैर-चिकित्सकीय मात्र'}</span>
+            </span>
+          </div>
+
+          {/* Recessed 2-Tab Bar + Compact Mobile "+ Request" Pill on Same Row */}
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-[#EFEFE9] border border-[#E0E5DF]"
+              role="tablist"
+              aria-label={isEn ? 'Hospital companions sections' : 'अस्पताल सहयोगी खण्डहरू'}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'find'}
+                onClick={() => setActiveTab('find')}
+                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+                  activeTab === 'find'
+                    ? 'bg-white text-[#075D30] shadow-2xs'
+                    : 'text-[#526066] hover:text-[#1E2629]'
+                }`}
+              >
+                {isEn ? 'Find Companion' : 'सहयोगी खोज्नुहोस्'}
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'visits'}
+                onClick={() => setActiveTab('visits')}
+                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap ${
+                  activeTab === 'visits'
+                    ? 'bg-white text-[#075D30] shadow-2xs'
+                    : 'text-[#526066] hover:text-[#1E2629]'
+                }`}
+              >
+                <span>{isEn ? 'My Visits' : 'मेरा भेटहरू'}</span>
+                {activeVisits.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#EAF4EE] text-[#075D30] text-[10.5px] font-bold leading-none tabular-nums">
+                    {formatLocalizedNumber(activeVisits.length, language)}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOpenRequestModal(null)}
+              className="sm:hidden inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isEn ? 'Request' : 'अनुरोध'}</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Live Feedback Toast */}
+        {toastMessage && (
+          <div
+            role="status"
+            className="px-4 py-2.5 rounded-2xl bg-[#F3F8F5] border border-[#CBE2D4] text-xs font-medium text-[#075D30] flex items-center gap-2"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+
+        {/* ================================================================= */}
+        {/* TAB 1: FIND COMPANION DIRECTORY */}
+        {/* ================================================================= */}
+        {activeTab === 'find' && (
+          <div className="space-y-4" role="tabpanel">
+            {/* Compact Upcoming Visit Quick-Jump Strip if a visit is already booked */}
+            {activeVisits.length > 0 && (
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E5E9E4] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center shrink-0">
+                    <KeyRound className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#1E2629] truncate">
+                      {isEn
+                        ? `Upcoming: ${activeVisits[0].hospitalEn}`
+                        : `आगामी भेट: ${activeVisits[0].hospitalNe}`}
+                    </p>
+                    <p className="text-[11px] text-[#64737A] truncate">
+                      {isEn ? activeVisits[0].companionNameEn : activeVisits[0].companionNameNe} ·{' '}
+                      {isEn ? activeVisits[0].dateDisplayEn : activeVisits[0].dateDisplayNe} ·{' '}
+                      <span className="font-semibold text-[#075D30] tabular-nums">
+                        {isEn
+                          ? `Gate Code ${activeVisits[0].gateCode}`
+                          : `गेट कोड ${formatLocalizedNumber(activeVisits[0].gateCode, 'ne')}`}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('visits')}
+                  className="text-xs font-semibold text-[#075D30] hover:text-[#054A26] whitespace-nowrap"
+                >
+                  {isEn ? 'View visit →' : 'विवरण हेर्नुहोस् →'}
+                </button>
+              </div>
+            )}
+
+            {/* Nepal Hospital Area Chips + Compact Inline Language Filter */}
+            <div className="flex items-center gap-2">
+              <div
+                className="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                role="group"
+                aria-label={isEn ? 'Filter by hospital' : 'अस्पताल अनुसार छान्नुहोस्'}
+              >
+                {HOSPITAL_AREAS.map((area) => {
+                  const isActive = selectedHospitalArea === area.id;
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedHospitalArea(area.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        isActive
+                          ? 'bg-[#075D30] text-white'
+                          : 'bg-white border border-[#E5E9E4] text-[#35444A] hover:bg-[#F3F6F3]'
+                      }`}
+                    >
+                      {isEn ? area.labelEn : area.labelNe}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="shrink-0">
+                <label htmlFor="companion-lang-filter" className="sr-only">
+                  {isEn ? 'Filter by spoken language' : 'भाषा अनुसार छान्नुहोस्'}
+                </label>
+                <select
+                  id="companion-lang-filter"
+                  value={selectedLanguage}
+                  onChange={(e) => setSelectedLanguage(e.target.value)}
+                  className="h-8 px-2.5 sm:px-3 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] focus:outline-hidden focus:border-[#075D30]"
+                >
+                  {COMPANION_LANGUAGE_FILTERS.map((lang) => (
+                    <option key={lang.id} value={lang.id}>
+                      {isEn ? lang.labelEn : lang.labelNe}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Single Clean Hairline-Divided Directory Sheet */}
+            <section className="bg-white rounded-3xl border border-[#E5E9E4] divide-y divide-[#ECEFE9] overflow-hidden">
+              {filteredCompanions.length === 0 ? (
+                <div className="p-8 text-center space-y-2">
+                  <p className="text-sm font-semibold text-[#1E2629]">
+                    {isEn
+                      ? 'No companions match these filters'
+                      : 'यो छनोट अनुसार कुनै सहयोगी भेटिएनन्'}
+                  </p>
+                  <p className="text-xs text-[#64737A]">
+                    {isEn
+                      ? 'Try selecting All Hospitals or All languages to see available assistants.'
+                      : 'उपलब्ध सहयोगीहरू हेर्न सबै अस्पताल वा सबै भाषा छान्नुहोस्।'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedHospitalArea('all');
+                      setSelectedLanguage('all');
+                    }}
+                    className="mt-2 px-4 py-2 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] text-xs font-semibold text-[#075D30]"
+                  >
+                    {isEn ? 'Reset filters' : 'फिल्टर हटाउनुहोस्'}
+                  </button>
+                </div>
+              ) : (
+                filteredCompanions.map((companion) => (
+                  <article
+                    key={companion.id}
+                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF9F5]/60 transition-colors"
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                      <div
+                        className="w-11 h-11 rounded-2xl flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5"
+                        style={{ backgroundColor: companion.avatarBg, color: companion.avatarText }}
+                        aria-hidden="true"
+                      >
+                        {companion.initials}
+                      </div>
+
+                      <div className="min-w-0 space-y-1.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-sm sm:text-[15px] font-semibold text-[#1E2629]">
+                            {isEn ? companion.nameEn : companion.nameNe}
+                          </h2>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF4EE] text-[#075D30] text-[10.5px] font-semibold">
+                            <ShieldCheck className="w-3 h-3" />
+                            <span>{isEn ? 'ID Verified' : 'प्रमाणित'}</span>
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526066]">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-[#7D8C92]" />
+                            <span>
+                              {(isEn
+                                ? companion.familiarHospitalsEn
+                                : companion.familiarHospitalsNe
+                              ).join(' · ')}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Globe className="w-3.5 h-3.5 text-[#7D8C92]" />
+                            <span>
+                              {(isEn ? companion.languagesEn : companion.languagesNe).join(', ')}
+                            </span>
+                          </span>
+                        </div>
+
+                        {/* Calm Single-Line Support Summary (Full pills live inside Profile sheet) */}
+                        <p className="text-[11.5px] text-[#4B5B62] leading-relaxed">
+                          {companion.supportSkills
+                            .slice(0, 3)
+                            .map((skill) =>
+                              isEn ? SUPPORT_NEED_LABELS[skill].en : SUPPORT_NEED_LABELS[skill].ne
+                            )
+                            .join(' · ')}
+                        </p>
+
+                        <p className="text-[11px] text-[#7D8C92]">
+                          {isEn
+                            ? `${companion.completedVisits} visits completed · ${companion.availabilityEn}`
+                            : `${formatLocalizedNumber(companion.completedVisits, 'ne')} सफल भेट · ${companion.availabilityNe}`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Row Actions (Symmetric Full-Width 2-Column on Mobile, Compact on Desktop) */}
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => setProfileCompanion(companion)}
+                        className="px-3.5 py-2.5 sm:py-2 rounded-full border border-[#DCE2DC] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#35444A] transition-colors whitespace-nowrap text-center"
+                      >
+                        {isEn ? 'Profile' : 'प्रोफाइल'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRequestModal(companion)}
+                        className="px-4 py-2.5 sm:py-2 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors whitespace-nowrap text-center"
+                      >
+                        {isEn ? 'Request' : 'अनुरोध'}
+                      </button>
+                    </div>
+                  </article>
+                ))
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* ================================================================= */}
+        {/* TAB 2: MY VISITS + SECURE HANDSHAKE GATE CODE HERO */}
+        {/* ================================================================= */}
+        {activeTab === 'visits' && (
+          <div className="space-y-4" role="tabpanel">
+            {activeVisits.length === 0 ? (
+              <div className="p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]">
+                <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-8 text-center space-y-3">
+                  <p className="text-base font-semibold text-[#1E2629]">
+                    {isEn ? 'No upcoming companion visits' : 'कुनै आगामी अस्पताल भेट छैन'}
+                  </p>
+                  <p className="text-xs text-[#64737A] max-w-sm mx-auto leading-relaxed">
+                    {isEn
+                      ? 'Request a verified non-medical assistant whenever you or an older family member needs help with hospital counters and queues.'
+                      : 'अस्पतालको टिकट काउन्टर वा लाइनमा सहयोग चाहिँदा प्रमाणित गैर-चिकित्सकीय सहयोगी अनुरोध गर्नुहोस्।'}
+                  </p>
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('find')}
+                      className="px-5 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                    >
+                      {isEn ? 'Browse Verified Companions' : 'प्रमाणित सहयोगी हेर्नुहोस्'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              activeVisits.map((visit, index) => {
+                const currentStageIndex = VISIT_STAGES.findIndex((s) => s.id === visit.stage);
+                const CardInner = (
+                  <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-5 sm:p-6 space-y-5">
+                    {/* Top Row: Hospital + 4-Digit Secure Handshake Code */}
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#ECEFE9]">
+                      <div className="space-y-1.5 min-w-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EAF4EE] text-[#075D30] text-[11px] font-semibold">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>{isEn ? 'Confirmed Visit' : 'निश्चित भएको भेट'}</span>
+                        </span>
+                        <h2 className="text-base sm:text-lg font-semibold text-[#1E2629]">
+                          {isEn ? visit.hospitalEn : visit.hospitalNe}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526066]">
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-[#7D8C92]" />
+                            <span>{isEn ? visit.dateDisplayEn : visit.dateDisplayNe}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5 text-[#7D8C92]" />
+                            <span>{isEn ? visit.timeSlotEn : visit.timeSlotNe}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 4-Digit Secure Handshake Arrival Code */}
+                      <div
+                        className="px-4 py-3 rounded-2xl bg-[#F3F8F5] border border-[#CBE2D4] text-left sm:text-right shrink-0"
+                        data-testid={`visit-gate-code-${visit.id}`}
+                      >
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#075D30] inline-flex items-center gap-1">
+                          <KeyRound className="w-3 h-3" />
+                          <span>{isEn ? 'Gate Handshake Code' : 'गेट पहिचान कोड'}</span>
+                        </p>
+                        <p className="text-2xl font-bold tracking-[0.2em] text-[#1E2629] tabular-nums mt-0.5">
+                          {formatLocalizedNumber(visit.gateCode, language)}
+                        </p>
+                        <p className="text-[10.5px] text-[#526066] mt-0.5">
+                          {isEn
+                            ? 'Confirm this code at the hospital gate'
+                            : 'अस्पताल गेटमा यो कोड मिलाउनुहोस्'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Companion & Meeting Point Details */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#E6F2EB] text-[#075D30] font-semibold flex items-center justify-center shrink-0">
+                          {visit.companionInitials}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-[#64737A]">
+                            {isEn ? 'Assigned Companion' : 'तोकिएको सहयोगी'}
+                          </p>
+                          <p className="font-semibold text-[#1E2629] truncate">
+                            {isEn ? visit.companionNameEn : visit.companionNameNe}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-white border border-[#E5E9E4] text-[#075D30] flex items-center justify-center shrink-0">
+                          <MapPin className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-[#64737A]">
+                            {isEn ? 'Meeting Point' : 'भेट्ने स्थान'}
+                          </p>
+                          <p className="font-semibold text-[#1E2629] leading-snug">
+                            {visit.meetingPoint}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Requested Support Summary */}
+                    {visit.supportNeeds.length > 0 && (
+                      <p className="text-xs text-[#526066] leading-relaxed">
+                        <span className="font-semibold text-[#1E2629]">
+                          {isEn ? 'Help requested: ' : 'अनुरोध गरिएको सहयोग: '}
+                        </span>
+                        {visit.supportNeeds
+                          .map((need) =>
+                            isEn ? SUPPORT_NEED_LABELS[need].en : SUPPORT_NEED_LABELS[need].ne
+                          )
+                          .join(' · ')}
+                      </p>
+                    )}
+
+                    {/* 4-Step Visit Progress Timeline */}
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64737A]">
+                        {isEn ? 'Live Visit Progress' : 'भेटको अवस्था'}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {VISIT_STAGES.map((stage, stageIdx) => {
+                          const isCompletedOrCurrent = stageIdx <= currentStageIndex;
+                          return (
+                            <div
+                              key={stage.id}
+                              className={`px-3 py-2 rounded-xl border text-xs flex items-center gap-2 ${
+                                isCompletedOrCurrent
+                                  ? 'bg-[#F3F8F5] border-[#CBE2D4] text-[#075D30] font-semibold'
+                                  : 'bg-[#FAF9F5] border-[#ECEFE9] text-[#7D8C92]'
+                              }`}
+                            >
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                  isCompletedOrCurrent ? 'bg-[#075D30]' : 'bg-[#CBD4CE]'
+                                }`}
+                              />
+                              <span className="truncate">{isEn ? stage.en : stage.ne}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Family Status Toggle + Cancel Action */}
+                    <div className="pt-3 border-t border-[#ECEFE9] flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <label className="inline-flex items-center gap-2 text-[#35444A] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={visit.shareStatusWithFamily}
+                          onChange={() => handleToggleFamilyShare(visit.id)}
+                          className="rounded accent-[#075D30]"
+                        />
+                        <Users className="w-3.5 h-3.5 text-[#075D30]" />
+                        <span>
+                          {isEn
+                            ? 'Share arrival & safe-return check-in with family'
+                            : 'परिवारलाई अस्पताल पुगेको जानकारी पठाउनुहोस्'}
+                        </span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCancelVisit(visit.id)}
+                        className="text-xs font-semibold text-[#A83232] hover:underline whitespace-nowrap"
+                      >
+                        {isEn ? 'Cancel request' : 'अनुरोध रद्द गर्नुहोस्'}
+                      </button>
+                    </div>
+                  </div>
+                );
+
+                // Signature single double-bezel hero frame on the primary active visit
+                return index === 0 ? (
+                  <div
+                    key={visit.id}
+                    className="p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]"
+                  >
+                    {CardInner}
+                  </div>
+                ) : (
+                  <div key={visit.id}>{CardInner}</div>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* Quiet Preview Scope Footnote */}
+        <footer className="pt-3 border-t border-[#E5E9E4] text-[11px] text-[#64737A] leading-relaxed">
+          {isEn
+            ? 'Hospital Companions provide strictly non-medical logistics support (counters, queues, mobility, and accompaniment) and never access your Health Vault or provide clinical advice. Companion listings shown here are preview records for scheduling workflow verification.'
+            : 'अस्पताल सहयोगीहरूले पूर्ण रूपमा गैर-चिकित्सकीय सहयोग मात्र प्रदान गर्छन् र तपाईंको हेल्थ भल्ट वा स्वास्थ्य सल्लाहमा पहुँच पाउँदैनन्। यहाँ देखाइएका विवरणहरू परीक्षण पूर्वावलोकन हुन्।'}
+        </footer>
+
+        {/* Modals */}
+        <CompanionProfileModal
+          companion={profileCompanion}
+          isOpen={!!profileCompanion}
+          onClose={() => setProfileCompanion(null)}
+          onRequestVisit={(comp) => handleOpenRequestModal(comp)}
+          language={language}
+        />
+
+        <RequestCompanionModal
+          isOpen={isRequestModalOpen}
+          preselectedCompanion={preselectedCompanion}
+          language={language}
+          onClose={() => setIsRequestModalOpen(false)}
+          onConfirmVisit={handleConfirmVisit}
+        />
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default PatientCompanionsPage;

@@ -120,24 +120,30 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     { id: 'family', label: t.navFamily, icon: Users },
   ];
 
+  const isCompanionsRoute = location.pathname.includes('/companions');
   const isExplanationRoute =
-    location.pathname.includes('/explanations') ||
-    location.pathname.includes('/explanation');
+    !isCompanionsRoute &&
+    (location.pathname.includes('/explanations') ||
+      location.pathname.includes('/explanation'));
   const isFamilyRoute =
+    !isCompanionsRoute &&
     !isExplanationRoute &&
     (location.pathname.includes('/family-sharing') ||
       location.pathname.includes('/family'));
   const isVaultRoute =
+    !isCompanionsRoute &&
     !isExplanationRoute &&
     !isFamilyRoute &&
     (location.pathname.includes('/vault') || location.pathname.includes('/intelligence'));
   const isDashboardRoute =
+    !isCompanionsRoute &&
     !isExplanationRoute &&
     !isFamilyRoute &&
     !isVaultRoute &&
     location.pathname === '/patient/dashboard';
 
   const getIsActive = (id: DashboardNavTab) => {
+    if (isCompanionsRoute) return id === 'caregivers';
     if (isExplanationRoute) return id === 'ai';
     if (isFamilyRoute) return id === 'family';
     if (isVaultRoute) return id === 'vault';
@@ -392,10 +398,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             })}
           </nav>
 
-          {/* Quiet Upcoming Scope */}
+          {/* Support Services */}
           <div className="pt-4 border-t border-[#E4EAE5] space-y-1">
             <span className="block px-3 text-[11px] font-medium text-[#819097]">
-              {language === 'en' ? 'Upcoming' : 'आगामी सेवा'}
+              {language === 'en' ? 'Support' : 'सहयोग सेवा'}
             </span>
             <button
               type="button"
@@ -406,7 +412,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                   : 'text-[#5A6970] hover:text-[#1D2427] hover:bg-white/60 font-medium'
               }`}
             >
-              <HeartHandshake className="w-4 h-4 shrink-0 text-[#74848B]" />
+              <HeartHandshake
+                className={`w-4 h-4 shrink-0 transition-colors ${
+                  getIsActive('caregivers') ? 'text-[#075D30]' : 'text-[#74848B]'
+                }`}
+              />
               <span className="truncate">{t.navCaregivers}</span>
             </button>
           </div>

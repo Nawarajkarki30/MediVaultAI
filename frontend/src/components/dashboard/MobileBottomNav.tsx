@@ -98,15 +98,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                   onSelectTab('caregivers');
                   setIsMoreOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-[#2D3A40] hover:bg-[#F3F8F5] min-h-[44px]"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-[#2D3A40] hover:bg-[#F3F8F5] min-h-[44px]"
               >
-                <span className="flex items-center gap-3">
-                  <HeartHandshake className="w-4 h-4 text-[#076839]" />
-                  <span>{t.navCaregivers}</span>
-                </span>
-                <span className="text-[11px] text-[#7A8A91]">
-                  {language === 'en' ? 'Upcoming' : 'आगामी'}
-                </span>
+                <HeartHandshake className="w-4 h-4 text-[#076839]" />
+                <span>{t.navCaregivers}</span>
               </button>
 
               <button

@@ -15,6 +15,7 @@ import { PatientAIExplanationDetailPage } from './pages/patient/PatientAIExplana
 import { PatientFamilySharingPage } from './pages/patient/PatientFamilySharingPage';
 import { PatientFamilyInvitePage } from './pages/patient/PatientFamilyInvitePage';
 import { PatientSettingsPage } from './pages/patient/PatientSettingsPage';
+import { PatientCompanionsPage } from './pages/patient/PatientCompanionsPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -179,6 +180,16 @@ export const App: React.FC = () => {
           <Route
             path="/demo/shared-with-me"
             element={<SharedWithMePage isDemo={true} />}
+          />
+
+          {/* Hospital Companions (Non-Medical Patient Support Assistants) */}
+          <Route
+            path="/patient/companions"
+            element={
+              <ProtectedRoute allowedRoles={['PATIENT']}>
+                <PatientCompanionsPage />
+              </ProtectedRoute>
+            }
           />
 
           {/* Patient Profile & Settings */}

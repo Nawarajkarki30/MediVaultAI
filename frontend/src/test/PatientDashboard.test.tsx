@@ -164,16 +164,15 @@ describe('MediVault AI — Phase 2B Patient Dashboard Frontend Suite', () => {
     expect(screen.getByText(/यो रिपोर्टले तपाईंको रगतमा चिनीको मात्रा/i)).toBeInTheDocument();
   });
 
-  it('10. keeps the workspace uncluttered without duplicate Quick Actions and opens Hospital Companions roadmap modal from sidebar', () => {
+  it('10. keeps the workspace uncluttered without duplicate Quick Actions and renders Hospital Companions sidebar navigation', () => {
     renderWithAuth(<PatientDashboardPage />);
 
     expect(screen.queryByRole('heading', { level: 2, name: /Quick Actions/i })).not.toBeInTheDocument();
 
     const companionNavBtn = screen.getByRole('button', { name: /Hospital Companions/i });
+    expect(companionNavBtn).toBeInTheDocument();
     fireEvent.click(companionNavBtn);
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Hospital Companions/i })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('11. renders Family Sharing overview with synthetic relatives', () => {
