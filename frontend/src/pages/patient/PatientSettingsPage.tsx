@@ -19,6 +19,7 @@ import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { useAuth } from '../../contexts/AuthContext';
 import { AUDIO_SLOW_STORAGE_KEY } from '../../components/explanation/BiomarkerRangeTrack';
+import { patientProfileApi } from '../../services/patientProfile.api';
 
 const PROFILE_PREFS_KEY = 'medivault_patient_profile_prefs';
 
@@ -73,6 +74,51 @@ export const PatientSettingsPage: React.FC = () => {
   });
 
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  // Hydrate persistent profile from PostgreSQL when a live session is active
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.localStorage.getItem('medivault_live_session') !== 'true'
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    patientProfileApi
+      .getProfile()
+      .then((res) => {
+        if (cancelled || !res.profile) return;
+        setPrefs((prev) => ({
+          bloodGroup: res.profile.bloodGroup || prev.bloodGroup,
+          emergencyContactName:
+            res.profile.emergencyContactName !== ''
+              ? res.profile.emergencyContactName
+              : prev.emergencyContactName,
+          emergencyContactPhone:
+            res.profile.emergencyContactPhone !== ''
+              ? res.profile.emergencyContactPhone
+              : prev.emergencyContactPhone,
+        }));
+        setSlowAudio(res.profile.audioSlowMode);
+        try {
+          window.localStorage.setItem(
+            AUDIO_SLOW_STORAGE_KEY,
+            res.profile.audioSlowMode ? 'true' : 'false'
+          );
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {
+        // Offline / unseeded fallback keeps local preferences cleanly
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const displayName = user?.fullName || 'Nawaraj Karki';
   const displayEmail = user?.email || 'nawaraj@medivault.ai';
@@ -84,15 +130,45 @@ export const PatientSettingsPage: React.FC = () => {
     .slice(0, 2)
     .toUpperCase();
 
-  const handleSavePrefs = (e: React.FormEvent) => {
+  const handleSavePrefs = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSaving(true);
     try {
       window.localStorage.setItem(PROFILE_PREFS_KEY, JSON.stringify(prefs));
     } catch {
       // ignore storage errors
     }
+
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('medivault_live_session') === 'true'
+    ) {
+      try {
+        await patientProfileApi.updateProfile({
+          bloodGroup: prefs.bloodGroup,
+          emergencyContactName: prefs.emergencyContactName,
+          emergencyContactPhone: prefs.emergencyContactPhone,
+          preferredLanguage: language,
+          audioSlowMode: slowAudio,
+        });
+      } catch {
+        // Fallback saved locally if backend is offline
+      }
+    }
+
+    setIsSaving(false);
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 2600);
+  };
+
+  const handleLanguageSwitch = (nextLang: 'en' | 'ne') => {
+    setLanguage(nextLang);
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('medivault_live_session') === 'true'
+    ) {
+      void patientProfileApi.updateProfile({ preferredLanguage: nextLang }).catch(() => {});
+    }
   };
 
   const handleAudioSpeedChange = (isSlow: boolean) => {
@@ -101,6 +177,12 @@ export const PatientSettingsPage: React.FC = () => {
       window.localStorage.setItem(AUDIO_SLOW_STORAGE_KEY, isSlow ? 'true' : 'false');
     } catch {
       // ignore storage errors
+    }
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem('medivault_live_session') === 'true'
+    ) {
+      void patientProfileApi.updateProfile({ audioSlowMode: isSlow }).catch(() => {});
     }
   };
 
@@ -237,9 +319,16 @@ export const PatientSettingsPage: React.FC = () => {
                 )}
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                  disabled={isSaving}
+                  className="px-4 py-2 rounded-full bg-[#075D30] hover:bg-[#054A26] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                 >
-                  {language === 'en' ? 'Save Details' : 'विवरण सेभ गर्नुहोस्'}
+                  {isSaving
+                    ? language === 'en'
+                      ? 'Saving…'
+                      : 'सेभ हुँदैछ…'
+                    : language === 'en'
+                      ? 'Save Details'
+                      : 'विवरण सेभ गर्नुहोस्'}
                 </button>
               </div>
             </div>
@@ -267,7 +356,7 @@ export const PatientSettingsPage: React.FC = () => {
             <div className="inline-flex items-center p-1 rounded-full bg-[#EFEFE9] border border-[#E0E5DF] self-start sm:self-center shrink-0">
               <button
                 type="button"
-                onClick={() => setLanguage('en')}
+                onClick={() => handleLanguageSwitch('en')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   language === 'en'
                     ? 'bg-white text-[#075D30] shadow-2xs'
@@ -278,7 +367,7 @@ export const PatientSettingsPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setLanguage('ne')}
+                onClick={() => handleLanguageSwitch('ne')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   language === 'ne'
                     ? 'bg-white text-[#075D30] shadow-2xs'

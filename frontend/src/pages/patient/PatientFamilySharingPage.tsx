@@ -1,8 +1,8 @@
 // frontend/src/pages/patient/PatientFamilySharingPage.tsx
 // MediVault AI — Screen 03: Patient Family Sharing Hub
-// Calm, mobile-first Apple Health-inspired family access management in MediVault Emerald & Parchment.
+// Wired to live PostgreSQL Sharing APIs when authenticated, with clean preview fallback on /demo routes.
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle2, X } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
@@ -20,6 +20,7 @@ import {
   DEMO_ACCESS_REQUESTS,
   DEMO_RECENT_ACTIVITY,
 } from '../../data/demoFamilySharing';
+import { familySharingApi } from '../../services/familySharing.api';
 import { FamilySharingHeader } from '../../components/family/FamilySharingHeader';
 import { SharingPrivacyStrip } from '../../components/family/SharingPrivacyStrip';
 import { SharingTabs } from '../../components/family/SharingTabs';
@@ -33,6 +34,30 @@ import { SharingGuidanceCard } from '../../components/family/SharingGuidanceCard
 import { SharingEmptyState } from '../../components/family/SharingEmptyState';
 import { MemberActionModal } from '../../components/family/MemberActionModal';
 import { TRANSLATIONS } from '../../lib/translations';
+
+function formatShortDate(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function getInitials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((p) => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'FM'
+  );
+}
 
 export const PatientFamilySharingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -48,18 +73,21 @@ export const PatientFamilySharingPage: React.FC = () => {
     }
   }, [activeNavTab, setActiveNavTab]);
 
-  // Sample/Live vault state (defaults to populated records on preview routes; switchable discreetly in footer)
+  // Automatically open in Live PostgreSQL mode when signed into a live session on /patient/family-sharing.
+  // Defaults to sample preview on /demo/* or when no live backend session cookie is active.
   const initialSampleState = useMemo(() => {
-    return (
-      location.pathname.startsWith('/demo') ||
-      searchParams.get('demo') === 'true' ||
-      location.pathname.includes('/family-sharing')
-    );
+    if (location.pathname.startsWith('/demo') || searchParams.get('demo') === 'true') {
+      return true;
+    }
+    if (typeof window !== 'undefined' && window.localStorage.getItem('medivault_live_session') === 'true') {
+      return false;
+    }
+    return location.pathname.includes('/family-sharing');
   }, [location.pathname, searchParams]);
 
   const [isSampleMode, setIsSampleMode] = useState<boolean>(initialSampleState);
 
-  // Interactive local state so managing permissions / revoking / resending feels real
+  // Sample mode state
   const [sampleMembers, setSampleMembers] = useState<SharedMember[]>(() => [...DEMO_SHARED_MEMBERS]);
   const [samplePending, setSamplePending] = useState<PendingInvitation[]>(() => [
     ...DEMO_PENDING_INVITATIONS,
@@ -67,7 +95,90 @@ export const PatientFamilySharingPage: React.FC = () => {
   const [sampleActivities, setSampleActivities] = useState<SharingActivityItem[]>(() => [
     ...DEMO_RECENT_ACTIVITY,
   ]);
+
+  // Live PostgreSQL state
+  const [liveMembers, setLiveMembers] = useState<SharedMember[]>([]);
+  const [livePending, setLivePending] = useState<PendingInvitation[]>([]);
+  const [liveActivities, setLiveActivities] = useState<SharingActivityItem[]>([]);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+
+  const loadLiveSharingData = useCallback(async () => {
+    if (isSampleMode) return;
+    try {
+      const [grantsRes, invRes, histRes] = await Promise.all([
+        familySharingApi.getPatientGrants(),
+        familySharingApi.getPatientInvitations(),
+        familySharingApi.getPatientHistory(),
+      ]);
+
+      const mappedMembers: SharedMember[] = grantsRes.grants
+        .filter((g) => g.effectiveStatus === 'ACTIVE')
+        .map((g) => ({
+          id: g.id,
+          name: g.recipientName || g.recipientEmail,
+          email: g.recipientEmail,
+          relationship: g.relationship || 'Family',
+          initials: getInitials(g.recipientName || g.recipientEmail),
+          avatarBg: 'bg-[#E6F2EB] text-[#075D30]',
+          sharedDocumentsCount: g.documentCount,
+          permissions:
+            g.permissionLevel === 'VIEW_AND_DOWNLOAD' ? 'view_and_download' : 'view_only',
+          status: 'active',
+          joinedDate: formatShortDate(g.createdAt),
+        }));
+
+      const mappedPending: PendingInvitation[] = invRes.invitations
+        .filter((inv) => inv.status === 'PENDING')
+        .map((inv) => ({
+          id: inv.id,
+          name: inv.relationship || inv.recipientEmail.split('@')[0],
+          email: inv.recipientEmail,
+          relationship: inv.relationship || 'Family',
+          sharedDocumentsCount: inv.documentCount ?? 0,
+          permissions:
+            inv.permissionLevel === 'VIEW_AND_DOWNLOAD' ? 'view_and_download' : 'view_only',
+          invitedAt: formatShortDate(inv.createdAt),
+          expiresIn: formatShortDate(inv.tokenExpiresAt),
+          status: 'pending',
+        }));
+
+      const mappedHistory: SharingActivityItem[] = histRes.events.map((ev) => {
+        const lowerAction = ev.action.toLowerCase();
+        const actionType: SharingActivityItem['actionType'] = lowerAction.includes('revok') ||
+          lowerAction.includes('cancel')
+          ? 'revoked'
+          : lowerAction.includes('download')
+            ? 'downloaded'
+            : lowerAction.includes('access')
+              ? 'viewed'
+              : 'granted';
+
+        return {
+          id: ev.id,
+          actorName: ev.recipientName || ev.recipientEmail || ev.actorName || 'Family member',
+          actionType,
+          targetDocument: ev.documentTitle || ev.action.replace(/_/g, ' ').toLowerCase(),
+          timestamp: ev.timestamp,
+          dateFormatted: formatShortDate(ev.timestamp),
+        };
+      });
+
+      setLiveMembers(mappedMembers);
+      setLivePending(mappedPending);
+      setLiveActivities(mappedHistory);
+    } catch {
+      // Gracefully keep 0 live grants if backend is offline or unauthenticated
+      setLiveMembers([]);
+      setLivePending([]);
+      setLiveActivities([]);
+    }
+  }, [isSampleMode]);
+
+  useEffect(() => {
+    if (!isSampleMode) {
+      void loadLiveSharingData();
+    }
+  }, [isSampleMode, loadLiveSharingData]);
 
   const initialTab = useMemo<FamilySharingTabId>(() => {
     const tabParam = searchParams.get('tab') as FamilySharingTabId;
@@ -79,7 +190,6 @@ export const PatientFamilySharingPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<FamilySharingTabId>(initialTab);
 
-  // Modal state
   const [isMemberActionModalOpen, setIsMemberActionModalOpen] = useState(false);
   const [selectedMemberAction, setSelectedMemberAction] = useState<{
     member: SharedMember;
@@ -109,13 +219,34 @@ export const PatientFamilySharingPage: React.FC = () => {
     setIsMemberActionModalOpen(true);
   };
 
-  const handleUpdatePermission = (memberId: string, permission: SharingPermission) => {
+  const handleUpdatePermission = async (memberId: string, permission: SharingPermission) => {
+    const permText = permission === 'view_and_download' ? t.permViewAndDownload : t.permViewOnly;
+
+    if (!isSampleMode) {
+      const target = liveMembers.find((m) => m.id === memberId);
+      try {
+        await familySharingApi.updatePatientGrant(memberId, {
+          permissionLevel:
+            permission === 'view_and_download' ? 'VIEW_AND_DOWNLOAD' : 'VIEW_ONLY',
+          confirmExpansion: permission === 'view_and_download',
+        });
+        await loadLiveSharingData();
+        setStatusNotice(
+          language === 'ne'
+            ? `${target?.name || 'सदस्य'} को अनुमति "${permText}" मा अद्यावधिक गरियो।`
+            : `Updated ${target?.name || 'member'}'s permission to ${permText}.`
+        );
+      } catch (err) {
+        setStatusNotice((err as Error).message);
+      }
+      return;
+    }
+
     const target = sampleMembers.find((m) => m.id === memberId);
     setSampleMembers((prev) =>
       prev.map((m) => (m.id === memberId ? { ...m, permissions: permission } : m))
     );
     if (target) {
-      const permText = permission === 'view_and_download' ? t.permViewAndDownload : t.permViewOnly;
       setSampleActivities((prev) => [
         {
           id: `act-${Date.now()}`,
@@ -135,7 +266,30 @@ export const PatientFamilySharingPage: React.FC = () => {
     }
   };
 
-  const handleRevokeAccess = (member: SharedMember) => {
+  const handleRevokeAccess = async (member: SharedMember) => {
+    if (!isSampleMode) {
+      try {
+        if (member.status === 'pending') {
+          await familySharingApi.cancelPatientInvitation(member.id);
+        } else {
+          await familySharingApi.revokePatientGrant(member.id);
+        }
+        await loadLiveSharingData();
+        setStatusNotice(
+          member.status === 'pending'
+            ? language === 'ne'
+              ? `${member.name} लाई पठाइएको आमन्त्रण रद्द गरियो।`
+              : `Cancelled pending invitation for ${member.name}.`
+            : language === 'ne'
+              ? `${member.name} को पहुँच तुरुन्तै बन्द गरियो।`
+              : `Removed access for ${member.name}.`
+        );
+      } catch (err) {
+        setStatusNotice((err as Error).message);
+      }
+      return;
+    }
+
     if (member.status === 'pending') {
       setSamplePending((prev) => prev.filter((inv) => inv.id !== member.id));
       setStatusNotice(
@@ -165,7 +319,22 @@ export const PatientFamilySharingPage: React.FC = () => {
     );
   };
 
-  const handleResendInvitation = (invitation: PendingInvitation) => {
+  const handleResendInvitation = async (invitation: PendingInvitation) => {
+    if (!isSampleMode) {
+      try {
+        await familySharingApi.resendPatientInvitation(invitation.id);
+        await loadLiveSharingData();
+        setStatusNotice(
+          language === 'ne'
+            ? `${invitation.name} (${invitation.email}) लाई पुनः आमन्त्रण पठाइयो।`
+            : `Reminder sent to ${invitation.name} (${invitation.email}).`
+        );
+      } catch (err) {
+        setStatusNotice((err as Error).message);
+      }
+      return;
+    }
+
     setStatusNotice(
       language === 'ne'
         ? `${invitation.name} (${invitation.email}) लाई पुनः आमन्त्रण पठाइयो।`
@@ -192,10 +361,10 @@ export const PatientFamilySharingPage: React.FC = () => {
     setIsMemberActionModalOpen(true);
   };
 
-  const sharedMembers = isSampleMode ? sampleMembers : [];
-  const pendingInvitations = isSampleMode ? samplePending : [];
+  const sharedMembers = isSampleMode ? sampleMembers : liveMembers;
+  const pendingInvitations = isSampleMode ? samplePending : livePending;
   const accessRequests = isSampleMode ? DEMO_ACCESS_REQUESTS : [];
-  const recentActivities = isSampleMode ? sampleActivities : [];
+  const recentActivities = isSampleMode ? sampleActivities : liveActivities;
 
   const handleOpenInviteWizard = () => {
     if (location.pathname.startsWith('/demo')) {
@@ -208,10 +377,8 @@ export const PatientFamilySharingPage: React.FC = () => {
   return (
     <DashboardLayout dashboard={dashboard}>
       <div className="space-y-4 sm:space-y-4.5 animate-in fade-in-50 duration-200 max-w-5xl mx-auto pb-6">
-        {/* 1. Compact Native Header */}
         <FamilySharingHeader language={language} onShareClick={handleOpenInviteWizard} />
 
-        {/* Live Action Feedback Toast */}
         {statusNotice && (
           <div
             role="status"
@@ -232,7 +399,6 @@ export const PatientFamilySharingPage: React.FC = () => {
           </div>
         )}
 
-        {/* 2. Recessed Segmented Tabs */}
         <SharingTabs
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
@@ -242,7 +408,6 @@ export const PatientFamilySharingPage: React.FC = () => {
           language={language}
         />
 
-        {/* 3. Primary Double-Bezel Tab Panel (Immediately Above the Fold) */}
         <div
           role="tabpanel"
           id={`family-tabpanel-${activeTab}`}
@@ -278,7 +443,6 @@ export const PatientFamilySharingPage: React.FC = () => {
                 </>
               )}
 
-              {/* Bottom Two-Column Secondary Row */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
                 <SharingRecentActivityCard
                   activities={recentActivities}
@@ -308,10 +472,8 @@ export const PatientFamilySharingPage: React.FC = () => {
           )}
         </div>
 
-        {/* 4. Calm Hairline Privacy Reassurance Strip (Below Primary Content) */}
         <SharingPrivacyStrip language={language} />
 
-        {/* 5. Discreet Footer Vault State Switch (Zero Top Banner Clutter) */}
         <div
           data-testid={isSampleMode ? 'sample-mode-footer' : 'live-mode-footer'}
           className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7B8990]"
@@ -322,8 +484,8 @@ export const PatientFamilySharingPage: React.FC = () => {
                 ? 'नमूना पारिवारिक रेकर्डहरू देखाइँदैछ।'
                 : 'Showing sample family sharing records.'
               : language === 'ne'
-                ? 'तपाईंको व्यक्तिगत भल्ट (० सक्रिय साझेदारी)।'
-                : 'Personal vault state (0 active grants).'}
+                ? `तपाईंको व्यक्तिगत भल्ट (${liveMembers.length} सक्रिय साझेदारी)।`
+                : `Personal vault state (${liveMembers.length} active grants).`}
           </span>
           <button
             type="button"
@@ -335,7 +497,6 @@ export const PatientFamilySharingPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Access Management Sheet */}
       <MemberActionModal
         isOpen={isMemberActionModalOpen}
         onClose={() => setIsMemberActionModalOpen(false)}

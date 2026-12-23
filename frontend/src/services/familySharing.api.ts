@@ -495,4 +495,148 @@ export const familySharingApi = {
 
     return { fileName: safeFileName };
   },
+
+  // ============================================================================
+  // Patient Management APIs (Screen 03 — Live PostgreSQL Grants, Invitations, History)
+  // ============================================================================
+
+  async getPatientGrants(): Promise<{
+    success?: boolean;
+    grants: Array<{
+      id: string;
+      recipientUserId: string;
+      recipientName: string;
+      recipientEmail: string;
+      effectiveStatus: 'ACTIVE' | 'EXPIRED' | 'REVOKED';
+      permissionLevel: 'VIEW_ONLY' | 'VIEW_AND_DOWNLOAD';
+      relationship: string | null;
+      expiresAt: string;
+      createdAt: string;
+      documentCount: number;
+    }>;
+  }> {
+    const res = await fetch(`${API_BASE}/v1/sharing/grants?limit=50`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'include',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to fetch grants (${res.status})`);
+    }
+    return { success: true, grants: data.grants || [] };
+  },
+
+  async getPatientHistory(): Promise<{
+    success?: boolean;
+    events: Array<{
+      id: string;
+      action: string;
+      actorName?: string;
+      recipientName?: string | null;
+      recipientEmail?: string | null;
+      documentTitle?: string | null;
+      timestamp: string;
+    }>;
+  }> {
+    const res = await fetch(`${API_BASE}/v1/sharing/history?limit=30`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'include',
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to fetch history (${res.status})`);
+    }
+    return { success: true, events: data.events || data.logs || [] };
+  },
+
+  async updatePatientGrant(
+    grantId: string,
+    payload: {
+      permissionLevel?: 'VIEW_ONLY' | 'VIEW_AND_DOWNLOAD';
+      expiresAt?: string;
+      confirmExpansion?: boolean;
+    }
+  ): Promise<{ success: boolean }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(`${API_BASE}/v1/sharing/grants/${encodeURIComponent(grantId)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...csrfHeaders,
+      },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to update grant (${res.status})`);
+    }
+    return { success: true };
+  },
+
+  async revokePatientGrant(grantId: string, reason?: string): Promise<{ success: boolean }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(
+      `${API_BASE}/v1/sharing/grants/${encodeURIComponent(grantId)}/revoke`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...csrfHeaders,
+        },
+        credentials: 'include',
+        body: JSON.stringify({ reason }),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to revoke grant (${res.status})`);
+    }
+    return { success: true };
+  },
+
+  async resendPatientInvitation(invitationId: string): Promise<{ success: boolean }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(
+      `${API_BASE}/v1/sharing/invitations/${encodeURIComponent(invitationId)}/resend`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...csrfHeaders,
+        },
+        credentials: 'include',
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to resend invitation (${res.status})`);
+    }
+    return { success: true };
+  },
+
+  async cancelPatientInvitation(invitationId: string): Promise<{ success: boolean }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(
+      `${API_BASE}/v1/sharing/invitations/${encodeURIComponent(invitationId)}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Accept: 'application/json',
+          ...csrfHeaders,
+        },
+        credentials: 'include',
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to cancel invitation (${res.status})`);
+    }
+    return { success: true };
+  },
 };

@@ -21,7 +21,13 @@ import {
   OrganSystemId,
   ReportExplanationData,
 } from '../../types/explanation';
-import { getExplanationByDocumentId, ORGAN_METADATA_MAP } from '../../data/demoExplanation';
+import {
+  getExplanationByDocumentId,
+  mapReportToOrgan,
+  ORGAN_METADATA_MAP,
+} from '../../data/demoExplanation';
+import { intelligenceApi } from '../../services/intelligence.api';
+import { AnalyteResult } from '../../types/explanation';
 import { Interactive3DBody } from '../../components/explanation/Interactive3DBody';
 import { ExplanationModeToggle } from '../../components/explanation/ExplanationModeToggle';
 import { ExplanationContentTabs } from '../../components/explanation/ExplanationContentTabs';
@@ -106,9 +112,156 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
 
   const stateQuery = searchParams.get('state') || undefined;
 
+  const isUuidDocument = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    documentId
+  );
+
+  const [liveExplanation, setLiveExplanation] = useState<ReportExplanationData | null>(null);
+
+  // Hydrate live patient-confirmed intelligence data for real uploaded UUID documents,
+  // strictly enforcing Clinical Input Safety Gate (unreviewed -> blocked) & Prescription Shield.
+  useEffect(() => {
+    if (
+      !isUuidDocument ||
+      stateQuery ||
+      typeof window === 'undefined' ||
+      window.localStorage.getItem('medivault_live_session') !== 'true'
+    ) {
+      setLiveExplanation(null);
+      return;
+    }
+
+    let cancelled = false;
+    intelligenceApi
+      .getIntelligenceResult(documentId)
+      .then((res) => {
+        if (cancelled) return;
+        const extracted = res.data;
+        const docTitle = extracted?.documentTitle || 'Uploaded Medical Report';
+        const docCat = extracted?.reportInfo?.documentType?.value
+          ? String(extracted.reportInfo.documentType.value)
+          : 'Lab Report';
+
+        // Categorical Prescription Shield
+        if (/prescription|\brx\b/i.test(docCat) || /prescription/i.test(docTitle)) {
+          setLiveExplanation({
+            ...getExplanationByDocumentId('doc-rx-04', 'unsupported-category'),
+            documentId,
+            documentTitle: docTitle,
+          });
+          return;
+        }
+
+        // Strict Clinical Input Safety Gate: require patient-confirmed revision >= 1
+        if (res.revisionNumber < 1 || !extracted) {
+          setLiveExplanation({
+            ...getExplanationByDocumentId('doc-unreviewed-03', 'review-required'),
+            documentId,
+            documentTitle: docTitle,
+          });
+          return;
+        }
+
+        const primaryOrgan = mapReportToOrgan(docTitle, docCat);
+        const mappedAnalytes: AnalyteResult[] = (extracted.labResults || []).map((lab, idx) => {
+          const valStr = String(lab.userCorrection?.correctedValue ?? lab.extractedValue ?? '');
+          const numericMatch = valStr.match(/-?\d+(\.\d+)?/);
+          const numericValue = numericMatch ? Number(numericMatch[0]) : null;
+          const rangeText = lab.referenceRange || '';
+          const rangeParts = rangeText.match(/(-?\d+(?:\.\d+)?)\s*[-–]\s*(-?\d+(?:\.\d+)?)/);
+          const rangeLow = rangeParts ? Number(rangeParts[1]) : null;
+          const rangeHigh = rangeParts ? Number(rangeParts[2]) : null;
+
+          let status: AnalyteResult['status'] = 'within-range';
+          if (numericValue !== null && rangeLow !== null && rangeHigh !== null) {
+            if (numericValue > rangeHigh) status = 'above-range';
+            else if (numericValue < rangeLow) status = 'below-range';
+          }
+
+          return {
+            id: lab.id || `live-lab-${idx}`,
+            testCode: lab.testName.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
+            testName: lab.testName,
+            testNameNe: lab.testName,
+            extractedValue: valStr,
+            numericValue,
+            unit: lab.unit || '',
+            referenceRange: rangeText || 'See paper report',
+            rangeLow,
+            rangeHigh,
+            status,
+            statusLabelEn:
+              status === 'within-range'
+                ? 'Within typical range'
+                : status === 'above-range'
+                  ? 'Slightly higher than the reference range'
+                  : 'Slightly lower than the reference range',
+            statusLabelNe:
+              status === 'within-range'
+                ? 'सामान्य दायराभित्र'
+                : status === 'above-range'
+                  ? 'सामान्य दायराभन्दा केही बढी'
+                  : 'सामान्य दायराभन्दा केही कम',
+            educationalMeaningEn:
+              'This value was extracted from your uploaded report and confirmed by you. Discuss its meaning in clinical context with your doctor.',
+            educationalMeaningNe:
+              'यो मान तपाईंले अपलोड र प्रमाणित गर्नुभएको रिपोर्टबाट लिइएको हो। यसको विस्तृत अर्थका लागि आफ्ना डाक्टरसँग सल्लाह गर्नुहोस्।',
+            doctorQuestionsEn: [
+              `What does my ${lab.testName} result mean alongside my symptoms and history?`,
+            ],
+            doctorQuestionsNe: [
+              `मेरो ${lab.testName} को नतिजाले मेरो समग्र स्वास्थ्यबारे के संकेत गर्छ?`,
+            ],
+            sourcePage: lab.source?.page || 1,
+            sourceRow: idx + 1,
+            citationSource: 'Patient-Confirmed Document Extraction',
+          };
+        });
+
+        setLiveExplanation({
+          documentId,
+          documentTitle: docTitle,
+          documentCategory: docCat,
+          documentCategoryNe: docCat,
+          documentDate: new Date().toISOString().split('T')[0],
+          documentDateDisplay: extracted.reportInfo?.reportDate?.value
+            ? String(extracted.reportInfo.reportDate.value)
+            : 'Confirmed Report',
+          totalResultsCount: mappedAnalytes.length,
+          reviewState: mappedAnalytes.length > 0 ? 'source-reviewed' : 'empty-fields',
+          patientConfirmedAt: res.reviewedAt,
+          primaryOrgan,
+          aboutTitleEn: `About ${docTitle}`,
+          aboutTitleNe: `${docTitle} को बारेमा`,
+          aboutTextEn:
+            'These reviewed parameters were confirmed directly from your uploaded document.',
+          aboutTextNe: 'यी प्रमाणित मानहरू तपाईंले अपलोड गर्नुभएको कागजातबाट लिइएका हुन्।',
+          simpleTermsEn:
+            'This view translates your confirmed report numbers into visual ranges and doctor talking points.',
+          simpleTermsNe:
+            'यस दृश्यले तपाईंको प्रमाणित रिपोर्टका मानहरूलाई सरल दायरा र डाक्टरसँग सोध्ने प्रश्नमा देखाउँछ।',
+          analytes: mappedAnalytes,
+          disclaimerEn:
+            'Important: This explanation is for educational and personal understanding only. It is not a medical diagnosis. Please consult a qualified healthcare professional for proper interpretation.',
+          disclaimerNe:
+            'महत्वपूर्ण: यो व्याख्या केवल शैक्षिक जानकारी र व्यक्तिगत बुझाइका लागि हो। यो कुनै चिकित्सकीय निदान होइन।',
+          sourceNoticeEn: `Confirmed by patient (Document Revision #${res.revisionNumber}).`,
+          sourceNoticeNe: `बिरामीद्वारा प्रमाणित (संस्करण #${res.revisionNumber})।`,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setLiveExplanation(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [documentId, isUuidDocument, stateQuery]);
+
   const explanationData = useMemo<ReportExplanationData>(() => {
+    if (liveExplanation) return liveExplanation;
     return getExplanationByDocumentId(documentId, stateQuery);
-  }, [documentId, stateQuery]);
+  }, [liveExplanation, documentId, stateQuery]);
 
   const digest = useMemo(() => buildReportDigest(explanationData), [explanationData]);
   const speech = useOnDeviceSpeech(language);

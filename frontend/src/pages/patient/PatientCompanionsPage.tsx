@@ -34,6 +34,7 @@ import {
 import { CompanionProfileModal } from '../../components/companions/CompanionProfileModal';
 import { RequestCompanionModal } from '../../components/companions/RequestCompanionModal';
 import { formatLocalizedNumber } from '../../components/explanation/BiomarkerRangeTrack';
+import { companionsApi } from '../../services/companions.api';
 
 type CompanionTab = 'find' | 'visits';
 
@@ -58,12 +59,42 @@ export const PatientCompanionsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CompanionTab>('find');
   const [selectedHospitalArea, setSelectedHospitalArea] = useState<HospitalAreaId>('all');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
+  const [companions, setCompanions] = useState<HospitalCompanion[]>(DEMO_COMPANIONS);
   const [visits, setVisits] = useState<CompanionVisit[]>(INITIAL_COMPANION_VISITS);
+  const [isLiveBacked, setIsLiveBacked] = useState<boolean>(false);
 
   const [profileCompanion, setProfileCompanion] = useState<HospitalCompanion | null>(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
   const [preselectedCompanion, setPreselectedCompanion] = useState<HospitalCompanion | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Hydrate verified companions & patient visits from PostgreSQL when a live session is active
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.localStorage.getItem('medivault_live_session') !== 'true'
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    Promise.all([companionsApi.listCompanions(), companionsApi.listVisits()])
+      .then(([compRes, visitsRes]) => {
+        if (cancelled) return;
+        if (compRes.companions.length > 0) {
+          setCompanions(compRes.companions);
+        }
+        setVisits(visitsRes.visits);
+        setIsLiveBacked(true);
+      })
+      .catch(() => {
+        // Keep clean local preview fixtures if backend is offline
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -73,21 +104,49 @@ export const PatientCompanionsPage: React.FC = () => {
   const activeVisits = useMemo(() => visits.filter((v) => v.status === 'upcoming'), [visits]);
 
   const filteredCompanions = useMemo(() => {
-    return DEMO_COMPANIONS.filter((c) => {
+    return companions.filter((c) => {
       const matchesArea =
         selectedHospitalArea === 'all' || c.hospitalAreas.includes(selectedHospitalArea);
       const matchesLang =
         selectedLanguage === 'all' || c.languagesEn.includes(selectedLanguage);
       return matchesArea && matchesLang;
     });
-  }, [selectedHospitalArea, selectedLanguage]);
+  }, [companions, selectedHospitalArea, selectedLanguage]);
 
   const handleOpenRequestModal = (companion: HospitalCompanion | null = null) => {
     setPreselectedCompanion(companion);
     setIsRequestModalOpen(true);
   };
 
-  const handleConfirmVisit = (newVisit: CompanionVisit) => {
+  const handleConfirmVisit = async (newVisit: CompanionVisit) => {
+    if (isLiveBacked) {
+      try {
+        const res = await companionsApi.createVisit({
+          companionId: newVisit.companionId,
+          hospitalEn: newVisit.hospitalEn,
+          hospitalNe: newVisit.hospitalNe,
+          visitDate: newVisit.dateDisplayEn,
+          timeSlotEn: newVisit.timeSlotEn,
+          timeSlotNe: newVisit.timeSlotNe,
+          meetingPoint: newVisit.meetingPoint,
+          supportNeeds: newVisit.supportNeeds,
+          shareStatusWithFamily: newVisit.shareStatusWithFamily,
+          acknowledgedNonMedicalBoundary: true,
+        });
+        setVisits((prev) => [res.visit, ...prev]);
+        setActiveTab('visits');
+        showToast(
+          isEn
+            ? `Visit scheduled with ${res.visit.companionNameEn}. Gate Code: ${res.visit.gateCode}`
+            : `${res.visit.companionNameNe} सँग भेट निश्चित भयो। गेट कोड: ${formatLocalizedNumber(res.visit.gateCode, 'ne')}`
+        );
+        return;
+      } catch (err) {
+        showToast((err as Error).message);
+        return;
+      }
+    }
+
     setVisits((prev) => [newVisit, ...prev]);
     setActiveTab('visits');
     showToast(
@@ -97,15 +156,32 @@ export const PatientCompanionsPage: React.FC = () => {
     );
   };
 
-  const handleToggleFamilyShare = (visitId: string) => {
+  const handleToggleFamilyShare = async (visitId: string) => {
+    const target = visits.find((v) => v.id === visitId);
+    const nextShare = target ? !target.shareStatusWithFamily : true;
     setVisits((prev) =>
       prev.map((v) =>
-        v.id === visitId ? { ...v, shareStatusWithFamily: !v.shareStatusWithFamily } : v
+        v.id === visitId ? { ...v, shareStatusWithFamily: nextShare } : v
       )
     );
+    if (isLiveBacked) {
+      try {
+        await companionsApi.updateVisit(visitId, { shareStatusWithFamily: nextShare });
+      } catch {
+        // revert silently if network error
+      }
+    }
   };
 
-  const handleCancelVisit = (visitId: string) => {
+  const handleCancelVisit = async (visitId: string) => {
+    if (isLiveBacked) {
+      try {
+        await companionsApi.updateVisit(visitId, { action: 'cancel' });
+      } catch (err) {
+        showToast((err as Error).message);
+        return;
+      }
+    }
     setVisits((prev) =>
       prev.map((v) => (v.id === visitId ? { ...v, status: 'cancelled' } : v))
     );

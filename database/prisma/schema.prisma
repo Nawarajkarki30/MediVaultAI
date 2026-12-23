@@ -105,6 +105,11 @@ model User {
   patientGrants        FamilySharingGrant[]      @relation("PatientGrants")
   recipientGrants      FamilySharingGrant[]      @relation("RecipientGrants")
 
+  // Option 1 Patient Profile & Hospital Companions Relations
+  patientProfile       PatientProfile?
+  companionProfile     CompanionProfile?
+  companionVisits      CompanionVisitRequest[]   @relation("PatientCompanionVisits")
+
   @@map("users")
 }
 
@@ -473,5 +478,118 @@ model FamilySharingAuditLog {
   @@index([action])
   @@index([timestamp])
   @@map("family_sharing_audit_logs")
+}
+
+// ============================================================================
+// Option 1 & Option 2: Patient Profile & Non-Medical Hospital Companions
+// ============================================================================
+
+/// Patient personal preferences and emergency contact metadata (non-clinical).
+model PatientProfile {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  bloodGroup            String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  preferredLanguage     String   @default("en")
+  audioSlowMode         Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("patient_profiles")
+}
+
+/// Administrative vetting status for non-medical hospital companions.
+enum CompanionVerificationStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+/// Live logistical stage of a non-medical hospital accompaniment visit.
+enum CompanionVisitStage {
+  SCHEDULED
+  MET_AT_GATE
+  AT_OPD_LAB
+  RETURNED_SAFELY
+}
+
+/// Lifecycle status of a patient's companion visit request.
+enum CompanionVisitStatus {
+  UPCOMING
+  COMPLETED
+  CANCELLED
+}
+
+/// Verified non-medical Hospital Companion (Patient Support Assistant) profile.
+/// Optionally linked to a CAREGIVER User account for the Companion Portal (Option 2).
+model CompanionProfile {
+  id                  String                      @id @default(uuid())
+  userId              String?                     @unique
+  nameEn              String
+  nameNe              String
+  initials            String
+  avatarBg            String                      @default("#E6F2EB")
+  avatarText          String                      @default("#075D30")
+  cityEn              String
+  cityNe              String
+  hospitalAreas       String[]
+  familiarHospitalsEn String[]
+  familiarHospitalsNe String[]
+  languagesEn         String[]
+  languagesNe         String[]
+  supportSkills       String[]
+  completedVisits     Int                         @default(0)
+  verificationStatus  CompanionVerificationStatus @default(PENDING)
+  nationalIdVerified  Boolean                     @default(false)
+  backgroundCheckedAt DateTime?
+  verifiedByAdminId   String?
+  availabilityEn      String
+  availabilityNe      String
+  bioEn               String
+  bioNe               String
+  credentialsEn       String[]
+  credentialsNe       String[]
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+
+  user   User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  visits CompanionVisitRequest[]
+
+  @@index([verificationStatus])
+  @@map("companion_profiles")
+}
+
+/// Patient-scheduled non-medical hospital accompaniment request with 4-digit Gate Handshake Code.
+/// Zero linkage to MedicalDocument records (strict Zero-PHI isolation).
+model CompanionVisitRequest {
+  id                    String               @id @default(uuid())
+  patientId             String
+  companionId           String
+  hospitalEn            String
+  hospitalNe            String
+  visitDate             String
+  timeSlotEn            String
+  timeSlotNe            String
+  meetingPoint          String
+  supportNeeds          String[]
+  gateCode              String
+  stage                 CompanionVisitStage  @default(SCHEDULED)
+  shareStatusWithFamily Boolean              @default(true)
+  status                CompanionVisitStatus @default(UPCOMING)
+  nonMedicalConsentAt   DateTime             @default(now())
+  cancelledAt           DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  patient   User             @relation("PatientCompanionVisits", fields: [patientId], references: [id], onDelete: Cascade)
+  companion CompanionProfile @relation(fields: [companionId], references: [id], onDelete: Restrict)
+
+  @@index([patientId])
+  @@index([companionId])
+  @@index([status])
+  @@map("companion_visit_requests")
 }
 
