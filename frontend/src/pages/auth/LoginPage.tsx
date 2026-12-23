@@ -27,7 +27,9 @@ export const LoginPage: React.FC = () => {
         ? '/family/shared-with-me'
         : user.role === 'COMPANION'
           ? '/companion/dashboard'
-          : '/patient/dashboard';
+          : user.role === 'ADMIN'
+            ? '/admin/dashboard'
+            : '/patient/dashboard';
     return <Navigate to={defaultRedirect} replace />;
   }
 
@@ -57,7 +59,9 @@ export const LoginPage: React.FC = () => {
           ? '/family/shared-with-me'
           : authenticatedUser.role === 'COMPANION'
             ? '/companion/dashboard'
-            : '/patient/dashboard';
+            : authenticatedUser.role === 'ADMIN'
+              ? '/admin/dashboard'
+              : '/patient/dashboard';
       const destination =
         (location.state as { from?: { pathname: string } })?.from?.pathname || fallbackPath;
       navigate(destination, { replace: true });

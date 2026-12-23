@@ -6,6 +6,7 @@ import familySharingRouter from './familySharing.routes';
 import patientProfileRouter from './patientProfile.routes';
 import companionsRouter from './companions.routes';
 import companionPortalRouter from './companionPortal.routes';
+import adminRouter from './admin.routes';
 
 const router = Router();
 
@@ -35,5 +36,9 @@ router.use('/v1/companions', companionsRouter);
 // Hospital Companion Portal routes (Role.COMPANION)
 router.use('/companion', companionPortalRouter);
 router.use('/v1/companion', companionPortalRouter);
+
+// Zero-PHI Trust & Safety Admin routes (Role.ADMIN)
+router.use('/admin', adminRouter);
+router.use('/v1/admin', adminRouter);
 
 export const apiRouter = router;

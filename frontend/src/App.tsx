@@ -18,6 +18,7 @@ import { PatientSettingsPage } from './pages/patient/PatientSettingsPage';
 import { PatientCompanionsPage } from './pages/patient/PatientCompanionsPage';
 import { CompanionDashboardPage } from './pages/companion/CompanionDashboardPage';
 import { CompanionApplyPage } from './pages/companion/CompanionApplyPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -218,6 +219,17 @@ export const App: React.FC = () => {
             path="/demo/companion"
             element={<CompanionDashboardPage isDemo={true} />}
           />
+
+          {/* Zero-PHI Trust & Safety Admin Panel (Role.ADMIN) */}
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/demo/admin" element={<AdminDashboardPage isDemo={true} />} />
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFoundPage />} />

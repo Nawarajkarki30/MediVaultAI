@@ -47,7 +47,9 @@ export const RegisterPage: React.FC = () => {
         ? '/family/shared-with-me'
         : user.role === 'COMPANION'
           ? '/companion/dashboard'
-          : '/patient/dashboard';
+          : user.role === 'ADMIN'
+            ? '/admin/dashboard'
+            : '/patient/dashboard';
     return <Navigate to={defaultRedirect} replace />;
   }
 
