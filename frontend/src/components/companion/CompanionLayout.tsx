@@ -164,13 +164,13 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
             <div
               role="group"
               aria-label="Language toggle"
-              className="inline-flex rounded-lg bg-[#EFEFE9] p-0.5 border border-[#E2E6DF]"
+              className="inline-flex rounded-md bg-[#EFEFE9] p-[2px] border border-[#E2E6DF]"
             >
               <button
                 type="button"
                 onClick={() => onLanguageChange('en')}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
-                  isEn ? 'bg-white text-[#075D30] shadow-xs' : 'text-[#64737A]'
+                className={`px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold leading-none transition-colors ${
+                  isEn ? 'bg-white text-[#075D30] shadow-2xs' : 'text-[#64737A] hover:text-[#1E2629]'
                 }`}
               >
                 EN
@@ -178,8 +178,8 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => onLanguageChange('ne')}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
-                  !isEn ? 'bg-white text-[#075D30] shadow-xs' : 'text-[#64737A]'
+                className={`px-1.5 py-0.5 rounded-[5px] text-[10.5px] font-semibold leading-none transition-colors ${
+                  !isEn ? 'bg-white text-[#075D30] shadow-2xs' : 'text-[#64737A] hover:text-[#1E2629]'
                 }`}
               >
                 ने
@@ -236,14 +236,15 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onLanguageChange(isEn ? 'ne' : 'en')}
               aria-label="Toggle language"
-              className="h-8 px-2.5 rounded-lg bg-white border border-[#DCE2DC] text-[11.5px] font-semibold text-[#075D30] hover:bg-[#F3F6F2] transition-colors"
+              title={isEn ? 'Switch to नेपाली' : 'Switch to English'}
+              className="h-7 px-2 rounded-lg text-[11px] font-semibold tracking-tight text-[#25322B] bg-[#EFEFE9] hover:bg-[#E4E7E0] hover:text-[#075D30] transition-colors flex items-center justify-center whitespace-nowrap"
             >
-              {isEn ? 'नेपाली' : 'EN'}
+              {isEn ? 'EN · ने' : 'ने · EN'}
             </button>
             <button
               type="button"
@@ -251,7 +252,7 @@ export const CompanionLayout: React.FC<CompanionLayoutProps> = ({
                 void handleSignOut();
               }}
               aria-label={isEn ? 'Sign out' : 'लग आउट'}
-              className="w-8 h-8 rounded-lg bg-white border border-[#DCE2DC] text-[#5C6B72] hover:text-[#A83232] flex items-center justify-center transition-colors"
+              className="w-7 h-7 rounded-lg text-[#5C6B72] hover:text-[#A83232] hover:bg-[#EFEFE9] flex items-center justify-center transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
