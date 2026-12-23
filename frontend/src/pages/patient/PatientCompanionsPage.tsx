@@ -15,6 +15,9 @@ import {
   Calendar,
   Clock,
   Lock,
+  Radio,
+  ShieldAlert,
+  Flag,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
@@ -23,6 +26,8 @@ import {
   HospitalCompanion,
   CompanionVisit,
   VisitStage,
+  CompanionIncidentCategory,
+  SafetyIncidentResult,
 } from '../../types/companions';
 import {
   COMPANION_LANGUAGE_FILTERS,
@@ -31,8 +36,11 @@ import {
   INITIAL_COMPANION_VISITS,
   SUPPORT_NEED_LABELS,
 } from '../../data/demoCompanions';
+import { NEPAL_HOSPITAL_HUBS, haversineKm, estimateEtaMinutes } from '../../data/nepalLocations';
 import { CompanionProfileModal } from '../../components/companions/CompanionProfileModal';
 import { RequestCompanionModal } from '../../components/companions/RequestCompanionModal';
+import { SafetySosModal } from '../../components/companions/SafetySosModal';
+import { ReportIncidentModal } from '../../components/companions/ReportIncidentModal';
 import { formatLocalizedNumber } from '../../components/explanation/BiomarkerRangeTrack';
 import { companionsApi } from '../../services/companions.api';
 
@@ -59,6 +67,8 @@ export const PatientCompanionsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<CompanionTab>('find');
   const [selectedHospitalArea, setSelectedHospitalArea] = useState<HospitalAreaId>('all');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
+  const [femaleOnly, setFemaleOnly] = useState<boolean>(false);
+  const [radiusKm, setRadiusKm] = useState<number>(3);
   const [companions, setCompanions] = useState<HospitalCompanion[]>(DEMO_COMPANIONS);
   const [visits, setVisits] = useState<CompanionVisit[]>(INITIAL_COMPANION_VISITS);
   const [isLiveBacked, setIsLiveBacked] = useState<boolean>(false);
@@ -66,6 +76,8 @@ export const PatientCompanionsPage: React.FC = () => {
   const [profileCompanion, setProfileCompanion] = useState<HospitalCompanion | null>(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
   const [preselectedCompanion, setPreselectedCompanion] = useState<HospitalCompanion | null>(null);
+  const [sosModalVisit, setSosModalVisit] = useState<CompanionVisit | null>(null);
+  const [reportModalVisit, setReportModalVisit] = useState<CompanionVisit | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Hydrate verified companions & patient visits from PostgreSQL when a live session is active
@@ -101,17 +113,257 @@ export const PatientCompanionsPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  const activeVisits = useMemo(() => visits.filter((v) => v.status === 'upcoming'), [visits]);
+  const activeVisits = useMemo(
+    () => visits.filter((v) => v.status === 'upcoming' || v.status === 'open'),
+    [visits]
+  );
+
+  const selectedAreaCoords = useMemo(() => {
+    if (selectedHospitalArea === 'biratnagar') return { lat: 26.459, lng: 87.2852 };
+    if (selectedHospitalArea === 'tuth') return { lat: 27.7379, lng: 85.3319 };
+    if (selectedHospitalArea === 'patan') return { lat: 27.7115, lng: 85.2896 };
+    if (selectedHospitalArea === 'bir') return { lat: 27.7056, lng: 85.3137 };
+    if (selectedHospitalArea === 'pokhara') return { lat: 28.2128, lng: 83.9983 };
+    return null;
+  }, [selectedHospitalArea]);
 
   const filteredCompanions = useMemo(() => {
-    return companions.filter((c) => {
-      const matchesArea =
-        selectedHospitalArea === 'all' || c.hospitalAreas.includes(selectedHospitalArea);
-      const matchesLang =
-        selectedLanguage === 'all' || c.languagesEn.includes(selectedLanguage);
-      return matchesArea && matchesLang;
-    });
-  }, [companions, selectedHospitalArea, selectedLanguage]);
+    return companions
+      .map((c) => {
+        if (
+          selectedAreaCoords &&
+          typeof c.baseLat === 'number' &&
+          typeof c.baseLng === 'number'
+        ) {
+          const km = haversineKm(
+            selectedAreaCoords.lat,
+            selectedAreaCoords.lng,
+            c.baseLat,
+            c.baseLng
+          );
+          return { ...c, distanceKm: km, etaMinutes: estimateEtaMinutes(km) };
+        }
+        return c;
+      })
+      .filter((c) => {
+        const matchesArea =
+          selectedHospitalArea === 'all' || c.hospitalAreas.includes(selectedHospitalArea);
+        const matchesLang =
+          selectedLanguage === 'all' || c.languagesEn.includes(selectedLanguage);
+        const matchesGender = !femaleOnly || c.gender === 'female';
+        const matchesRadius =
+          !selectedAreaCoords ||
+          c.distanceKm === null ||
+          c.distanceKm === undefined ||
+          c.distanceKm <= radiusKm;
+        return matchesArea && matchesLang && matchesGender && matchesRadius;
+      })
+      .sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+  }, [companions, selectedHospitalArea, selectedLanguage, femaleOnly, selectedAreaCoords, radiusKm]);
+
+  const handleBroadcastNearby3Km = async () => {
+    const hub =
+      selectedHospitalArea === 'biratnagar'
+        ? NEPAL_HOSPITAL_HUBS[0]
+        : selectedHospitalArea === 'patan'
+          ? NEPAL_HOSPITAL_HUBS[4]
+          : selectedHospitalArea === 'pokhara'
+            ? NEPAL_HOSPITAL_HUBS[5]
+            : NEPAL_HOSPITAL_HUBS[2];
+
+    if (isLiveBacked) {
+      try {
+        const res = await companionsApi.createVisit({
+          dispatchMode: 'NEARBY_RADIUS',
+          cityEn: hub.cityEn,
+          cityNe: hub.cityNe,
+          pickupLat: hub.lat,
+          pickupLng: hub.lng,
+          searchRadiusKm: radiusKm,
+          hospitalEn: hub.hospitalEn,
+          hospitalNe: hub.hospitalNe,
+          visitDate: 'Today',
+          timeSlotEn: 'Next available (within 30 min)',
+          timeSlotNe: 'अर्को उपलब्ध समय (३० मिनेट भित्र)',
+          meetingPoint: hub.defaultGate,
+          supportNeeds: ['opd-registration', 'elder-wait-support'],
+          shareStatusWithFamily: true,
+          acknowledgedNonMedicalBoundary: true,
+        });
+        setVisits((prev) => [res.visit, ...prev]);
+        setActiveTab('visits');
+        showToast(
+          isEn
+            ? `Broadcasted to verified companions within ${radiusKm} km of ${hub.cityEn}. Gate Code: ${res.visit.gateCode}`
+            : `${hub.cityNe} को ${radiusKm} किमी भित्रका प्रमाणित सहयोगीहरूलाई अनुरोध पठाइयो।`
+        );
+        return;
+      } catch (err) {
+        showToast((err as Error).message);
+        return;
+      }
+    }
+
+    const randomCode = String(Math.floor(1000 + Math.random() * 9000));
+    const openVisit: CompanionVisit = {
+      id: `visit-open-${Date.now()}`,
+      companionId: null,
+      companionNameEn: `Finding nearest verified companion (${radiusKm} km)...`,
+      companionNameNe: `${formatLocalizedNumber(radiusKm, 'ne')} किमी भित्रका सहयोगी खोजिँदैछ...`,
+      companionInitials: `${radiusKm}K`,
+      cityEn: hub.cityEn,
+      cityNe: hub.cityNe,
+      searchRadiusKm: radiusKm,
+      hospitalEn: hub.hospitalEn,
+      hospitalNe: hub.hospitalNe,
+      dateDisplayEn: 'Today',
+      dateDisplayNe: 'आज',
+      timeSlotEn: 'Nearest available · Priority dispatch',
+      timeSlotNe: 'नजिकको उपलब्ध · द्रुत सहयोग',
+      meetingPoint: hub.defaultGate,
+      supportNeeds: ['opd-registration', 'elder-wait-support'],
+      gateCode: randomCode,
+      stage: 'scheduled',
+      shareStatusWithFamily: true,
+      status: 'open',
+    };
+    setVisits((prev) => [openVisit, ...prev]);
+    setActiveTab('visits');
+    showToast(
+      isEn
+        ? `Request sent to verified online companions within ${radiusKm} km of ${hub.cityEn}.`
+        : `${hub.cityNe} को ${formatLocalizedNumber(radiusKm, 'ne')} किमी भित्रका अनलाइन सहयोगीलाई अनुरोध पठाइयो।`
+    );
+  };
+
+  const handleConfirmSafeReturn = async (visitId: string) => {
+    const nowIso = new Date().toISOString();
+    setVisits((prev) =>
+      prev.map((v) =>
+        v.id === visitId ? { ...v, patientSafeConfirmedAt: nowIso } : v
+      )
+    );
+    if (isLiveBacked) {
+      await companionsApi.updateVisit(visitId, { action: 'confirm-safe' }).catch(() => {});
+    }
+    showToast(
+      isEn
+        ? 'Thank you — safe return confirmed for your family check-in record.'
+        : 'धन्यवाद — सुरक्षित फिर्ती पुष्टि भयो।'
+    );
+  };
+
+  const handleTriggerSos = async (
+    visit: CompanionVisit,
+    reason: string
+  ): Promise<SafetyIncidentResult> => {
+    if (isLiveBacked) {
+      const res = await companionsApi.triggerSos(visit.id, {
+        category: 'PHYSICAL_OR_VERBAL_THREAT',
+        description: reason,
+      });
+      setVisits((prev) =>
+        prev.map((v) => (v.id === visit.id ? { ...v, status: 'cancelled' } : v))
+      );
+      if (visit.companionId) {
+        setCompanions((prev) => prev.filter((c) => c.id !== visit.companionId));
+      }
+      return res.report;
+    }
+
+    setVisits((prev) =>
+      prev.map((v) => (v.id === visit.id ? { ...v, status: 'cancelled' } : v))
+    );
+    if (visit.companionId) {
+      setCompanions((prev) => prev.filter((c) => c.id !== visit.companionId));
+    }
+    return {
+      incidentId: `sos-${Date.now()}`,
+      visitId: visit.id,
+      category: 'PHYSICAL_OR_VERBAL_THREAT',
+      severity: 'CRITICAL',
+      autoSuspendedCompanion: true,
+      visitCancelled: true,
+      createdAt: new Date().toISOString(),
+      policeEvidenceSummary: {
+        referenceId: `MV-SOS-${String(Date.now()).slice(-6)}`,
+        companionName: visit.companionNameEn,
+        companionBadgeCode: visit.companionBadgeCode || 'MV-COMP-042',
+        hospitalEn: visit.hospitalEn,
+        meetingPoint: visit.meetingPoint,
+        visitDate: visit.dateDisplayEn,
+        gateVerifiedAt: null,
+        nepalEmergencyContacts: {
+          police: '100',
+          ambulance: '102',
+          womenSeniorHelpline: '1145',
+        },
+      },
+    };
+  };
+
+  const handleReportIncident = async (
+    visit: CompanionVisit,
+    payload: {
+      category: CompanionIncidentCategory;
+      description: string;
+      blockCompanion: boolean;
+    }
+  ): Promise<SafetyIncidentResult> => {
+    if (isLiveBacked) {
+      const res = await companionsApi.reportIncident(visit.id, payload);
+      if (res.report.visitCancelled) {
+        setVisits((prev) =>
+          prev.map((v) => (v.id === visit.id ? { ...v, status: 'cancelled' } : v))
+        );
+      }
+      if (payload.blockCompanion && visit.companionId) {
+        setCompanions((prev) => prev.filter((c) => c.id !== visit.companionId));
+      }
+      return res.report;
+    }
+
+    const isCritical = [
+      'THEFT_OR_MISSING_VALUABLES',
+      'WENT_OUT_OF_CONTACT',
+      'PHYSICAL_OR_VERBAL_THREAT',
+      'ABANDONED_PATIENT',
+      'FINANCIAL_FRAUD_OR_COERCION',
+    ].includes(payload.category);
+
+    if (isCritical) {
+      setVisits((prev) =>
+        prev.map((v) => (v.id === visit.id ? { ...v, status: 'cancelled' } : v))
+      );
+    }
+    if ((payload.blockCompanion || isCritical) && visit.companionId) {
+      setCompanions((prev) => prev.filter((c) => c.id !== visit.companionId));
+    }
+
+    return {
+      incidentId: `inc-${Date.now()}`,
+      visitId: visit.id,
+      category: payload.category,
+      severity: isCritical ? 'CRITICAL' : 'HIGH',
+      autoSuspendedCompanion: isCritical,
+      visitCancelled: isCritical,
+      createdAt: new Date().toISOString(),
+      policeEvidenceSummary: {
+        referenceId: `MV-INC-${String(Date.now()).slice(-6)}`,
+        companionName: visit.companionNameEn,
+        companionBadgeCode: visit.companionBadgeCode || 'MV-COMP-042',
+        hospitalEn: visit.hospitalEn,
+        meetingPoint: visit.meetingPoint,
+        visitDate: visit.dateDisplayEn,
+        gateVerifiedAt: null,
+        nepalEmergencyContacts: {
+          police: '100',
+          ambulance: '102',
+          womenSeniorHelpline: '1145',
+        },
+      },
+    };
+  };
 
   const handleOpenRequestModal = (companion: HospitalCompanion | null = null) => {
     setPreselectedCompanion(companion);
@@ -122,7 +374,8 @@ export const PatientCompanionsPage: React.FC = () => {
     if (isLiveBacked) {
       try {
         const res = await companionsApi.createVisit({
-          companionId: newVisit.companionId,
+          dispatchMode: newVisit.companionId ? 'DIRECT' : 'NEARBY_RADIUS',
+          companionId: newVisit.companionId || undefined,
           hospitalEn: newVisit.hospitalEn,
           hospitalNe: newVisit.hospitalNe,
           visitDate: newVisit.dateDisplayEn,
@@ -350,48 +603,97 @@ export const PatientCompanionsPage: React.FC = () => {
             )}
 
             {/* Nepal Hospital Area Chips + Compact Inline Language Filter */}
-            <div className="flex items-center gap-2">
-              <div
-                className="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                role="group"
-                aria-label={isEn ? 'Filter by hospital' : 'अस्पताल अनुसार छान्नुहोस्'}
-              >
-                {HOSPITAL_AREAS.map((area) => {
-                  const isActive = selectedHospitalArea === area.id;
-                  return (
-                    <button
-                      key={area.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedHospitalArea(area.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        isActive
-                          ? 'bg-[#075D30] text-white'
-                          : 'bg-white border border-[#E5E9E4] text-[#35444A] hover:bg-[#F3F6F3]'
-                      }`}
-                    >
-                      {isEn ? area.labelEn : area.labelNe}
-                    </button>
-                  );
-                })}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div
+                  className="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  role="group"
+                  aria-label={isEn ? 'Filter by hospital' : 'अस्पताल अनुसार छान्नुहोस्'}
+                >
+                  {HOSPITAL_AREAS.map((area) => {
+                    const isActive = selectedHospitalArea === area.id;
+                    return (
+                      <button
+                        key={area.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setSelectedHospitalArea(area.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? 'bg-[#075D30] text-white'
+                            : 'bg-white border border-[#E5E9E4] text-[#35444A] hover:bg-[#F3F6F3]'
+                        }`}
+                      >
+                        {isEn ? area.labelEn : area.labelNe}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="shrink-0">
+                  <label htmlFor="companion-lang-filter" className="sr-only">
+                    {isEn ? 'Filter by spoken language' : 'भाषा अनुसार छान्नुहोस्'}
+                  </label>
+                  <select
+                    id="companion-lang-filter"
+                    value={selectedLanguage}
+                    onChange={(e) => setSelectedLanguage(e.target.value)}
+                    className="h-8 px-2.5 sm:px-3 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] focus:outline-hidden focus:border-[#075D30]"
+                  >
+                    {COMPANION_LANGUAGE_FILTERS.map((lang) => (
+                      <option key={lang.id} value={lang.id}>
+                        {isEn ? lang.labelEn : lang.labelNe}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="shrink-0">
-                <label htmlFor="companion-lang-filter" className="sr-only">
-                  {isEn ? 'Filter by spoken language' : 'भाषा अनुसार छान्नुहोस्'}
-                </label>
-                <select
-                  id="companion-lang-filter"
-                  value={selectedLanguage}
-                  onChange={(e) => setSelectedLanguage(e.target.value)}
-                  className="h-8 px-2.5 sm:px-3 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] focus:outline-hidden focus:border-[#075D30]"
+              {/* 3 km Hyperlocal Nearby Broadcast + Female Companion Preference Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={femaleOnly}
+                    onClick={() => setFemaleOnly((prev) => !prev)}
+                    className={`px-3 h-8 rounded-full border text-[11.5px] font-medium transition-colors ${
+                      femaleOnly
+                        ? 'bg-[#EBF4EE] border-[#075D30] text-[#075D30] font-semibold'
+                        : 'bg-white border-[#E5E9E4] text-[#526066] hover:border-[#BFD6C6]'
+                    }`}
+                  >
+                    {isEn ? 'Female companion only' : 'महिला सहयोगी मात्र'}
+                  </button>
+
+                  <div className="inline-flex items-center gap-1 px-2.5 h-8 rounded-full bg-white border border-[#E5E9E4] text-[11.5px] text-[#526066]">
+                    <Radio className="w-3 h-3 text-[#075D30]" aria-hidden="true" />
+                    <select
+                      aria-label={isEn ? 'Nearby dispatch radius' : 'नजिकको दूरी दायरा'}
+                      value={radiusKm}
+                      onChange={(e) => setRadiusKm(Number(e.target.value))}
+                      className="bg-transparent font-semibold text-[#1E2629] focus:outline-none"
+                    >
+                      <option value={3}>{isEn ? 'Within 3 km' : '३ किमी भित्र'}</option>
+                      <option value={5}>{isEn ? 'Within 5 km' : '५ किमी भित्र'}</option>
+                      <option value={10}>{isEn ? 'Within 10 km' : '१० किमी भित्र'}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleBroadcastNearby3Km();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-[11.5px] font-semibold transition-colors"
                 >
-                  {COMPANION_LANGUAGE_FILTERS.map((lang) => (
-                    <option key={lang.id} value={lang.id}>
-                      {isEn ? lang.labelEn : lang.labelNe}
-                    </option>
-                  ))}
-                </select>
+                  <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? `Find Nearest Within ${radiusKm} km`
+                      : `${formatLocalizedNumber(radiusKm, 'ne')} किमी भित्र नजिकको खोज्नुहोस्`}
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -444,6 +746,16 @@ export const PatientCompanionsPage: React.FC = () => {
                             <ShieldCheck className="w-3 h-3" />
                             <span>{isEn ? 'ID Verified' : 'प्रमाणित'}</span>
                           </span>
+                          {companion.badgeCode && (
+                            <span className="text-[10.5px] font-medium text-[#64737A] tabular-nums">
+                              {companion.badgeCode}
+                            </span>
+                          )}
+                          {companion.distanceKm !== null && companion.distanceKm !== undefined && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#FAF9F5] border border-[#DCE5DF] text-[10.5px] font-semibold text-[#075D30] tabular-nums">
+                              {companion.distanceKm} km · ~{companion.etaMinutes || 6} min
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526066]">
@@ -474,10 +786,10 @@ export const PatientCompanionsPage: React.FC = () => {
                             .join(' · ')}
                         </p>
 
-                        <p className="text-[11px] text-[#7D8C92]">
+                        <p className="text-[11px] text-[#7D8C92] tabular-nums">
                           {isEn
-                            ? `${companion.completedVisits} visits completed · ${companion.availabilityEn}`
-                            : `${formatLocalizedNumber(companion.completedVisits, 'ne')} सफल भेट · ${companion.availabilityNe}`}
+                            ? `${companion.completedVisits} visits completed · Rs. ${companion.fixedFeeNpr || 500}/visit fixed · ${companion.availabilityEn}`
+                            : `${formatLocalizedNumber(companion.completedVisits, 'ne')} सफल भेट · रू ${formatLocalizedNumber(companion.fixedFeeNpr || 500, 'ne')}/भेट · ${companion.availabilityNe}`}
                         </p>
                       </div>
                     </div>
@@ -572,10 +884,10 @@ export const PatientCompanionsPage: React.FC = () => {
                         <p className="text-2xl font-bold tracking-[0.2em] text-[#1E2629] tabular-nums mt-0.5">
                           {formatLocalizedNumber(visit.gateCode, language)}
                         </p>
-                        <p className="text-[10.5px] text-[#526066] mt-0.5">
+                        <p className="text-[10.5px] text-[#526066] mt-0.5 max-w-[210px] sm:ml-auto">
                           {isEn
-                            ? 'Confirm this code at the hospital gate'
-                            : 'अस्पताल गेटमा यो कोड मिलाउनुहोस्'}
+                            ? 'Match face & MediVault ID first. Keep cash & valuables with yourself.'
+                            : 'पहिले अनुहार र परिचयपत्र मिलाउनुहोस्। नगद र सामान आफैंसँग राख्नुहोस्।'}
                         </p>
                       </div>
                     </div>
@@ -654,30 +966,71 @@ export const PatientCompanionsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Family Status Toggle + Cancel Action */}
-                    <div className="pt-3 border-t border-[#ECEFE9] flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <label className="inline-flex items-center gap-2 text-[#35444A] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={visit.shareStatusWithFamily}
-                          onChange={() => handleToggleFamilyShare(visit.id)}
-                          className="rounded accent-[#075D30]"
-                        />
-                        <Users className="w-3.5 h-3.5 text-[#075D30]" />
-                        <span>
-                          {isEn
-                            ? 'Share arrival & safe-return check-in with family'
-                            : 'परिवारलाई अस्पताल पुगेको जानकारी पठाउनुहोस्'}
-                        </span>
-                      </label>
+                    {/* Family Status Toggle + Safety SOS / Report / Confirm Safe / Cancel */}
+                    <div className="pt-3 border-t border-[#ECEFE9] space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="inline-flex items-center gap-2 text-[#35444A] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={visit.shareStatusWithFamily}
+                            onChange={() => handleToggleFamilyShare(visit.id)}
+                            className="rounded accent-[#075D30]"
+                          />
+                          <Users className="w-3.5 h-3.5 text-[#075D30]" />
+                          <span>
+                            {isEn
+                              ? 'Share arrival & safe-return check-in with family'
+                              : 'परिवारलाई अस्पताल पुगेको जानकारी पठाउनुहोस्'}
+                          </span>
+                        </label>
 
-                      <button
-                        type="button"
-                        onClick={() => handleCancelVisit(visit.id)}
-                        className="text-xs font-semibold text-[#A83232] hover:underline whitespace-nowrap"
-                      >
-                        {isEn ? 'Cancel request' : 'अनुरोध रद्द गर्नुहोस्'}
-                      </button>
+                        {visit.patientSafeConfirmedAt ? (
+                          <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#075D30]">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{isEn ? 'Safe return confirmed' : 'सुरक्षित फिर्ती पुष्टि'}</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void handleConfirmSafeReturn(visit.id);
+                            }}
+                            className="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-[11.5px] font-semibold transition-colors"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{isEn ? "Confirm I'm Safe" : 'म सुरक्षित छु पुष्टि'}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F2F4F0]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSosModalVisit(visit)}
+                            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#FDF2F2] hover:bg-[#F9E2E2] border border-[#EBCACA] text-[#A83232] text-[11.5px] font-semibold transition-colors"
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                            <span>{isEn ? 'Safety & SOS (100)' : 'सुरक्षा र SOS (१००)'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setReportModalVisit(visit)}
+                            className="inline-flex items-center gap-1 px-3 h-8 rounded-full bg-white hover:bg-[#FAF9F5] border border-[#DCE2DC] text-[#526066] text-[11.5px] font-medium transition-colors"
+                          >
+                            <Flag className="w-3 h-3" />
+                            <span>{isEn ? 'Report Issue / Theft' : 'उजुरी / चोरी रिपोर्ट'}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCancelVisit(visit.id)}
+                          className="text-xs font-semibold text-[#A83232] hover:underline whitespace-nowrap"
+                        >
+                          {isEn ? 'Cancel request' : 'अनुरोध रद्द गर्नुहोस्'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -720,6 +1073,20 @@ export const PatientCompanionsPage: React.FC = () => {
           language={language}
           onClose={() => setIsRequestModalOpen(false)}
           onConfirmVisit={handleConfirmVisit}
+        />
+
+        <SafetySosModal
+          visit={sosModalVisit}
+          language={language}
+          onClose={() => setSosModalVisit(null)}
+          onTriggerSos={handleTriggerSos}
+        />
+
+        <ReportIncidentModal
+          visit={reportModalVisit}
+          language={language}
+          onClose={() => setReportModalVisit(null)}
+          onSubmitReport={handleReportIncident}
         />
       </div>
     </DashboardLayout>

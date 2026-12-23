@@ -3,17 +3,26 @@
 
 export type CompanionVerificationStatus = 'PENDING' | 'VERIFIED' | 'SUSPENDED';
 export type CompanionVisitStageClient = 'scheduled' | 'met-at-gate' | 'at-opd' | 'completed';
-export type CompanionVisitStatusClient = 'upcoming' | 'completed' | 'cancelled';
+export type CompanionVisitStatusClient = 'open' | 'upcoming' | 'completed' | 'cancelled';
 
 export interface CompanionPortalProfile {
   id: string;
+  badgeCode: string;
   nameEn: string;
   nameNe: string;
+  gender: string;
   initials: string;
   avatarBg: string;
   avatarText: string;
   cityEn: string;
   cityNe: string;
+  baseLat: number | null;
+  baseLng: number | null;
+  serviceRadiusKm: number;
+  isOnline: boolean;
+  fixedFeeNpr: number;
+  verificationTagEn: string;
+  verificationTagNe: string;
   hospitalAreas: string[];
   familiarHospitalsEn: string[];
   familiarHospitalsNe: string[];
@@ -24,6 +33,7 @@ export interface CompanionPortalProfile {
   verificationStatus: CompanionVerificationStatus;
   nationalIdVerified: boolean;
   backgroundCheckedAt: string | null;
+  suspensionReason: string | null;
   availabilityEn: string;
   availabilityNe: string;
   bioEn: string;
@@ -35,6 +45,13 @@ export interface CompanionPortalProfile {
 export interface CompanionAssignedVisit {
   id: string;
   patientName: string;
+  cityEn?: string;
+  cityNe?: string;
+  pickupLat?: number | null;
+  pickupLng?: number | null;
+  searchRadiusKm?: number;
+  distanceKm?: number | null;
+  etaMinutes?: number | null;
   hospitalEn: string;
   hospitalNe: string;
   visitDate: string;
@@ -54,8 +71,12 @@ export interface CompanionApplicationPayload {
   fullName: string;
   email: string;
   password: string;
+  gender?: 'female' | 'male' | 'other';
   cityEn: string;
   cityNe?: string;
+  baseLat?: number;
+  baseLng?: number;
+  serviceRadiusKm?: number;
   hospitalAreas: string[];
   familiarHospitalsEn: string[];
   familiarHospitalsNe?: string[];
@@ -113,6 +134,12 @@ export const companionPortalApi = {
   },
 
   async updateProfile(payload: {
+    isOnline?: boolean;
+    cityEn?: string;
+    cityNe?: string;
+    baseLat?: number;
+    baseLng?: number;
+    serviceRadiusKm?: number;
     availabilityEn?: string;
     availabilityNe?: string;
     hospitalAreas?: string[];
@@ -135,6 +162,36 @@ export const companionPortalApi = {
       body: JSON.stringify(payload),
     });
     return handleJsonResponse(res, 'Unable to update companion profile.');
+  },
+
+  async listNearbyRequests(params?: {
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+  }): Promise<{ requests: CompanionAssignedVisit[] }> {
+    const qs = new URLSearchParams();
+    if (params?.lat !== undefined) qs.set('lat', String(params.lat));
+    if (params?.lng !== undefined) qs.set('lng', String(params.lng));
+    if (params?.radiusKm !== undefined) qs.set('radiusKm', String(params.radiusKm));
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    const res = await fetch(`/api/v1/companion/nearby-requests${query}`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return handleJsonResponse(res, 'Unable to load nearby requests.');
+  },
+
+  async acceptNearbyRequest(visitId: string): Promise<{ visit: CompanionAssignedVisit }> {
+    const csrfToken = await fetchCsrfToken();
+    const res = await fetch(`/api/v1/companion/visits/${visitId}/accept`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': csrfToken,
+      },
+    });
+    return handleJsonResponse(res, 'Unable to accept this nearby request.');
   },
 
   async listAssignedVisits(): Promise<{ visits: CompanionAssignedVisit[] }> {

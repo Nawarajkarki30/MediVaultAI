@@ -518,23 +518,60 @@ enum CompanionVisitStage {
 
 /// Lifecycle status of a patient's companion visit request.
 enum CompanionVisitStatus {
+  OPEN
   UPCOMING
   COMPLETED
   CANCELLED
 }
 
+/// Structured misconduct / safety incident categories for Hospital Companions.
+enum CompanionIncidentCategory {
+  THEFT_OR_MISSING_VALUABLES
+  WENT_OUT_OF_CONTACT
+  PHYSICAL_OR_VERBAL_THREAT
+  ABANDONED_PATIENT
+  FINANCIAL_FRAUD_OR_COERCION
+  UNAUTHORIZED_MEDICAL_ADVICE
+  PRIVACY_BOUNDARY_VIOLATION
+  LATE_OR_NO_SHOW
+}
+
+/// Severity classification controlling automatic account suspension.
+enum CompanionIncidentSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+}
+
+/// Admin investigation lifecycle status for a reported companion safety incident.
+enum CompanionIncidentStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED_BAN
+  RESOLVED_DISMISSED
+}
+
 /// Verified non-medical Hospital Companion (Patient Support Assistant) profile.
-/// Optionally linked to a COMPANION User account for the Companion Portal.
+/// Verified by MediVault AI via Nepal Citizenship ID + Nepal Police OPCR clearance.
 model CompanionProfile {
   id                  String                      @id @default(uuid())
   userId              String?                     @unique
+  badgeCode           String                      @default("MV-COMP-001")
   nameEn              String
   nameNe              String
+  gender              String                      @default("female")
   initials            String
   avatarBg            String                      @default("#E6F2EB")
   avatarText          String                      @default("#075D30")
   cityEn              String
   cityNe              String
+  baseLat             Float?
+  baseLng             Float?
+  serviceRadiusKm     Float                       @default(3.0)
+  isOnline            Boolean                     @default(true)
+  fixedFeeNpr         Int                         @default(500)
+  verificationTagEn   String                      @default("MediVault OPCR & Citizenship Verified")
+  verificationTagNe   String                      @default("मेडिभल्ट नागरिकता र प्रहरी रिपोर्ट प्रमाणित")
   hospitalAreas       String[]
   familiarHospitalsEn String[]
   familiarHospitalsNe String[]
@@ -546,6 +583,8 @@ model CompanionProfile {
   nationalIdVerified  Boolean                     @default(false)
   backgroundCheckedAt DateTime?
   verifiedByAdminId   String?
+  safetyFlagCount     Int                         @default(0)
+  suspensionReason    String?
   availabilityEn      String
   availabilityNe      String
   bioEn               String
@@ -555,43 +594,95 @@ model CompanionProfile {
   createdAt           DateTime                    @default(now())
   updatedAt           DateTime                    @updatedAt
 
-  user   User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  visits CompanionVisitRequest[]
+  user      User?                     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  visits    CompanionVisitRequest[]
+  incidents CompanionSafetyIncident[]
+  blockedBy PatientBlockedCompanion[]
 
   @@index([verificationStatus])
+  @@index([isOnline])
   @@map("companion_profiles")
 }
 
-/// Patient-scheduled non-medical hospital accompaniment request with 4-digit Gate Handshake Code.
+/// Patient-scheduled non-medical hospital accompaniment request with 4-digit Gate Handshake Code
+/// and 3 km hyperlocal Haversine radius dispatch support.
 /// Zero linkage to MedicalDocument records (strict Zero-PHI isolation).
 model CompanionVisitRequest {
-  id                    String               @id @default(uuid())
-  patientId             String
-  companionId           String
-  hospitalEn            String
-  hospitalNe            String
-  visitDate             String
-  timeSlotEn            String
-  timeSlotNe            String
-  meetingPoint          String
-  supportNeeds          String[]
-  gateCode              String
-  stage                 CompanionVisitStage  @default(SCHEDULED)
-  shareStatusWithFamily Boolean              @default(true)
-  status                CompanionVisitStatus @default(UPCOMING)
-  nonMedicalConsentAt   DateTime             @default(now())
-  verifiedAt            DateTime?
-  completedAt           DateTime?
-  cancelledAt           DateTime?
-  createdAt             DateTime             @default(now())
-  updatedAt             DateTime             @updatedAt
+  id                     String               @id @default(uuid())
+  patientId              String
+  companionId            String?
+  cityEn                 String               @default("Kathmandu")
+  cityNe                 String               @default("काठमाडौं")
+  pickupLat              Float?
+  pickupLng              Float?
+  searchRadiusKm         Float                @default(3.0)
+  hospitalEn             String
+  hospitalNe             String
+  visitDate              String
+  timeSlotEn             String
+  timeSlotNe             String
+  meetingPoint           String
+  supportNeeds           String[]
+  gateCode               String
+  stage                  CompanionVisitStage  @default(SCHEDULED)
+  shareStatusWithFamily  Boolean              @default(true)
+  status                 CompanionVisitStatus @default(UPCOMING)
+  nonMedicalConsentAt    DateTime             @default(now())
+  acceptedAt             DateTime?
+  verifiedAt             DateTime?
+  completedAt            DateTime?
+  patientSafeConfirmedAt DateTime?
+  cancelledAt            DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
 
-  patient   User             @relation("PatientCompanionVisits", fields: [patientId], references: [id], onDelete: Cascade)
-  companion CompanionProfile @relation(fields: [companionId], references: [id], onDelete: Restrict)
+  patient   User                      @relation("PatientCompanionVisits", fields: [patientId], references: [id], onDelete: Cascade)
+  companion CompanionProfile?         @relation(fields: [companionId], references: [id], onDelete: Restrict)
+  incidents CompanionSafetyIncident[]
 
   @@index([patientId])
   @@index([companionId])
   @@index([status])
   @@map("companion_visit_requests")
+}
+
+/// Immutable tamper-evident audit record for SOS triggers and companion misconduct / theft reports.
+/// Critical incidents automatically suspend the companion profile pending Admin investigation.
+model CompanionSafetyIncident {
+  id                     String                    @id @default(uuid())
+  visitId                String
+  patientId              String
+  companionId            String?
+  category               CompanionIncidentCategory
+  severity               CompanionIncidentSeverity
+  description            String
+  isSosTrigger           Boolean                   @default(false)
+  autoSuspendedCompanion Boolean                   @default(false)
+  status                 CompanionIncidentStatus   @default(OPEN)
+  resolvedByAdminId      String?
+  resolvedAt             DateTime?
+  createdAt              DateTime                  @default(now())
+
+  visit     CompanionVisitRequest @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  companion CompanionProfile?     @relation(fields: [companionId], references: [id], onDelete: SetNull)
+
+  @@index([visitId])
+  @@index([companionId])
+  @@index([status])
+  @@map("companion_safety_incidents")
+}
+
+/// Personal patient blocklist ("Never match me with this companion again").
+model PatientBlockedCompanion {
+  id          String   @id @default(uuid())
+  patientId   String
+  companionId String
+  createdAt   DateTime @default(now())
+
+  companion CompanionProfile @relation(fields: [companionId], references: [id], onDelete: Cascade)
+
+  @@unique([patientId, companionId])
+  @@index([patientId])
+  @@map("patient_blocked_companions")
 }
 

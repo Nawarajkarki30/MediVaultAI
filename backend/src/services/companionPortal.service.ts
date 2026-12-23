@@ -1,6 +1,7 @@
 // backend/src/services/companionPortal.service.ts
 // MediVault AI — Hospital Companion Portal Service (Role.COMPANION)
-// Strict Zero-PHI boundary: never queries MedicalDocument tables and never exposes gateCode to companions.
+// Supports 3 km Haversine hyperlocal nearby-request dispatch, atomic first-accept-wins locking,
+// instant Online/Offline duty control, and strict Zero-PHI + SUSPENDED account lockout.
 
 import crypto from 'crypto';
 import {
@@ -13,6 +14,7 @@ import {
 } from '@medivault/database';
 import { hashPassword } from '../utils/security';
 import { AppError } from '../utils/appError';
+import { haversineDistanceKm, estimateNepalTravelMinutes } from '../utils/geo';
 
 export type ClientVisitStage = 'scheduled' | 'met-at-gate' | 'at-opd' | 'completed';
 
@@ -20,8 +22,12 @@ export interface CompanionApplicationInput {
   fullName: string;
   email: string;
   password: string;
+  gender?: 'female' | 'male' | 'other';
   cityEn: string;
   cityNe?: string;
+  baseLat?: number;
+  baseLng?: number;
+  serviceRadiusKm?: number;
   hospitalAreas: string[];
   familiarHospitalsEn: string[];
   familiarHospitalsNe?: string[];
@@ -36,6 +42,12 @@ export interface CompanionApplicationInput {
 }
 
 export interface CompanionProfileUpdateInput {
+  isOnline?: boolean;
+  cityEn?: string;
+  cityNe?: string;
+  baseLat?: number;
+  baseLng?: number;
+  serviceRadiusKm?: number;
   availabilityEn?: string;
   availabilityNe?: string;
   hospitalAreas?: string[];
@@ -74,6 +86,12 @@ function computeInitials(fullName: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function maskPatientNameForOpenBroadcast(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return parts[0] || 'Patient';
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+}
+
 function safeEqualGateCode(expected: string, provided: string): boolean {
   const a = Buffer.from(expected.trim(), 'utf8');
   const b = Buffer.from(provided.trim(), 'utf8');
@@ -89,8 +107,8 @@ export class CompanionPortalService {
   }
 
   /**
-   * Public application to join as a verified non-medical Hospital Companion.
-   * Creates a User with Role.COMPANION and a CompanionProfile in PENDING verification state.
+   * Public application to join as a MediVault-verified non-medical Hospital Companion.
+   * Creates Role.COMPANION user + CompanionProfile in PENDING verification status.
    */
   async applyAsCompanion(input: CompanionApplicationInput) {
     if (!input.acknowledgedNonMedicalPledge) {
@@ -108,6 +126,7 @@ export class CompanionPortalService {
 
     const passwordHash = await hashPassword(input.password);
     const initials = computeInitials(input.fullName);
+    const badgeNum = crypto.randomInt(100, 999);
 
     const created = await this.db.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -123,13 +142,22 @@ export class CompanionPortalService {
       const profile = await tx.companionProfile.create({
         data: {
           userId: user.id,
+          badgeCode: `MV-COMP-${badgeNum}`,
           nameEn: input.fullName.trim(),
           nameNe: input.fullName.trim(),
+          gender: input.gender || 'female',
           initials,
           avatarBg: '#E6F2EB',
           avatarText: '#075D30',
           cityEn: input.cityEn.trim(),
           cityNe: (input.cityNe || input.cityEn).trim(),
+          baseLat: input.baseLat ?? null,
+          baseLng: input.baseLng ?? null,
+          serviceRadiusKm: input.serviceRadiusKm ?? 3.0,
+          isOnline: false,
+          fixedFeeNpr: 450,
+          verificationTagEn: 'Pending MediVault Citizenship & OPCR Review',
+          verificationTagNe: 'मेडिभल्ट नागरिकता र प्रहरी रिपोर्ट जाँच बाँकी',
           hospitalAreas: input.hospitalAreas,
           familiarHospitalsEn: input.familiarHospitalsEn,
           familiarHospitalsNe: input.familiarHospitalsNe?.length
@@ -146,11 +174,11 @@ export class CompanionPortalService {
           bioEn: input.bioEn.trim(),
           bioNe: (input.bioNe || input.bioEn).trim(),
           credentialsEn: [
-            'Non-Medical Hospital Accompaniment Pledge Signed',
+            'Non-Medical & Zero-Cash Boundary Pledge Signed',
             'Zero Health Vault Access Enforced',
           ],
           credentialsNe: [
-            'गैर-चिकित्सकीय अस्पताल सहयोग प्रतिबद्धता हस्ताक्षरित',
+            'गैर-चिकित्सकीय र नगद-रहित सहयोग प्रतिबद्धता हस्ताक्षरित',
             'मेडिकल रिपोर्टमा शून्य पहुँच नीति लागू',
           ],
         },
@@ -184,15 +212,36 @@ export class CompanionPortalService {
     return profile;
   }
 
+  private assertNotSuspended(profile: {
+    verificationStatus: CompanionVerificationStatus;
+    suspensionReason?: string | null;
+  }) {
+    if (profile.verificationStatus === CompanionVerificationStatus.SUSPENDED) {
+      throw new AppError(
+        'Your companion account is suspended pending a MediVault safety review.',
+        403
+      );
+    }
+  }
+
   private toSafeProfileDto(profile: {
     id: string;
+    badgeCode?: string;
     nameEn: string;
     nameNe: string;
+    gender?: string;
     initials: string;
     avatarBg: string;
     avatarText: string;
     cityEn: string;
     cityNe: string;
+    baseLat?: number | null;
+    baseLng?: number | null;
+    serviceRadiusKm?: number;
+    isOnline?: boolean;
+    fixedFeeNpr?: number;
+    verificationTagEn?: string;
+    verificationTagNe?: string;
     hospitalAreas: string[];
     familiarHospitalsEn: string[];
     familiarHospitalsNe: string[];
@@ -203,6 +252,7 @@ export class CompanionPortalService {
     verificationStatus: CompanionVerificationStatus;
     nationalIdVerified: boolean;
     backgroundCheckedAt: Date | null;
+    suspensionReason?: string | null;
     availabilityEn: string;
     availabilityNe: string;
     bioEn: string;
@@ -212,13 +262,24 @@ export class CompanionPortalService {
   }) {
     return {
       id: profile.id,
+      badgeCode: profile.badgeCode || 'MV-COMP-001',
       nameEn: profile.nameEn,
       nameNe: profile.nameNe,
+      gender: profile.gender || 'female',
       initials: profile.initials,
       avatarBg: profile.avatarBg,
       avatarText: profile.avatarText,
       cityEn: profile.cityEn,
       cityNe: profile.cityNe,
+      baseLat: profile.baseLat ?? null,
+      baseLng: profile.baseLng ?? null,
+      serviceRadiusKm: profile.serviceRadiusKm ?? 3.0,
+      isOnline: profile.isOnline ?? true,
+      fixedFeeNpr: profile.fixedFeeNpr ?? 500,
+      verificationTagEn:
+        profile.verificationTagEn || 'MediVault Citizenship & OPCR Police Cleared',
+      verificationTagNe:
+        profile.verificationTagNe || 'मेडिभल्ट नागरिकता र प्रहरी रिपोर्ट प्रमाणित',
       hospitalAreas: profile.hospitalAreas,
       familiarHospitalsEn: profile.familiarHospitalsEn,
       familiarHospitalsNe: profile.familiarHospitalsNe,
@@ -231,6 +292,7 @@ export class CompanionPortalService {
       backgroundCheckedAt: profile.backgroundCheckedAt
         ? profile.backgroundCheckedAt.toISOString()
         : null,
+      suspensionReason: profile.suspensionReason ?? null,
       availabilityEn: profile.availabilityEn,
       availabilityNe: profile.availabilityNe,
       bioEn: profile.bioEn,
@@ -244,26 +306,43 @@ export class CompanionPortalService {
    * Safe Zero-PHI visit DTO for the Hospital Companion Portal.
    * NEVER includes `gateCode`, patient email/phone, or any MedicalDocument reference.
    */
-  private toSafeVisitDto(visit: {
-    id: string;
-    hospitalEn: string;
-    hospitalNe: string;
-    visitDate: string;
-    timeSlotEn: string;
-    timeSlotNe: string;
-    meetingPoint: string;
-    supportNeeds: string[];
-    stage: CompanionVisitStage;
-    shareStatusWithFamily: boolean;
-    status: CompanionVisitStatus;
-    verifiedAt: Date | null;
-    completedAt: Date | null;
-    createdAt: Date;
-    patient: { fullName: string };
-  }) {
+  private toSafeVisitDto(
+    visit: {
+      id: string;
+      cityEn?: string;
+      cityNe?: string;
+      pickupLat?: number | null;
+      pickupLng?: number | null;
+      searchRadiusKm?: number;
+      hospitalEn: string;
+      hospitalNe: string;
+      visitDate: string;
+      timeSlotEn: string;
+      timeSlotNe: string;
+      meetingPoint: string;
+      supportNeeds: string[];
+      stage: CompanionVisitStage;
+      shareStatusWithFamily: boolean;
+      status: CompanionVisitStatus;
+      verifiedAt: Date | null;
+      completedAt: Date | null;
+      createdAt: Date;
+      patient: { fullName: string };
+    },
+    extra?: { distanceKm?: number | null; etaMinutes?: number | null; maskName?: boolean }
+  ) {
     return {
       id: visit.id,
-      patientName: visit.patient.fullName,
+      patientName: extra?.maskName
+        ? maskPatientNameForOpenBroadcast(visit.patient.fullName)
+        : visit.patient.fullName,
+      cityEn: visit.cityEn || 'Kathmandu',
+      cityNe: visit.cityNe || 'काठमाडौं',
+      pickupLat: visit.pickupLat ?? null,
+      pickupLng: visit.pickupLng ?? null,
+      searchRadiusKm: visit.searchRadiusKm ?? 3.0,
+      distanceKm: extra?.distanceKm ?? null,
+      etaMinutes: extra?.etaMinutes ?? null,
       hospitalEn: visit.hospitalEn,
       hospitalNe: visit.hospitalNe,
       visitDate: visit.visitDate,
@@ -274,20 +353,19 @@ export class CompanionPortalService {
       stage: mapStageToClient(visit.stage),
       shareStatusWithFamily: visit.shareStatusWithFamily,
       status:
-        visit.status === CompanionVisitStatus.COMPLETED
-          ? ('completed' as const)
-          : visit.status === CompanionVisitStatus.CANCELLED
-            ? ('cancelled' as const)
-            : ('upcoming' as const),
+        visit.status === CompanionVisitStatus.OPEN
+          ? ('open' as const)
+          : visit.status === CompanionVisitStatus.COMPLETED
+            ? ('completed' as const)
+            : visit.status === CompanionVisitStatus.CANCELLED
+              ? ('cancelled' as const)
+              : ('upcoming' as const),
       verifiedAt: visit.verifiedAt ? visit.verifiedAt.toISOString() : null,
       completedAt: visit.completedAt ? visit.completedAt.toISOString() : null,
       createdAt: visit.createdAt.toISOString(),
     };
   }
 
-  /**
-   * Fetch authenticated companion's profile and non-PHI assignment counters.
-   */
   async getMyProfile(userId: string) {
     const profile = await this.requireCompanionProfile(userId);
     const [upcomingCount, completedCount] = await Promise.all([
@@ -308,15 +386,21 @@ export class CompanionPortalService {
     };
   }
 
-  /**
-   * Update companion availability, covered hospital areas, languages, and non-medical bio.
-   */
   async updateMyProfile(userId: string, input: CompanionProfileUpdateInput) {
     const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
 
     const updated = await this.db.companionProfile.update({
       where: { id: profile.id },
       data: {
+        ...(input.isOnline !== undefined ? { isOnline: input.isOnline } : {}),
+        ...(input.cityEn !== undefined ? { cityEn: input.cityEn } : {}),
+        ...(input.cityNe !== undefined ? { cityNe: input.cityNe } : {}),
+        ...(input.baseLat !== undefined ? { baseLat: input.baseLat } : {}),
+        ...(input.baseLng !== undefined ? { baseLng: input.baseLng } : {}),
+        ...(input.serviceRadiusKm !== undefined
+          ? { serviceRadiusKm: input.serviceRadiusKm }
+          : {}),
         ...(input.availabilityEn !== undefined ? { availabilityEn: input.availabilityEn } : {}),
         ...(input.availabilityNe !== undefined ? { availabilityNe: input.availabilityNe } : {}),
         ...(input.hospitalAreas !== undefined ? { hospitalAreas: input.hospitalAreas } : {}),
@@ -338,9 +422,187 @@ export class CompanionPortalService {
   }
 
   /**
-   * List visits strictly assigned to the authenticated companion.
-   * Zero `gateCode` exposure and zero PHI.
+   * Lists OPEN patient visit requests within the companion's hyperlocal Haversine radius (default 3 km).
+   * Strictly omits gateCode, masks patient last name, and excludes patients who blocked this companion.
    */
+  async listNearbyOpenRequests(
+    userId: string,
+    overrideCoords?: { lat?: number; lng?: number; radiusKm?: number }
+  ) {
+    const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
+
+    if (profile.verificationStatus !== CompanionVerificationStatus.VERIFIED) {
+      return [];
+    }
+    if (!profile.isOnline) {
+      return [];
+    }
+
+    const compLat = overrideCoords?.lat ?? profile.baseLat;
+    const compLng = overrideCoords?.lng ?? profile.baseLng;
+    const compRadius = overrideCoords?.radiusKm ?? profile.serviceRadiusKm ?? 3.0;
+
+    const blockedByPatients = new Set(
+      (
+        await this.db.patientBlockedCompanion.findMany({
+          where: { companionId: profile.id },
+          select: { patientId: true },
+        })
+      ).map((b) => b.patientId)
+    );
+
+    const openVisits = await this.db.companionVisitRequest.findMany({
+      where: {
+        status: CompanionVisitStatus.OPEN,
+        companionId: null,
+      },
+      include: {
+        patient: { select: { fullName: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const matched = openVisits
+      .filter((v) => !blockedByPatients.has(v.patientId))
+      .map((v) => {
+        if (
+          typeof compLat === 'number' &&
+          typeof compLng === 'number' &&
+          typeof v.pickupLat === 'number' &&
+          typeof v.pickupLng === 'number'
+        ) {
+          const distanceKm = haversineDistanceKm(compLat, compLng, v.pickupLat, v.pickupLng);
+          const effectiveRadius = Math.min(compRadius, v.searchRadiusKm || 3.0);
+          if (distanceKm > effectiveRadius) return null;
+          return this.toSafeVisitDto(v, {
+            distanceKm,
+            etaMinutes: estimateNepalTravelMinutes(distanceKm),
+            maskName: true,
+          });
+        }
+
+        // City fallback if coordinates are not yet attached
+        if (
+          v.cityEn &&
+          profile.cityEn.toLowerCase().includes(v.cityEn.toLowerCase())
+        ) {
+          return this.toSafeVisitDto(v, {
+            distanceKm: 1.5,
+            etaMinutes: 8,
+            maskName: true,
+          });
+        }
+
+        return null;
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    matched.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+    return matched;
+  }
+
+  /**
+   * Atomic first-accept-wins claim of an OPEN nearby request within 3 km.
+   * Prevents double-booking via conditional `updateMany WHERE status = OPEN AND companionId IS NULL`.
+   */
+  async acceptNearbyRequest(userId: string, visitId: string) {
+    const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
+
+    if (profile.verificationStatus !== CompanionVerificationStatus.VERIFIED) {
+      throw new AppError(
+        'Your companion profile must be verified by MediVault before accepting nearby requests.',
+        403
+      );
+    }
+
+    if (!profile.isOnline) {
+      throw new AppError('Switch to Online duty mode before accepting nearby requests.', 400);
+    }
+
+    const candidate = await this.db.companionVisitRequest.findUnique({
+      where: { id: visitId },
+    });
+
+    if (!candidate) {
+      throw new AppError('Nearby request not found.', 404);
+    }
+
+    const isBlocked = await this.db.patientBlockedCompanion.findFirst({
+      where: { patientId: candidate.patientId, companionId: profile.id },
+    });
+    if (isBlocked) {
+      throw new AppError('You cannot accept this request.', 403);
+    }
+
+    if (
+      typeof profile.baseLat === 'number' &&
+      typeof profile.baseLng === 'number' &&
+      typeof candidate.pickupLat === 'number' &&
+      typeof candidate.pickupLng === 'number'
+    ) {
+      const distanceKm = haversineDistanceKm(
+        profile.baseLat,
+        profile.baseLng,
+        candidate.pickupLat,
+        candidate.pickupLng
+      );
+      const allowedKm = Math.max(profile.serviceRadiusKm, candidate.searchRadiusKm || 3.0);
+      if (distanceKm > allowedKm) {
+        throw new AppError(
+          `This request is ${distanceKm} km away, outside your ${allowedKm} km service radius.`,
+          400
+        );
+      }
+    }
+
+    const acceptedVisit = await this.db.$transaction(async (tx) => {
+      const claimed = await tx.companionVisitRequest.updateMany({
+        where: {
+          id: visitId,
+          status: CompanionVisitStatus.OPEN,
+          companionId: null,
+        },
+        data: {
+          companionId: profile.id,
+          status: CompanionVisitStatus.UPCOMING,
+          acceptedAt: new Date(),
+        },
+      });
+
+      if (claimed.count === 0) {
+        throw new AppError(
+          'This nearby request was already accepted by another verified companion.',
+          409
+        );
+      }
+
+      return tx.companionVisitRequest.findUniqueOrThrow({
+        where: { id: visitId },
+        include: { patient: { select: { fullName: true } } },
+      });
+    });
+
+    const distanceKm =
+      typeof profile.baseLat === 'number' &&
+      typeof profile.baseLng === 'number' &&
+      typeof acceptedVisit.pickupLat === 'number' &&
+      typeof acceptedVisit.pickupLng === 'number'
+        ? haversineDistanceKm(
+            profile.baseLat,
+            profile.baseLng,
+            acceptedVisit.pickupLat,
+            acceptedVisit.pickupLng
+          )
+        : null;
+
+    return this.toSafeVisitDto(acceptedVisit, {
+      distanceKm,
+      etaMinutes: distanceKm !== null ? estimateNepalTravelMinutes(distanceKm) : null,
+    });
+  }
+
   async listAssignedVisits(userId: string) {
     const profile = await this.requireCompanionProfile(userId);
 
@@ -354,15 +616,24 @@ export class CompanionPortalService {
       orderBy: [{ createdAt: 'desc' }],
     });
 
-    return visits.map((v) => this.toSafeVisitDto(v));
+    return visits.map((v) => {
+      const distanceKm =
+        typeof profile.baseLat === 'number' &&
+        typeof profile.baseLng === 'number' &&
+        typeof v.pickupLat === 'number' &&
+        typeof v.pickupLng === 'number'
+          ? haversineDistanceKm(profile.baseLat, profile.baseLng, v.pickupLat, v.pickupLng)
+          : null;
+      return this.toSafeVisitDto(v, {
+        distanceKm,
+        etaMinutes: distanceKm !== null ? estimateNepalTravelMinutes(distanceKm) : null,
+      });
+    });
   }
 
-  /**
-   * Verify the 4-digit Gate Handshake Code provided by the patient at the hospital entrance.
-   * Transitions SCHEDULED -> MET_AT_GATE with constant-time code comparison.
-   */
   async verifyGateHandshake(userId: string, visitId: string, submittedGateCode: string) {
     const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
 
     if (profile.verificationStatus !== CompanionVerificationStatus.VERIFIED) {
       throw new AppError(
@@ -407,12 +678,9 @@ export class CompanionPortalService {
     return this.toSafeVisitDto(updated);
   }
 
-  /**
-   * Advance visit progress strictly forward after Gate Handshake verification:
-   * MET_AT_GATE -> AT_OPD_LAB -> RETURNED_SAFELY (marks COMPLETED & increments completedVisits).
-   */
   async advanceVisitStage(userId: string, visitId: string, input: AdvanceStageInput) {
     const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
 
     if (profile.verificationStatus !== CompanionVerificationStatus.VERIFIED) {
       throw new AppError('Verified companion status is required to update visit stages.', 403);
@@ -452,7 +720,6 @@ export class CompanionPortalService {
       return this.toSafeVisitDto(updated);
     }
 
-    // Transition: AT_OPD_LAB -> RETURNED_SAFELY + COMPLETED
     if (visit.stage !== CompanionVisitStage.AT_OPD_LAB) {
       throw new AppError(
         'Visit must be marked At OPD / Lab before confirming safe return.',

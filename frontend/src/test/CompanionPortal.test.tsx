@@ -166,13 +166,22 @@ describe('MediVault AI — Hospital Companion Portal (Role.COMPANION) Suite', ()
           <CompanionDashboardPage
             initialProfileOverride={{
               id: 'comp-pending-1',
+              badgeCode: 'MV-COMP-101',
               nameEn: 'Kiran Thapa',
               nameNe: 'किरण थापा',
+              gender: 'male',
               initials: 'KT',
               avatarBg: '#E6F2EB',
               avatarText: '#075D30',
               cityEn: 'Lalitpur',
               cityNe: 'ललितपुर',
+              baseLat: 27.6644,
+              baseLng: 85.3188,
+              serviceRadiusKm: 3,
+              isOnline: false,
+              fixedFeeNpr: 450,
+              verificationTagEn: 'Pending MediVault Citizenship & OPCR Review',
+              verificationTagNe: 'जाँच बाँकी',
               hospitalAreas: ['patan'],
               familiarHospitalsEn: ['Patan Hospital'],
               familiarHospitalsNe: ['पाटन अस्पताल'],
@@ -183,6 +192,7 @@ describe('MediVault AI — Hospital Companion Portal (Role.COMPANION) Suite', ()
               verificationStatus: 'PENDING',
               nationalIdVerified: false,
               backgroundCheckedAt: null,
+              suspensionReason: null,
               availabilityEn: 'Available weekdays',
               availabilityNe: 'हप्ताको दिनमा उपलब्ध',
               bioEn: 'Helping elderly visitors at Patan Hospital.',
@@ -210,20 +220,92 @@ describe('MediVault AI — Hospital Companion Portal (Role.COMPANION) Suite', ()
 
     // Switch to Profile tab
     fireEvent.click(screen.getAllByRole('button', { name: /Availability & Profile|Profile/i })[0]);
-    expect(screen.getByText(/Availability & Hospital Coverage/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Coverage & Availability/i })
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Available today & tomorrow/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Save Profile Changes/i }));
-    expect(screen.getByRole('status')).toHaveTextContent(/Availability and coverage profile updated/i);
+    fireEvent.click(screen.getByRole('button', { name: /^5 km$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Coverage & Profile/i }));
+    expect(screen.getByRole('status')).toHaveTextContent(/Coverage area, radius, and profile saved/i);
 
     // Switch to Nepali
     fireEvent.click(screen.getByRole('button', { name: /^ने$/i }));
     expect(
-      screen.getByRole('heading', { level: 2, name: /उपलब्धता र अस्पताल क्षेत्र/i })
+      screen.getByRole('heading', { level: 1, name: /सेवा क्षेत्र र उपलब्धता/i })
     ).toBeInTheDocument();
   });
 
-  it('7. enforces mandatory non-medical boundary pledge on /companion/apply', () => {
+  it('7. allows verified Biratnagar companion to accept a nearby 3 km request and toggle Online/Offline', () => {
+    render(
+      <AuthContext.Provider value={buildAuthContext(companionUser)}>
+        <MemoryRouter initialEntries={['/companion/dashboard']}>
+          <CompanionDashboardPage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    expect(screen.getByText(/Nearby Requests \(Within 3 km\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Hari K\./i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Accept Request/i }));
+    expect(screen.getByRole('status')).toHaveTextContent(/Accepted request at Koshi Hospital/i);
+
+    const onlineToggle = screen.getByRole('switch');
+    fireEvent.click(onlineToggle);
+    expect(screen.getByText(/You are currently Offline/i)).toBeInTheDocument();
+  });
+
+  it('8. displays Suspended Account lockout screen when verificationStatus is SUSPENDED', () => {
+    render(
+      <AuthContext.Provider value={buildAuthContext(companionUser)}>
+        <MemoryRouter initialEntries={['/companion/dashboard']}>
+          <CompanionDashboardPage
+            initialProfileOverride={{
+              id: 'comp-susp-1',
+              badgeCode: 'MV-COMP-099',
+              nameEn: 'Test Companion',
+              nameNe: 'Test Companion',
+              gender: 'male',
+              initials: 'TC',
+              avatarBg: '#E6F2EB',
+              avatarText: '#075D30',
+              cityEn: 'Biratnagar',
+              cityNe: 'विराटनगर',
+              baseLat: 26.4565,
+              baseLng: 87.2745,
+              serviceRadiusKm: 3,
+              isOnline: false,
+              fixedFeeNpr: 450,
+              verificationTagEn: 'Suspended',
+              verificationTagNe: 'निलम्बित',
+              hospitalAreas: ['biratnagar'],
+              familiarHospitalsEn: ['Koshi Hospital'],
+              familiarHospitalsNe: ['कोशी अस्पताल'],
+              languagesEn: ['Nepali'],
+              languagesNe: ['नेपाली'],
+              supportSkills: ['opd-registration'],
+              completedVisits: 3,
+              verificationStatus: 'SUSPENDED',
+              nationalIdVerified: true,
+              backgroundCheckedAt: null,
+              suspensionReason: 'Auto-suspended due to THEFT_OR_MISSING_VALUABLES safety report.',
+              availabilityEn: 'Suspended',
+              availabilityNe: 'निलम्बित',
+              bioEn: 'Bio',
+              bioNe: 'Bio',
+              credentialsEn: [],
+              credentialsNe: [],
+            }}
+          />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    expect(screen.getByText(/Account Suspended — Under Safety Review/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Accept Request/i })).not.toBeInTheDocument();
+  });
+
+  it('9. enforces mandatory non-medical boundary pledge on /companion/apply', () => {
     render(
       <AuthContext.Provider value={buildAuthContext(null)}>
         <MemoryRouter initialEntries={['/companion/apply']}>

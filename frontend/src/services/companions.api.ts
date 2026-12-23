@@ -1,8 +1,13 @@
 // frontend/src/services/companions.api.ts
-// MediVault AI — Hospital Companions (Non-Medical Support) API Client
+// MediVault AI — Hospital Companions (3 km Hyperlocal Dispatch & Safety SOS) API Client
 
 import { getCachedCsrfToken, fetchCsrfToken } from './auth.api';
-import { HospitalCompanion, CompanionVisit } from '../types/companions';
+import {
+  HospitalCompanion,
+  CompanionVisit,
+  CompanionIncidentCategory,
+  SafetyIncidentResult,
+} from '../types/companions';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
@@ -15,7 +20,13 @@ async function getCsrfHeader(): Promise<Record<string, string>> {
 }
 
 export interface CreateCompanionVisitPayload {
-  companionId: string;
+  dispatchMode?: 'DIRECT' | 'NEARBY_RADIUS';
+  companionId?: string;
+  cityEn?: string;
+  cityNe?: string;
+  pickupLat?: number;
+  pickupLng?: number;
+  searchRadiusKm?: number;
   hospitalEn: string;
   hospitalNe: string;
   visitDate: string;
@@ -28,8 +39,22 @@ export interface CreateCompanionVisitPayload {
 }
 
 export const companionsApi = {
-  async listCompanions(): Promise<{ success: boolean; companions: HospitalCompanion[] }> {
-    const res = await fetch(`${API_BASE}/v1/companions`, {
+  async listCompanions(params?: {
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
+    gender?: string;
+    city?: string;
+  }): Promise<{ success: boolean; companions: HospitalCompanion[] }> {
+    const qs = new URLSearchParams();
+    if (params?.lat !== undefined) qs.set('lat', String(params.lat));
+    if (params?.lng !== undefined) qs.set('lng', String(params.lng));
+    if (params?.radiusKm !== undefined) qs.set('radiusKm', String(params.radiusKm));
+    if (params?.gender && params.gender !== 'all') qs.set('gender', params.gender);
+    if (params?.city && params.city !== 'all') qs.set('city', params.city);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+
+    const res = await fetch(`${API_BASE}/v1/companions${query}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       credentials: 'include',
@@ -77,7 +102,7 @@ export const companionsApi = {
 
   async updateVisit(
     visitId: string,
-    payload: { shareStatusWithFamily?: boolean; action?: 'cancel' }
+    payload: { shareStatusWithFamily?: boolean; action?: 'cancel' | 'confirm-safe' }
   ): Promise<{ success: boolean; visit: CompanionVisit }> {
     const csrfHeaders = await getCsrfHeader();
     const res = await fetch(`${API_BASE}/v1/companions/visits/${encodeURIComponent(visitId)}`, {
@@ -95,5 +120,59 @@ export const companionsApi = {
       throw new Error(data.message || `Failed to update visit (${res.status})`);
     }
     return { success: true, visit: data.visit as CompanionVisit };
+  },
+
+  async triggerSos(
+    visitId: string,
+    payload: { category?: CompanionIncidentCategory; description?: string }
+  ): Promise<{ success: boolean; report: SafetyIncidentResult }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(
+      `${API_BASE}/v1/companions/visits/${encodeURIComponent(visitId)}/sos`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...csrfHeaders,
+        },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to trigger SOS (${res.status})`);
+    }
+    return { success: true, report: data.report as SafetyIncidentResult };
+  },
+
+  async reportIncident(
+    visitId: string,
+    payload: {
+      category: CompanionIncidentCategory;
+      description: string;
+      blockCompanion?: boolean;
+    }
+  ): Promise<{ success: boolean; report: SafetyIncidentResult }> {
+    const csrfHeaders = await getCsrfHeader();
+    const res = await fetch(
+      `${API_BASE}/v1/companions/visits/${encodeURIComponent(visitId)}/report`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...csrfHeaders,
+        },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Failed to report safety issue (${res.status})`);
+    }
+    return { success: true, report: data.report as SafetyIncidentResult };
   },
 };

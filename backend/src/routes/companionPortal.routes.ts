@@ -1,6 +1,6 @@
 // backend/src/routes/companionPortal.routes.ts
 // MediVault AI — Hospital Companion Portal Routes (Role.COMPANION)
-// Zero-PHI isolation: companion accounts can only manage their own non-medical visits and availability.
+// Supports 3 km hyperlocal nearby requests, atomic first-accept-wins, Online duty toggle & Zero-PHI isolation.
 
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
@@ -16,11 +16,15 @@ const companionApplySchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(160),
   password: z.string().min(8).max(128),
+  gender: z.enum(['female', 'male', 'other']).optional(),
   cityEn: z.string().trim().min(2).max(100),
   cityNe: z.string().trim().max(100).optional(),
-  hospitalAreas: z.array(z.string().trim().min(1).max(60)).min(1).max(6),
-  familiarHospitalsEn: z.array(z.string().trim().min(2).max(120)).min(1).max(6),
-  familiarHospitalsNe: z.array(z.string().trim().min(2).max(120)).max(6).optional(),
+  baseLat: z.number().min(-90).max(90).optional(),
+  baseLng: z.number().min(-180).max(180).optional(),
+  serviceRadiusKm: z.number().min(1).max(20).optional(),
+  hospitalAreas: z.array(z.string().trim().min(1).max(60)).min(1).max(8),
+  familiarHospitalsEn: z.array(z.string().trim().min(2).max(120)).min(1).max(8),
+  familiarHospitalsNe: z.array(z.string().trim().min(2).max(120)).max(8).optional(),
   languagesEn: z.array(z.string().trim().min(2).max(40)).min(1).max(6),
   languagesNe: z.array(z.string().trim().min(2).max(40)).max(6).optional(),
   supportSkills: z.array(z.string().trim().min(2).max(60)).min(1).max(8),
@@ -32,11 +36,17 @@ const companionApplySchema = z.object({
 });
 
 const updateProfileSchema = z.object({
+  isOnline: z.boolean().optional(),
+  cityEn: z.string().trim().min(2).max(100).optional(),
+  cityNe: z.string().trim().min(2).max(100).optional(),
+  baseLat: z.number().min(-90).max(90).optional(),
+  baseLng: z.number().min(-180).max(180).optional(),
+  serviceRadiusKm: z.number().min(1).max(20).optional(),
   availabilityEn: z.string().trim().min(2).max(100).optional(),
   availabilityNe: z.string().trim().min(2).max(100).optional(),
-  hospitalAreas: z.array(z.string().trim().min(1).max(60)).min(1).max(6).optional(),
-  familiarHospitalsEn: z.array(z.string().trim().min(2).max(120)).min(1).max(6).optional(),
-  familiarHospitalsNe: z.array(z.string().trim().min(2).max(120)).min(1).max(6).optional(),
+  hospitalAreas: z.array(z.string().trim().min(1).max(60)).min(1).max(8).optional(),
+  familiarHospitalsEn: z.array(z.string().trim().min(2).max(120)).min(1).max(8).optional(),
+  familiarHospitalsNe: z.array(z.string().trim().min(2).max(120)).min(1).max(8).optional(),
   languagesEn: z.array(z.string().trim().min(2).max(40)).min(1).max(6).optional(),
   languagesNe: z.array(z.string().trim().min(2).max(40)).min(1).max(6).optional(),
   supportSkills: z.array(z.string().trim().min(2).max(60)).min(1).max(8).optional(),
@@ -60,7 +70,6 @@ const advanceStageSchema = z.object({
 const router = Router();
 router.use(requestTimeout());
 
-// Public self-service Hospital Companion onboarding application (creates PENDING companion)
 router.post(
   '/apply',
   registrationRateLimiter,
@@ -79,7 +88,6 @@ router.post(
   }
 );
 
-// All routes below require an authenticated Role.COMPANION session
 router.use(authenticate);
 router.use(requireRole(Role.COMPANION));
 
@@ -106,6 +114,57 @@ router.patch(
       const parsed = updateProfileSchema.parse(req.body || {});
       const profile = await companionPortalService.updateMyProfile(req.user.id, parsed);
       res.status(200).json({ success: true, profile });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Nearby OPEN requests within companion's 3 km Haversine radius
+router.get('/nearby-requests', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    if (!req.user) {
+      return next(new AppError('Authentication required.', 401));
+    }
+    const lat =
+      typeof req.query.lat === 'string' && !Number.isNaN(Number(req.query.lat))
+        ? Number(req.query.lat)
+        : undefined;
+    const lng =
+      typeof req.query.lng === 'string' && !Number.isNaN(Number(req.query.lng))
+        ? Number(req.query.lng)
+        : undefined;
+    const radiusKm =
+      typeof req.query.radiusKm === 'string' && !Number.isNaN(Number(req.query.radiusKm))
+        ? Number(req.query.radiusKm)
+        : undefined;
+
+    const requests = await companionPortalService.listNearbyOpenRequests(req.user.id, {
+      lat,
+      lng,
+      radiusKm,
+    });
+    res.status(200).json({ success: true, requests });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Atomic first-accept-wins for an OPEN nearby request
+router.post(
+  '/visits/:id/accept',
+  csrfProtection,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        return next(new AppError('Authentication required.', 401));
+      }
+      const visitId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      if (!visitId) {
+        return next(new AppError('Visit ID is required.', 400));
+      }
+      const visit = await companionPortalService.acceptNearbyRequest(req.user.id, visitId);
+      res.status(200).json({ success: true, visit });
     } catch (err) {
       next(err);
     }
