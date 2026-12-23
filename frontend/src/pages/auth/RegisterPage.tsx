@@ -43,7 +43,11 @@ export const RegisterPage: React.FC = () => {
 
   if (!isAuthLoading && isAuthenticated && user?.emailVerified && step === 1) {
     const defaultRedirect =
-      user.role === 'FAMILY_MEMBER' ? '/family/shared-with-me' : '/patient/dashboard';
+      user.role === 'FAMILY_MEMBER'
+        ? '/family/shared-with-me'
+        : user.role === 'COMPANION'
+          ? '/companion/dashboard'
+          : '/patient/dashboard';
     return <Navigate to={defaultRedirect} replace />;
   }
 
@@ -250,7 +254,7 @@ export const RegisterPage: React.FC = () => {
                 Patient Support Assistant Registration
               </p>
               <span className="text-[11px] font-medium text-[#075D30] bg-[#E8F4EC] px-2 py-0.5 rounded-md shrink-0">
-                Upcoming
+                Open Now
               </span>
             </div>
             <p className="text-[13px] text-[#53616A] leading-relaxed">
@@ -273,11 +277,17 @@ export const RegisterPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="pt-1">
+          <div className="pt-1 space-y-2">
+            <Link
+              to="/companion/apply"
+              className="w-full h-11 px-5 rounded-[11px] bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-sm shadow-[0_1px_2px_rgba(6,40,22,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#075D30]"
+            >
+              Apply as Hospital Companion
+            </Link>
             <button
               type="button"
               onClick={() => setAccountType('patient')}
-              className="w-full h-11 px-5 rounded-[11px] bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-sm shadow-[0_1px_2px_rgba(6,40,22,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#075D30]"
+              className="w-full h-10 px-4 rounded-[11px] bg-white border border-[#D4DDD7] hover:bg-[#F5F7F4] text-[#1C2427] font-medium text-xs transition-all"
             >
               Create Personal / Patient Account Instead
             </button>

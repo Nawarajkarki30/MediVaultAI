@@ -39,7 +39,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    const fallback = user.role === 'FAMILY_MEMBER' ? '/family/shared-with-me' : '/patient/dashboard';
+    const fallback =
+      user.role === 'FAMILY_MEMBER'
+        ? '/family/shared-with-me'
+        : user.role === 'COMPANION'
+          ? '/companion/dashboard'
+          : '/patient/dashboard';
     return <Navigate to={fallback} replace />;
   }
 

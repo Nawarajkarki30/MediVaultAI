@@ -23,11 +23,11 @@ model SystemHealth {
 }
 
 /// Extensible system role enum.
-/// Public registration is strictly restricted to PATIENT.
+/// Public registration is strictly restricted to PATIENT (or COMPANION via /api/v1/companion/apply).
 enum Role {
   PATIENT
   FAMILY_MEMBER
-  CAREGIVER
+  COMPANION
   ADMIN
 }
 
@@ -524,7 +524,7 @@ enum CompanionVisitStatus {
 }
 
 /// Verified non-medical Hospital Companion (Patient Support Assistant) profile.
-/// Optionally linked to a CAREGIVER User account for the Companion Portal (Option 2).
+/// Optionally linked to a COMPANION User account for the Companion Portal.
 model CompanionProfile {
   id                  String                      @id @default(uuid())
   userId              String?                     @unique
@@ -580,6 +580,8 @@ model CompanionVisitRequest {
   shareStatusWithFamily Boolean              @default(true)
   status                CompanionVisitStatus @default(UPCOMING)
   nonMedicalConsentAt   DateTime             @default(now())
+  verifiedAt            DateTime?
+  completedAt           DateTime?
   cancelledAt           DateTime?
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt

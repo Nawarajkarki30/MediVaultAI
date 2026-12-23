@@ -16,6 +16,8 @@ import { PatientFamilySharingPage } from './pages/patient/PatientFamilySharingPa
 import { PatientFamilyInvitePage } from './pages/patient/PatientFamilyInvitePage';
 import { PatientSettingsPage } from './pages/patient/PatientSettingsPage';
 import { PatientCompanionsPage } from './pages/patient/PatientCompanionsPage';
+import { CompanionDashboardPage } from './pages/companion/CompanionDashboardPage';
+import { CompanionApplyPage } from './pages/companion/CompanionApplyPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -200,6 +202,21 @@ export const App: React.FC = () => {
                 <PatientSettingsPage />
               </ProtectedRoute>
             }
+          />
+
+          {/* Hospital Companion Portal (Role.COMPANION — Zero-PHI Isolation) */}
+          <Route path="/companion/apply" element={<CompanionApplyPage />} />
+          <Route
+            path="/companion/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['COMPANION']}>
+                <CompanionDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/demo/companion"
+            element={<CompanionDashboardPage isDemo={true} />}
           />
 
           {/* 404 Fallback */}

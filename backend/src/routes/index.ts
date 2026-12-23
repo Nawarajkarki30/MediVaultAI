@@ -5,6 +5,7 @@ import vaultRouter from './vault.routes';
 import familySharingRouter from './familySharing.routes';
 import patientProfileRouter from './patientProfile.routes';
 import companionsRouter from './companions.routes';
+import companionPortalRouter from './companionPortal.routes';
 
 const router = Router();
 
@@ -27,8 +28,12 @@ router.use('/v1/patient/sharing', familySharingRouter);
 router.use('/patient/profile', patientProfileRouter);
 router.use('/v1/patient/profile', patientProfileRouter);
 
-// Hospital Companions routes (Option 1 — Milestone B3)
+// Hospital Companions directory & patient bookings
 router.use('/companions', companionsRouter);
 router.use('/v1/companions', companionsRouter);
+
+// Hospital Companion Portal routes (Role.COMPANION)
+router.use('/companion', companionPortalRouter);
+router.use('/v1/companion', companionPortalRouter);
 
 export const apiRouter = router;

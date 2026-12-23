@@ -1,0 +1,376 @@
+// frontend/src/pages/companion/CompanionApplyPage.tsx
+// MediVault AI — Self-Service Non-Medical Hospital Companion Application (/companion/apply)
+
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, AlertCircle, Loader2, ShieldCheck, ArrowRight } from 'lucide-react';
+import { AuthLayout } from '../../components/auth/AuthLayout';
+import { HOSPITAL_AREAS, SUPPORT_NEED_LABELS } from '../../data/demoCompanions';
+import { SupportNeedId } from '../../types/companions';
+import { companionPortalApi } from '../../services/companionPortal.api';
+
+const LANGUAGE_CHOICES = ['Nepali', 'English', 'Newari', 'Maithili', 'Gurung', 'Tamang'];
+const SKILL_IDS = Object.keys(SUPPORT_NEED_LABELS) as SupportNeedId[];
+
+export const CompanionApplyPage: React.FC = () => {
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [city, setCity] = useState('Kathmandu');
+  const [selectedAreas, setSelectedAreas] = useState<string[]>(['tuth']);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['Nepali', 'English']);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([
+    'opd-registration',
+    'elder-wait-support',
+  ]);
+  const [bio, setBio] = useState('');
+  const [nonMedicalPledge, setNonMedicalPledge] = useState(false);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submittedProfileName, setSubmittedProfileName] = useState<string | null>(null);
+
+  const toggleItem = (
+    item: string,
+    list: string[],
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setter(list.includes(item) ? list.filter((i) => i !== item) : [...list, item]);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (fullName.trim().length < 2) {
+      setErrorMessage('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMessage('Please provide a valid email address.');
+      return;
+    }
+    if (password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters long.');
+      return;
+    }
+    if (selectedAreas.length === 0) {
+      setErrorMessage('Select at least one familiar hospital area.');
+      return;
+    }
+    if (selectedLanguages.length === 0) {
+      setErrorMessage('Select at least one spoken language.');
+      return;
+    }
+    if (bio.trim().length < 15) {
+      setErrorMessage('Please write a brief introduction (at least 15 characters).');
+      return;
+    }
+    if (!nonMedicalPledge) {
+      setErrorMessage(
+        'You must agree to the non-medical hospital accompaniment boundary before applying.'
+      );
+      return;
+    }
+
+    const familiarHospitalsEn = HOSPITAL_AREAS.filter((a) => selectedAreas.includes(a.id)).map(
+      (a) => a.fullNameEn
+    );
+    const familiarHospitalsNe = HOSPITAL_AREAS.filter((a) => selectedAreas.includes(a.id)).map(
+      (a) => a.fullNameNe
+    );
+
+    setIsSubmitting(true);
+    try {
+      await companionPortalApi.apply({
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        cityEn: city.trim() || 'Kathmandu',
+        hospitalAreas: selectedAreas,
+        familiarHospitalsEn,
+        familiarHospitalsNe,
+        languagesEn: selectedLanguages,
+        supportSkills: selectedSkills.length > 0 ? selectedSkills : ['opd-registration'],
+        availabilityEn: 'Available weekdays',
+        availabilityNe: 'हप्ताको दिनमा उपलब्ध',
+        bioEn: bio.trim(),
+        acknowledgedNonMedicalPledge: true,
+      });
+      setSubmittedProfileName(fullName.trim());
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit your application right now. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const inputClasses =
+    'w-full px-3.5 h-10 rounded-[11px] border border-[#D4DDD7] bg-[#FCFDFC] focus:bg-white text-[#1E2629] text-sm placeholder:text-[#8E9CA3] focus:outline-none focus:border-[#076839] focus:ring-2 focus:ring-[#076839]/15 transition-all';
+
+  return (
+    <AuthLayout
+      footer={
+        <>
+          Already registered as a companion?{' '}
+          <Link to="/auth/login" className="font-semibold text-[#075D30] hover:underline">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      {submittedProfileName ? (
+        <div className="space-y-4 text-left">
+          <div className="w-11 h-11 rounded-2xl bg-[#EBF4EE] text-[#075D30] flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-[21px] font-bold text-[#1C2427] tracking-tight">
+              Application received
+            </h1>
+            <p className="text-[13px] text-[#5C6A71] leading-relaxed">
+              Thank you, <strong className="text-[#1C2427]">{submittedProfileName}</strong>. Your
+              Hospital Companion profile is now{' '}
+              <strong className="text-[#075D30]">Pending Verification</strong> while our team
+              completes citizenship ID and background safety checks.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] text-xs text-[#526066] space-y-1">
+            <p className="font-semibold text-[#1E2629]">What happens next?</p>
+            <p>
+              You can sign in now to view your verification status and keep your hospital coverage
+              ready. Live patient bookings unlock automatically once approved.
+            </p>
+          </div>
+          <Link
+            to="/auth/login"
+            className="w-full h-11 px-5 rounded-[11px] bg-[#075D30] hover:bg-[#054A26] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <span>Sign in to Companion Portal</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-4 text-left">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#075D30] bg-[#EBF4EE] px-2.5 py-0.5 rounded-md mb-2">
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              Non-Medical Patient Support
+            </span>
+            <h1 className="text-[21px] sm:text-[22px] font-bold text-[#1C2427] tracking-tight">
+              Apply as a Hospital Companion
+            </h1>
+            <p className="text-[13px] text-[#5C6A71] mt-1">
+              Help elderly and unaccompanied visitors navigate hospital counters, queues, and safe
+              return.
+            </p>
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+            <div className="space-y-1">
+              <label htmlFor="comp-name" className="block text-xs font-medium text-[#2A3438]">
+                Full name
+              </label>
+              <input
+                id="comp-name"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. Kiran Thapa"
+                className={inputClasses}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label htmlFor="comp-email" className="block text-xs font-medium text-[#2A3438]">
+                  Email address
+                </label>
+                <input
+                  id="comp-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className={inputClasses}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="comp-city" className="block text-xs font-medium text-[#2A3438]">
+                  City / Area
+                </label>
+                <input
+                  id="comp-city"
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="e.g. Lalitpur"
+                  className={inputClasses}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="comp-password" className="block text-xs font-medium text-[#2A3438]">
+                Password (min 8 characters)
+              </label>
+              <input
+                id="comp-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Create a secure password"
+                className={inputClasses}
+              />
+            </div>
+
+            {/* Hospital Areas */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-[#2A3438]">
+                Familiar hospital areas
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {HOSPITAL_AREAS.filter((a) => a.id !== 'all').map((area) => {
+                  const active = selectedAreas.includes(area.id);
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      onClick={() => toggleItem(area.id, selectedAreas, setSelectedAreas)}
+                      className={`px-2.5 py-1 rounded-lg border text-[11.5px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#075D30] border-[#075D30] text-white'
+                          : 'bg-white border-[#D8E0DA] text-[#3C4B52] hover:bg-[#F4F7F4]'
+                      }`}
+                    >
+                      {area.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Spoken Languages */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-[#2A3438]">Spoken languages</span>
+              <div className="flex flex-wrap gap-1.5">
+                {LANGUAGE_CHOICES.map((lang) => {
+                  const active = selectedLanguages.includes(lang);
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => toggleItem(lang, selectedLanguages, setSelectedLanguages)}
+                      className={`px-2.5 py-1 rounded-lg border text-[11.5px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#EBF4EE] border-[#075D30] text-[#075D30] font-semibold'
+                          : 'bg-white border-[#D8E0DA] text-[#3C4B52] hover:bg-[#F4F7F4]'
+                      }`}
+                    >
+                      {lang}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Support Skills */}
+            <div className="space-y-1.5">
+              <span className="block text-xs font-medium text-[#2A3438]">
+                Non-medical support offered
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {SKILL_IDS.map((skillId) => {
+                  const active = selectedSkills.includes(skillId);
+                  return (
+                    <button
+                      key={skillId}
+                      type="button"
+                      onClick={() => toggleItem(skillId, selectedSkills, setSelectedSkills)}
+                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#EBF4EE] border-[#075D30] text-[#075D30] font-semibold'
+                          : 'bg-white border-[#D8E0DA] text-[#526066]'
+                      }`}
+                    >
+                      {SUPPORT_NEED_LABELS[skillId].en}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Short Bio */}
+            <div className="space-y-1">
+              <label htmlFor="comp-bio" className="block text-xs font-medium text-[#2A3438]">
+                Brief introduction
+              </label>
+              <textarea
+                id="comp-bio"
+                rows={2}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Share your familiarity with hospital counters, wheelchair support, or elder assistance..."
+                className="w-full p-3 rounded-[11px] border border-[#D4DDD7] bg-[#FCFDFC] focus:bg-white text-[#1E2629] text-xs placeholder:text-[#8E9CA3] focus:outline-none focus:border-[#076839] focus:ring-2 focus:ring-[#076839]/15"
+              />
+            </div>
+
+            {/* Mandatory Non-Medical Boundary Pledge */}
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={nonMedicalPledge}
+                onChange={(e) => setNonMedicalPledge(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-[#B8C7BE] text-[#075D30] focus:ring-[#075D30]"
+              />
+              <span className="text-[11.5px] text-[#354349] leading-relaxed">
+                I understand Hospital Companions provide{' '}
+                <strong className="font-semibold text-[#1E2629]">
+                  non-medical logistical assistance only
+                </strong>{' '}
+                (zero clinical advice, zero medication administration, and zero access to patient
+                medical vaults).
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-11 px-5 rounded-[11px] bg-[#075D30] hover:bg-[#054A26] disabled:opacity-60 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors shadow-sm"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Submitting application...</span>
+                </>
+              ) : (
+                <span>Submit Companion Application</span>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+    </AuthLayout>
+  );
+};
+
+export default CompanionApplyPage;

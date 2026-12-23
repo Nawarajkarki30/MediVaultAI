@@ -1,4 +1,4 @@
-export type UserRole = 'PATIENT' | 'FAMILY_MEMBER' | 'CAREGIVER' | 'ADMIN';
+export type UserRole = 'PATIENT' | 'FAMILY_MEMBER' | 'COMPANION' | 'ADMIN';
 
 export interface SafeUser {
   id: string;
