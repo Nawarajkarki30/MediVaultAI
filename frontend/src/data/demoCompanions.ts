@@ -372,6 +372,16 @@ export const DEMO_COMPANIONS: HospitalCompanion[] = [
   },
 ];
 
+const formatTomorrowVisitDates = () => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const en = `Tomorrow, ${tomorrow.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  const ne = `भोलि, ${tomorrow.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  return { en, ne };
+};
+
+const TOMORROW_DATES = formatTomorrowVisitDates();
+
 export const INITIAL_COMPANION_VISITS: CompanionVisit[] = [
   {
     id: 'visit-demo-01',
@@ -383,8 +393,8 @@ export const INITIAL_COMPANION_VISITS: CompanionVisit[] = [
     fixedFeeNpr: 500,
     hospitalEn: 'TUTH Teaching Hospital, Maharajgunj',
     hospitalNe: 'त्रि.वि. शिक्षण अस्पताल, महाराजगञ्ज',
-    dateDisplayEn: 'Tomorrow, Oct 31',
-    dateDisplayNe: 'भोलि, कार्तिक १५',
+    dateDisplayEn: TOMORROW_DATES.en,
+    dateDisplayNe: TOMORROW_DATES.ne,
     timeSlotEn: 'Morning · 8:00 AM – 11:30 AM',
     timeSlotNe: 'बिहान · ८:०० – ११:३० बजे',
     meetingPoint: 'Main OPD Gate (near registration desk)',

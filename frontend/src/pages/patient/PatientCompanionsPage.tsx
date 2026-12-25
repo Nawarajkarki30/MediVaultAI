@@ -3,7 +3,7 @@
 // Calm 2027 editorial workspace: Nepal hospital directory, verified credentials sheet,
 // 4-digit Secure Handshake gate code, live visit progress, and zero-PHI isolation.
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
   MapPin,
@@ -18,6 +18,8 @@ import {
   Radio,
   ShieldAlert,
   Flag,
+  WifiOff,
+  RotateCcw,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
@@ -64,14 +66,25 @@ export const PatientCompanionsPage: React.FC = () => {
     }
   }, [dashboard]);
 
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
   const [activeTab, setActiveTab] = useState<CompanionTab>('find');
   const [selectedHospitalArea, setSelectedHospitalArea] = useState<HospitalAreaId>('all');
   const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
   const [femaleOnly, setFemaleOnly] = useState<boolean>(false);
   const [radiusKm, setRadiusKm] = useState<number>(3);
-  const [companions, setCompanions] = useState<HospitalCompanion[]>(DEMO_COMPANIONS);
-  const [visits, setVisits] = useState<CompanionVisit[]>(INITIAL_COMPANION_VISITS);
+  const [companions, setCompanions] = useState<HospitalCompanion[]>(
+    isLiveSession ? [] : DEMO_COMPANIONS
+  );
+  const [visits, setVisits] = useState<CompanionVisit[]>(
+    isLiveSession ? [] : INITIAL_COMPANION_VISITS
+  );
   const [isLiveBacked, setIsLiveBacked] = useState<boolean>(false);
+  const [isLoadingLive, setIsLoadingLive] = useState<boolean>(isLiveSession);
+  const [connectionError, setConnectionError] = useState<boolean>(false);
 
   const [profileCompanion, setProfileCompanion] = useState<HospitalCompanion | null>(null);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState<boolean>(false);
@@ -81,32 +94,30 @@ export const PatientCompanionsPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Hydrate verified companions & patient visits from PostgreSQL when a live session is active
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.localStorage.getItem('medivault_live_session') !== 'true'
-    ) {
-      return;
-    }
+  const loadLiveCompanions = useCallback(() => {
+    if (!isLiveSession) return;
+    setIsLoadingLive(true);
+    setConnectionError(false);
 
-    let cancelled = false;
     Promise.all([companionsApi.listCompanions(), companionsApi.listVisits()])
       .then(([compRes, visitsRes]) => {
-        if (cancelled) return;
-        if (compRes.companions.length > 0) {
-          setCompanions(compRes.companions);
-        }
+        setCompanions(compRes.companions);
         setVisits(visitsRes.visits);
         setIsLiveBacked(true);
       })
       .catch(() => {
-        // Keep clean local preview fixtures if backend is offline
+        setCompanions([]);
+        setVisits([]);
+        setConnectionError(true);
+      })
+      .finally(() => {
+        setIsLoadingLive(false);
       });
+  }, [isLiveSession]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  useEffect(() => {
+    loadLiveCompanions();
+  }, [loadLiveCompanions]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -562,10 +573,48 @@ export const PatientCompanionsPage: React.FC = () => {
           </div>
         )}
 
+        {/* Honest Live Connection Error Banner */}
+        {isLiveSession && connectionError && (
+          <div
+            role="alert"
+            className="bg-white rounded-2xl border border-[#E8D6D6] p-6 text-center space-y-3"
+          >
+            <div className="w-10 h-10 mx-auto rounded-full bg-[#FDF3F3] text-[#A83232] flex items-center justify-center">
+              <WifiOff className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[#1E2629]">
+                {isEn
+                  ? "Couldn't load verified companions"
+                  : 'प्रमाणित सहयोगीहरू लोड गर्न सकिएन'}
+              </p>
+              <p className="text-xs text-[#64737A] max-w-sm mx-auto">
+                {isEn
+                  ? 'We could not connect to the MediVault server right now. Check your connection and try again.'
+                  : 'अहिले मेडिभल्ट सर्भरसँग जडान हुन सकेन। इन्टरनेट जाँच गरेर पुनः प्रयास गर्नुहोस्।'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={loadLiveCompanions}
+              className="inline-flex items-center gap-1.5 px-4 h-9 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isEn ? 'Try Again' : 'पुनः प्रयास गर्नुहोस्'}</span>
+            </button>
+          </div>
+        )}
+
+        {isLiveSession && isLoadingLive && !connectionError && (
+          <div className="bg-white rounded-2xl border border-[#E5E9E4] p-8 text-center text-xs text-[#64737A]">
+            {isEn ? 'Loading verified hospital companions…' : 'प्रमाणित अस्पताल सहयोगीहरू लोड हुँदैछन्…'}
+          </div>
+        )}
+
         {/* ================================================================= */}
         {/* TAB 1: FIND COMPANION DIRECTORY */}
         {/* ================================================================= */}
-        {activeTab === 'find' && (
+        {activeTab === 'find' && !(isLiveSession && (isLoadingLive || connectionError)) && (
           <div className="space-y-4" role="tabpanel">
             {/* Compact Upcoming Visit Quick-Jump Strip if a visit is already booked */}
             {activeVisits.length > 0 && (
@@ -821,7 +870,7 @@ export const PatientCompanionsPage: React.FC = () => {
         {/* ================================================================= */}
         {/* TAB 2: MY VISITS + SECURE HANDSHAKE GATE CODE HERO */}
         {/* ================================================================= */}
-        {activeTab === 'visits' && (
+        {activeTab === 'visits' && !(isLiveSession && (isLoadingLive || connectionError)) && (
           <div className="space-y-4" role="tabpanel">
             {activeVisits.length === 0 ? (
               <div className="p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]">

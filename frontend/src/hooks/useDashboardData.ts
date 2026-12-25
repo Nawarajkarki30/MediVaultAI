@@ -43,6 +43,7 @@ export interface UseDashboardDataReturn {
 
   // Live session & refresh
   isLiveSession: boolean;
+  connectionError: boolean;
   refreshDashboard: () => Promise<void>;
 
   // Modals & Active Selections
@@ -111,7 +112,10 @@ export const useDashboardData = (): UseDashboardDataReturn => {
         }
       : DEMO_STATS
   );
-  const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    isLiveSession ? [] : DEMO_NOTIFICATIONS
+  );
+  const [connectionError, setConnectionError] = useState<boolean>(false);
 
   const mapApiDocToDashboardReport = useCallback((doc: ApiDocument): DashboardReport => {
     const cat: ReportCategory =
@@ -155,11 +159,17 @@ export const useDashboardData = (): UseDashboardDataReturn => {
 
   const refreshDashboard = useCallback(async () => {
     if (!isLiveSession) return;
+    setConnectionError(false);
 
     const [docsResult, grantsResult] = await Promise.allSettled([
       vaultApi.listDocuments(),
       familySharingApi.getPatientGrants(),
     ]);
+
+    if (docsResult.status === 'rejected' && grantsResult.status === 'rejected') {
+      setConnectionError(true);
+      return;
+    }
 
     let liveDocCount: number | null = null;
     let liveAiCount: number | null = null;
@@ -271,6 +281,7 @@ export const useDashboardData = (): UseDashboardDataReturn => {
     unreadNotificationsCount,
     markNotificationsAsRead,
     isLiveSession,
+    connectionError,
     refreshDashboard,
     selectedReport,
     setSelectedReport,

@@ -88,6 +88,11 @@ export interface UseVaultDocumentsReturn {
   activeDeleteDocument: VaultDocument | null;
   setActiveDeleteDocument: (doc: VaultDocument | null) => void;
 
+  // Loading & Error (live accounts)
+  isLiveSession: boolean;
+  isLoading: boolean;
+  loadError: string | null;
+
   // Demo Banner & Toast
   isDemoBannerDismissed: boolean;
   setIsDemoBannerDismissed: (dismissed: boolean) => void;
@@ -109,7 +114,16 @@ export interface UseVaultDocumentsReturn {
 }
 
 export const useVaultDocuments = (): UseVaultDocumentsReturn => {
-  const [documents, setDocuments] = useState<VaultDocument[]>(DEMO_VAULT_DOCUMENTS);
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
+  const [documents, setDocuments] = useState<VaultDocument[]>(
+    isLiveSession ? [] : DEMO_VAULT_DOCUMENTS
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(isLiveSession);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<VaultViewMode>('list');
 
   const [filters, setFilters] = useState<VaultFilterState>({
@@ -143,21 +157,20 @@ export const useVaultDocuments = (): UseVaultDocumentsReturn => {
   }, []);
 
   const refreshDocuments = useCallback(async () => {
+    if (!isLiveSession) return;
+    setIsLoading(true);
+    setLoadError(null);
     try {
       const res = await vaultApi.listDocuments();
-      if (res && res.documents && res.documents.length > 0) {
-        const liveDocs = res.documents.map(mapApiToVaultDoc);
-        setDocuments((prev) => {
-          const nonLive = prev.filter(
-            (p) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.id)
-          );
-          return [...liveDocs, ...nonLive];
-        });
-      }
+      const liveDocs = (res?.documents || []).map(mapApiToVaultDoc);
+      setDocuments(liveDocs);
     } catch {
-      // Gracefully fall back to demo documents if offline or in testing
+      setDocuments([]);
+      setLoadError('Unable to reach your encrypted vault. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
-  }, []);
+  }, [isLiveSession]);
 
   useEffect(() => {
     refreshDocuments();
@@ -401,6 +414,9 @@ export const useVaultDocuments = (): UseVaultDocumentsReturn => {
     setActiveChangeCategoryDocument,
     activeDeleteDocument,
     setActiveDeleteDocument,
+    isLiveSession,
+    isLoading,
+    loadError,
     isDemoBannerDismissed,
     setIsDemoBannerDismissed,
     toastMessage,

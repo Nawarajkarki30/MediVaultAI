@@ -96,14 +96,22 @@ export const PatientFamilySharingPage: React.FC = () => {
     ...DEMO_RECENT_ACTIVITY,
   ]);
 
+  const isLiveAuthenticated =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !location.pathname.startsWith('/demo') &&
+    searchParams.get('demo') !== 'true';
+
   // Live PostgreSQL state
   const [liveMembers, setLiveMembers] = useState<SharedMember[]>([]);
   const [livePending, setLivePending] = useState<PendingInvitation[]>([]);
   const [liveActivities, setLiveActivities] = useState<SharingActivityItem[]>([]);
+  const [liveLoadError, setLiveLoadError] = useState<boolean>(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const loadLiveSharingData = useCallback(async () => {
     if (isSampleMode) return;
+    setLiveLoadError(false);
     try {
       const [grantsRes, invRes, histRes] = await Promise.all([
         familySharingApi.getPatientGrants(),
@@ -167,10 +175,10 @@ export const PatientFamilySharingPage: React.FC = () => {
       setLivePending(mappedPending);
       setLiveActivities(mappedHistory);
     } catch {
-      // Gracefully keep 0 live grants if backend is offline or unauthenticated
       setLiveMembers([]);
       setLivePending([]);
       setLiveActivities([]);
+      setLiveLoadError(true);
     }
   }, [isSampleMode]);
 
@@ -472,29 +480,54 @@ export const PatientFamilySharingPage: React.FC = () => {
           )}
         </div>
 
+        {!isSampleMode && liveLoadError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FDF4F4] border border-[#EED3D3] text-xs text-[#8E2A2A]"
+          >
+            <span>
+              {language === 'ne'
+                ? 'पारिवारिक साझेदारी विवरण लोड गर्न सर्भरसँग जडान हुन सकेन।'
+                : "Couldn't load your family sharing records. Please check your connection."}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                void loadLiveSharingData();
+              }}
+              className="px-3 py-1 rounded-full bg-white border border-[#E6C5C5] font-semibold text-[#8E2A2A] hover:bg-[#FCECEC] transition-colors shrink-0"
+            >
+              {language === 'ne' ? 'पुनः प्रयास' : 'Try Again'}
+            </button>
+          </div>
+        )}
+
         <SharingPrivacyStrip language={language} />
 
-        <div
-          data-testid={isSampleMode ? 'sample-mode-footer' : 'live-mode-footer'}
-          className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7B8990]"
-        >
-          <span>
-            {isSampleMode
-              ? language === 'ne'
-                ? 'नमूना पारिवारिक रेकर्डहरू देखाइँदैछ।'
-                : 'Showing sample family sharing records.'
-              : language === 'ne'
-                ? `तपाईंको व्यक्तिगत भल्ट (${liveMembers.length} सक्रिय साझेदारी)।`
-                : `Personal vault state (${liveMembers.length} active grants).`}
-          </span>
-          <button
-            type="button"
-            onClick={() => setIsSampleMode((prev) => !prev)}
-            className="font-medium text-[#075D30] hover:underline cursor-pointer"
+        {/* Preview switcher shown only on /demo/* or unauthenticated preview renders, never on live accounts */}
+        {!isLiveAuthenticated && (
+          <div
+            data-testid={isSampleMode ? 'sample-mode-footer' : 'live-mode-footer'}
+            className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7B8990]"
           >
-            {isSampleMode ? t.toggleLiveStateBtn : t.toggleDemoStateBtn}
-          </button>
-        </div>
+            <span>
+              {isSampleMode
+                ? language === 'ne'
+                  ? 'नमूना पारिवारिक रेकर्डहरू देखाइँदैछ।'
+                  : 'Showing sample family sharing records.'
+                : language === 'ne'
+                  ? `तपाईंको व्यक्तिगत भल्ट (${liveMembers.length} सक्रिय साझेदारी)।`
+                  : `Personal vault state (${liveMembers.length} active grants).`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsSampleMode((prev) => !prev)}
+              className="font-medium text-[#075D30] hover:underline cursor-pointer"
+            >
+              {isSampleMode ? t.toggleLiveStateBtn : t.toggleDemoStateBtn}
+            </button>
+          </div>
+        )}
       </div>
 
       <MemberActionModal

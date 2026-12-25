@@ -48,6 +48,9 @@ export const PatientVaultPage: React.FC = () => {
     setActiveChangeCategoryDocument,
     activeDeleteDocument,
     setActiveDeleteDocument,
+    isLiveSession,
+    isLoading,
+    loadError,
     isDemoBannerDismissed,
     setIsDemoBannerDismissed,
     toastMessage,
@@ -66,7 +69,7 @@ export const PatientVaultPage: React.FC = () => {
         <VaultHeader
           language={language}
           onUploadClick={() => setIsUploadModalOpen(true)}
-          isBannerDismissed={isDemoBannerDismissed}
+          isBannerDismissed={isLiveSession || isDemoBannerDismissed}
           onDismissBanner={() => setIsDemoBannerDismissed(true)}
         />
 
@@ -88,12 +91,22 @@ export const PatientVaultPage: React.FC = () => {
         />
 
         {/* 3. Document Library (Grid or List) */}
-        {filteredDocuments.length === 0 ? (
+        {isLoading ? (
+          <div className="bg-white rounded-2xl border border-[#E5E9E4] p-10 text-center text-xs text-[#64737B]">
+            {language === 'en' ? 'Loading your encrypted vault…' : 'तपाईंको सुरक्षित भल्ट लोड हुँदैछ…'}
+          </div>
+        ) : filteredDocuments.length === 0 ? (
           <VaultEmptyState
             language={language}
             onResetFilters={clearFilters}
-            onResetAllDocs={resetDemoDocuments}
+            onResetAllDocs={isLiveSession ? undefined : resetDemoDocuments}
+            onUploadClick={() => setIsUploadModalOpen(true)}
+            onRetry={() => {
+              void refreshDocuments();
+            }}
             isAllCleared={documents.length === 0}
+            isLiveSession={isLiveSession}
+            loadError={loadError}
           />
         ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

@@ -30,8 +30,17 @@ export const PatientDocumentDetailPage: React.FC = () => {
   const t = TRANSLATIONS[language];
   const isEn = language === 'en';
 
-  const initialDoc = DEMO_VAULT_DOCUMENTS.find((d) => d.id === documentId) || null;
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
+  const initialDoc = isLiveSession
+    ? null
+    : DEMO_VAULT_DOCUMENTS.find((d) => d.id === documentId) || null;
   const [document, setDocument] = useState<VaultDocument | null>(initialDoc);
+  const [isLoadingDoc, setIsLoadingDoc] = useState<boolean>(isLiveSession && !!documentId);
+  const [loadError, setLoadError] = useState<boolean>(false);
 
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
   const [isEditTitleOpen, setIsEditTitleOpen] = useState(false);
@@ -46,9 +55,13 @@ export const PatientDocumentDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (!initialDoc && documentId) {
+      let cancelled = false;
+      setIsLoadingDoc(true);
+      setLoadError(false);
       vaultApi
         .listDocuments()
         .then((res) => {
+          if (cancelled) return;
           const found = res.documents.find((d) => d.id === documentId);
           if (found) {
             const ext = found.originalFileName.split('.').pop()?.toUpperCase();
@@ -70,12 +83,19 @@ export const PatientDocumentDetailPage: React.FC = () => {
               year: 'numeric',
             });
 
+            let cat: VaultCategory = 'other';
+            if (found.category === 'LABORATORY_REPORT') cat = 'lab-reports';
+            else if (found.category === 'PRESCRIPTION') cat = 'prescriptions';
+            else if (found.category === 'IMAGING_REPORT') cat = 'imaging-reports';
+            else if (found.category === 'DISCHARGE_SUMMARY') cat = 'discharge-summaries';
+            else if (found.category === 'CONSULTATION_NOTE') cat = 'consultation-notes';
+
             setDocument({
               id: found.id,
               title: found.title,
-              category: 'lab-reports',
+              category: cat,
               categoryLabelEn: found.category.replace(/_/g, ' '),
-              categoryLabelNe: found.category,
+              categoryLabelNe: found.category.replace(/_/g, ' '),
               facility: 'Personal Health Vault',
               documentDate: dateStr,
               documentDateDisplay: dateDisplay,
@@ -89,25 +109,68 @@ export const PatientDocumentDetailPage: React.FC = () => {
             });
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!cancelled) setLoadError(true);
+        })
+        .finally(() => {
+          if (!cancelled) setIsLoadingDoc(false);
+        });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [documentId, initialDoc]);
+
+  if (isLoadingDoc) {
+    return (
+      <DashboardLayout dashboard={dashboard}>
+        <div className="bg-white rounded-2xl border border-[#E5E9E4] p-10 text-center text-xs text-[#64737B]">
+          {isEn ? 'Loading encrypted document…' : 'सुरक्षित कागजात लोड हुँदैछ…'}
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   if (!document) {
     return (
       <DashboardLayout dashboard={dashboard}>
         <div className="bg-white rounded-2xl border border-[#E5E9E4] p-10 text-center space-y-3">
-          <h2 className="text-lg font-bold text-[#1E2629]">Document Not Found</h2>
+          <h2 className="text-lg font-bold text-[#1E2629]">
+            {loadError
+              ? isEn
+                ? "Couldn't load document"
+                : 'कागजात लोड गर्न सकिएन'
+              : isEn
+                ? 'Document Not Found'
+                : 'कागजात भेटिएन'}
+          </h2>
           <p className="text-xs text-[#64737B] max-w-sm mx-auto leading-relaxed">
-            The requested medical document could not be found in your health vault.
+            {loadError
+              ? isEn
+                ? 'We could not connect to your encrypted vault. Please check your connection and try again.'
+                : 'तपाईंको सुरक्षित भल्टसँग जडान हुन सकेन। कृपया पुनः प्रयास गर्नुहोस्।'
+              : isEn
+                ? 'The requested medical document could not be found in your health vault.'
+                : 'खोजिएको मेडिकल कागजात तपाईंको हेल्थ भल्टमा भेटिएन।'}
           </p>
-          <Link
-            to="/patient/vault"
-            className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.backToVault}</span>
-          </Link>
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            {loadError && (
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-semibold text-[#075D30] bg-[#EAF4EE] hover:bg-[#DCECE1] transition-colors"
+              >
+                {isEn ? 'Try Again' : 'पुनः प्रयास'}
+              </button>
+            )}
+            <Link
+              to="/patient/vault"
+              className="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t.backToVault}</span>
+            </Link>
+          </div>
         </div>
       </DashboardLayout>
     );

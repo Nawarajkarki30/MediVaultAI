@@ -77,6 +77,8 @@ export const PatientDashboardPage: React.FC = () => {
   const {
     language,
     isLiveSession,
+    connectionError,
+    refreshDashboard,
     getTimeGreetingKey,
     setIsUploadModalOpen,
     setSelectedReport,
@@ -139,6 +141,28 @@ export const PatientDashboardPage: React.FC = () => {
         greetingKey={getTimeGreetingKey()}
         onUploadClick={() => setIsUploadModalOpen(true)}
       />
+
+      {isLiveSession && connectionError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#FDF4F4] border border-[#EED3D3] text-xs text-[#8E2A2A]"
+        >
+          <span>
+            {language === 'en'
+              ? "Couldn't reach the MediVault server to load your latest records."
+              : 'तपाईंका पछिल्ला रेकर्ड लोड गर्न मेडिभल्ट सर्भरसँग जडान हुन सकेन।'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              void refreshDashboard();
+            }}
+            className="px-3 py-1 rounded-full bg-white border border-[#E6C5C5] font-semibold text-[#8E2A2A] hover:bg-[#FCECEC] transition-colors shrink-0"
+          >
+            {language === 'en' ? 'Try Again' : 'पुनः प्रयास'}
+          </button>
+        </div>
+      )}
 
       {/* 2. Quiet Hairline Overview Strip */}
       <SummaryCards
@@ -338,13 +362,23 @@ export const PatientDashboardPage: React.FC = () => {
               language={language}
               aiLanguage={aiExplanationLanguage}
               onToggleAiLanguage={setAiExplanationLanguage}
+              isLiveSession={isLiveSession}
+              hasReports={hasRealReports}
               latestReportTitle={
-                aiExplanationLanguage === 'en' ? latestLabReport?.name : undefined
+                latestLabReport?.name || filteredReports[0]?.name
               }
+              latestReportSummary={
+                aiExplanationLanguage === 'en'
+                  ? latestLabReport?.sampleSummaryEn || filteredReports[0]?.sampleSummaryEn
+                  : latestLabReport?.sampleSummaryNe || filteredReports[0]?.sampleSummaryNe
+              }
+              onUploadClick={() => setIsUploadModalOpen(true)}
               onExploreAIClick={() => {
                 const targetId = latestLabReport?.id || filteredReports[0]?.id;
                 if (targetId && UUID_REGEX.test(targetId)) {
                   navigate(`/patient/explanations/${targetId}`);
+                } else if (isLiveSession) {
+                  navigate('/patient/explanations');
                 } else {
                   navigate('/patient/explanations/doc-lft-01');
                 }

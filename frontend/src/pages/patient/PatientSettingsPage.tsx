@@ -29,10 +29,16 @@ interface ProfilePrefs {
   emergencyContactPhone: string;
 }
 
-const DEFAULT_PREFS: ProfilePrefs = {
+const DEFAULT_DEMO_PREFS: ProfilePrefs = {
   bloodGroup: 'O+',
   emergencyContactName: 'Ramesh Karki (Father)',
   emergencyContactPhone: '+977 9841-000000',
+};
+
+const EMPTY_LIVE_PREFS: ProfilePrefs = {
+  bloodGroup: '',
+  emergencyContactName: '',
+  emergencyContactPhone: '',
 };
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Not sure'];
@@ -43,6 +49,11 @@ export const PatientSettingsPage: React.FC = () => {
   const dashboard = useDashboardData();
   const { language, setLanguage } = dashboard;
 
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
   useEffect(() => {
     if (dashboard.activeNavTab !== 'settings') {
       dashboard.setActiveNavTab('settings');
@@ -50,22 +61,23 @@ export const PatientSettingsPage: React.FC = () => {
   }, [dashboard]);
 
   const [prefs, setPrefs] = useState<ProfilePrefs>(() => {
-    if (typeof window === 'undefined') return DEFAULT_PREFS;
+    const fallback = isLiveSession ? EMPTY_LIVE_PREFS : DEFAULT_DEMO_PREFS;
+    if (typeof window === 'undefined') return fallback;
     try {
       const raw = window.localStorage.getItem(PROFILE_PREFS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<ProfilePrefs>;
         return {
-          bloodGroup: parsed.bloodGroup ?? DEFAULT_PREFS.bloodGroup,
-          emergencyContactName: parsed.emergencyContactName ?? DEFAULT_PREFS.emergencyContactName,
+          bloodGroup: parsed.bloodGroup ?? fallback.bloodGroup,
+          emergencyContactName: parsed.emergencyContactName ?? fallback.emergencyContactName,
           emergencyContactPhone:
-            parsed.emergencyContactPhone ?? DEFAULT_PREFS.emergencyContactPhone,
+            parsed.emergencyContactPhone ?? fallback.emergencyContactPhone,
         };
       }
     } catch {
-      // fallback to defaults
+      // fallback cleanly
     }
-    return DEFAULT_PREFS;
+    return fallback;
   });
 
   const [slowAudio, setSlowAudio] = useState<boolean>(() => {
@@ -74,14 +86,12 @@ export const PatientSettingsPage: React.FC = () => {
   });
 
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   // Hydrate persistent profile from PostgreSQL when a live session is active
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.localStorage.getItem('medivault_live_session') !== 'true'
-    ) {
+    if (!isLiveSession) {
       return;
     }
 
@@ -90,17 +100,11 @@ export const PatientSettingsPage: React.FC = () => {
       .getProfile()
       .then((res) => {
         if (cancelled || !res.profile) return;
-        setPrefs((prev) => ({
-          bloodGroup: res.profile.bloodGroup || prev.bloodGroup,
-          emergencyContactName:
-            res.profile.emergencyContactName !== ''
-              ? res.profile.emergencyContactName
-              : prev.emergencyContactName,
-          emergencyContactPhone:
-            res.profile.emergencyContactPhone !== ''
-              ? res.profile.emergencyContactPhone
-              : prev.emergencyContactPhone,
-        }));
+        setPrefs({
+          bloodGroup: res.profile.bloodGroup || '',
+          emergencyContactName: res.profile.emergencyContactName || '',
+          emergencyContactPhone: res.profile.emergencyContactPhone || '',
+        });
         setSlowAudio(res.profile.audioSlowMode);
         try {
           window.localStorage.setItem(
@@ -112,16 +116,16 @@ export const PatientSettingsPage: React.FC = () => {
         }
       })
       .catch(() => {
-        // Offline / unseeded fallback keeps local preferences cleanly
+        // Keep empty/local state if backend is unreachable
       });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isLiveSession]);
 
-  const displayName = user?.fullName || 'Nawaraj Karki';
-  const displayEmail = user?.email || 'nawaraj@medivault.ai';
+  const displayName = user?.fullName || (isLiveSession ? 'Patient Account' : 'Nawaraj Karki');
+  const displayEmail = user?.email || (isLiveSession ? '' : 'nawaraj@medivault.ai');
   const initials = displayName
     .split(' ')
     .filter(Boolean)
@@ -133,16 +137,15 @@ export const PatientSettingsPage: React.FC = () => {
   const handleSavePrefs = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    setSaveError(null);
+    setSavedFeedback(false);
     try {
       window.localStorage.setItem(PROFILE_PREFS_KEY, JSON.stringify(prefs));
     } catch {
       // ignore storage errors
     }
 
-    if (
-      typeof window !== 'undefined' &&
-      window.localStorage.getItem('medivault_live_session') === 'true'
-    ) {
+    if (isLiveSession) {
       try {
         await patientProfileApi.updateProfile({
           bloodGroup: prefs.bloodGroup,
@@ -152,7 +155,13 @@ export const PatientSettingsPage: React.FC = () => {
           audioSlowMode: slowAudio,
         });
       } catch {
-        // Fallback saved locally if backend is offline
+        setIsSaving(false);
+        setSaveError(
+          language === 'en'
+            ? "Couldn't sync with server right now. Please try again."
+            : 'अहिले सर्भरमा सेभ हुन सकेन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
+        return;
       }
     }
 
@@ -255,6 +264,9 @@ export const PatientSettingsPage: React.FC = () => {
                   onChange={(e) => setPrefs((p) => ({ ...p, bloodGroup: e.target.value }))}
                   className="w-full h-10 pl-3 pr-9 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat"
                 >
+                  <option value="">
+                    {language === 'en' ? 'Select blood group' : 'रक्त समूह छान्नुहोस्'}
+                  </option>
                   {BLOOD_GROUPS.map((bg) => (
                     <option key={bg} value={bg}>
                       {bg}
@@ -273,11 +285,12 @@ export const PatientSettingsPage: React.FC = () => {
                 <input
                   id="settings-emergency-name"
                   type="text"
+                  placeholder={language === 'en' ? 'e.g. Ramesh Karki (Father)' : 'जस्तै: रमेश कार्की (बुबा)'}
                   value={prefs.emergencyContactName}
                   onChange={(e) =>
                     setPrefs((p) => ({ ...p, emergencyContactName: e.target.value }))
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] placeholder:text-[#96A2A8] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all"
                 />
               </div>
 
@@ -291,11 +304,12 @@ export const PatientSettingsPage: React.FC = () => {
                 <input
                   id="settings-emergency-phone"
                   type="tel"
+                  placeholder="+977 98XX-XXXXXX"
                   value={prefs.emergencyContactPhone}
                   onChange={(e) =>
                     setPrefs((p) => ({ ...p, emergencyContactPhone: e.target.value }))
                   }
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] tabular-nums focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-xs sm:text-[13px] text-[#1E2629] placeholder:text-[#96A2A8] tabular-nums focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-all"
                 />
               </div>
             </div>
@@ -308,6 +322,11 @@ export const PatientSettingsPage: React.FC = () => {
               </p>
 
               <div className="flex items-center gap-3">
+                {saveError && (
+                  <span role="alert" className="text-xs font-medium text-[#A83232]">
+                    {saveError}
+                  </span>
+                )}
                 {savedFeedback && (
                   <span
                     role="status"

@@ -12,9 +12,13 @@ import {
   AlertTriangle,
   ShieldAlert,
   ChevronDown,
+  Upload,
+  WifiOff,
+  RotateCcw,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
+import { vaultApi, ApiDocument } from '../../services/vault.api';
 import {
   ExplanationMode,
   ExplanationTab,
@@ -81,19 +85,55 @@ const LOCALIZED_REPORT_TITLES: Record<string, { en: string; ne: string }> = {
 };
 
 export const PatientAIExplanationDetailPage: React.FC = () => {
-  const { documentId = 'doc-lft-01' } = useParams<{ documentId: string }>();
+  const { documentId: routeDocumentId } = useParams<{ documentId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const dashboard = useDashboardData();
   const { language } = dashboard;
 
+  const isDemoRoute = location.pathname.startsWith('/demo');
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !isDemoRoute;
+
+  const [liveDocuments, setLiveDocuments] = useState<ApiDocument[]>([]);
+  const [isLoadingLiveDocs, setIsLoadingLiveDocs] = useState<boolean>(isLiveSession);
+  const [liveDocsError, setLiveDocsError] = useState<boolean>(false);
+
+  const loadLiveDocuments = useCallback(() => {
+    if (!isLiveSession) return;
+    setIsLoadingLiveDocs(true);
+    setLiveDocsError(false);
+    vaultApi
+      .listDocuments()
+      .then((res) => {
+        setLiveDocuments(res.documents || []);
+      })
+      .catch(() => {
+        setLiveDocuments([]);
+        setLiveDocsError(true);
+      })
+      .finally(() => {
+        setIsLoadingLiveDocs(false);
+      });
+  }, [isLiveSession]);
+
+  useEffect(() => {
+    loadLiveDocuments();
+  }, [loadLiveDocuments]);
+
+  const documentId =
+    routeDocumentId || (isLiveSession ? liveDocuments[0]?.id || '' : 'doc-lft-01');
+
   const isDemoRecord =
-    location.pathname.startsWith('/demo') ||
-    documentId.startsWith('doc-demo') ||
-    documentId.startsWith('doc-lft') ||
-    documentId.startsWith('doc-cbc') ||
-    documentId.startsWith('doc-xray');
+    isDemoRoute ||
+    (!isLiveSession &&
+      (documentId.startsWith('doc-demo') ||
+        documentId.startsWith('doc-lft') ||
+        documentId.startsWith('doc-cbc') ||
+        documentId.startsWith('doc-xray')));
 
   const initialMode = useMemo<ExplanationMode>(() => {
     if (typeof window !== 'undefined') {
@@ -117,21 +157,22 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
   );
 
   const [liveExplanation, setLiveExplanation] = useState<ReportExplanationData | null>(null);
+  const [isLoadingLiveExplanation, setIsLoadingLiveExplanation] = useState<boolean>(false);
+  const [liveExplanationError, setLiveExplanationError] = useState<boolean>(false);
 
   // Hydrate live patient-confirmed intelligence data for real uploaded UUID documents,
   // strictly enforcing Clinical Input Safety Gate (unreviewed -> blocked) & Prescription Shield.
   useEffect(() => {
-    if (
-      !isUuidDocument ||
-      stateQuery ||
-      typeof window === 'undefined' ||
-      window.localStorage.getItem('medivault_live_session') !== 'true'
-    ) {
+    if (!isUuidDocument || stateQuery || !isLiveSession) {
       setLiveExplanation(null);
+      setIsLoadingLiveExplanation(false);
+      setLiveExplanationError(false);
       return;
     }
 
     let cancelled = false;
+    setIsLoadingLiveExplanation(true);
+    setLiveExplanationError(false);
     intelligenceApi
       .getIntelligenceResult(documentId)
       .then((res) => {
@@ -250,13 +291,19 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
         });
       })
       .catch(() => {
-        if (!cancelled) setLiveExplanation(null);
+        if (!cancelled) {
+          setLiveExplanation(null);
+          setLiveExplanationError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingLiveExplanation(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [documentId, isUuidDocument, stateQuery]);
+  }, [documentId, isUuidDocument, stateQuery, isLiveSession]);
 
   const explanationData = useMemo<ReportExplanationData>(() => {
     if (liveExplanation) return liveExplanation;
@@ -321,9 +368,112 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
       ? LOCALIZED_REPORT_TITLES[explanationData.documentId]?.ne || explanationData.documentTitle
       : explanationData.documentTitle;
 
-  const switcherValue = EXPLAINABLE_REPORT_OPTIONS.some((o) => o.id === explanationData.documentId)
+  const switcherOptions = isLiveSession
+    ? liveDocuments.map((d) => ({ id: d.id, labelEn: d.title, labelNe: d.title }))
+    : EXPLAINABLE_REPORT_OPTIONS;
+
+  const switcherValue = switcherOptions.some((o) => o.id === explanationData.documentId)
     ? explanationData.documentId
-    : 'doc-lft-01';
+    : switcherOptions[0]?.id || 'doc-lft-01';
+
+  // Live accounts never fall back to synthetic demonstration lab records
+  if (isLiveSession && !stateQuery) {
+    const isEn = language === 'en';
+
+    if (isLoadingLiveDocs || isLoadingLiveExplanation) {
+      return (
+        <DashboardLayout dashboard={dashboard}>
+          <div className="bg-white rounded-2xl border border-[#E5E9E4] p-10 text-center text-xs text-[#64737A]">
+            {isEn ? 'Loading your report explanation…' : 'तपाईंको रिपोर्टको व्याख्या लोड हुँदैछ…'}
+          </div>
+        </DashboardLayout>
+      );
+    }
+
+    if (liveDocsError || liveExplanationError) {
+      return (
+        <DashboardLayout dashboard={dashboard}>
+          <div className="max-w-xl mx-auto bg-white rounded-3xl border border-[#E8D6D6] p-8 sm:p-10 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#FDF3F3] text-[#A83232] flex items-center justify-center border border-[#F2DCDC]">
+              <WifiOff className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1.5">
+              <h1 className="text-lg font-semibold text-[#1E2629]">
+                {isEn ? "Couldn't load AI Explanations" : 'रिपोर्ट व्याख्या लोड गर्न सकिएन'}
+              </h1>
+              <p className="text-xs text-[#64737A] leading-relaxed max-w-sm mx-auto">
+                {isEn
+                  ? 'We could not connect to the MediVault server to load your uploaded reports. Check your connection and try again.'
+                  : 'तपाईंका अपलोड गरिएका रिपोर्ट लोड गर्न सर्भरसँग जडान हुन सकेन। इन्टरनेट जाँच गरेर पुनः प्रयास गर्नुहोस्।'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={loadLiveDocuments}
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isEn ? 'Try Again' : 'पुनः प्रयास गर्नुहोस्'}</span>
+              </button>
+              <Link
+                to="/patient/vault"
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] text-[#1E2629] text-xs font-semibold hover:bg-[#EFEFE9] transition-colors"
+              >
+                <span>{isEn ? 'Open Health Vault' : 'हेल्थ भल्ट खोल्नुहोस्'}</span>
+              </Link>
+            </div>
+          </div>
+        </DashboardLayout>
+      );
+    }
+
+    if (!isUuidDocument || !liveExplanation) {
+      return (
+        <DashboardLayout dashboard={dashboard}>
+          <div className="max-w-xl mx-auto p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]">
+            <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-8 sm:p-10 text-center space-y-4">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center">
+                <Upload className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1.5">
+                <h1 className="text-lg sm:text-xl font-semibold text-[#1E2629] tracking-tight">
+                  {isEn ? 'No report selected to explain yet' : 'व्याख्याका लागि कुनै रिपोर्ट छैन'}
+                </h1>
+                <p className="text-xs sm:text-[13px] text-[#526066] leading-relaxed max-w-md mx-auto">
+                  {isEn
+                    ? 'Upload a lab report or scan in your Health Vault first. After you confirm the extracted values, MediVault explains each number in plain English or नेपाली with voice read-aloud and 3D anatomy.'
+                    : 'पहिले आफ्नो हेल्थ भल्टमा ल्याब रिपोर्ट वा एक्सरे अपलोड गर्नुहोस्। मानहरू रुजु गरेपछि मेडिभल्टले अंग्रेजी वा नेपालीमा सरल व्याख्या, अडियो र 3D शरीर चित्रसहित देखाउँछ।'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <Link
+                  to="/patient/vault"
+                  className="inline-flex items-center gap-1.5 px-5 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {liveDocuments.length > 0
+                      ? isEn
+                        ? 'Choose a Report from Vault'
+                        : 'भल्टबाट रिपोर्ट छान्नुहोस्'
+                      : isEn
+                        ? 'Upload Your First Report'
+                        : 'पहिलो रिपोर्ट अपलोड गर्नुहोस्'}
+                  </span>
+                </Link>
+              </div>
+              <p className="text-[11px] text-[#728086] pt-2 border-t border-[#F1F3EF]">
+                {isEn
+                  ? 'Educational tool only — never replaces clinical advice from your doctor.'
+                  : 'शैक्षिक जानकारीका लागि मात्र — डाक्टरको सल्लाहको विकल्प होइन।'}
+              </p>
+            </div>
+          </div>
+        </DashboardLayout>
+      );
+    }
+  }
 
   return (
     <DashboardLayout dashboard={dashboard}>
@@ -342,7 +492,7 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
               <span>{language === 'en' ? 'Health Vault' : 'मेरो हेल्थ भल्ट'}</span>
             </Link>
 
-            {!isSafetyBlocked && (
+            {!isSafetyBlocked && switcherOptions.length > 1 && (
               <div className="relative inline-flex items-center">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E0E5DF] text-xs font-medium text-[#35444A] pointer-events-none">
                   <span>{language === 'en' ? 'Switch report' : 'अर्को रिपोर्ट'}</span>
@@ -355,7 +505,7 @@ export const PatientAIExplanationDetailPage: React.FC = () => {
                   onChange={(e) => handleSwitchReport(e.target.value)}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 >
-                  {EXPLAINABLE_REPORT_OPTIONS.map((opt) => (
+                  {switcherOptions.map((opt) => (
                     <option key={opt.id} value={opt.id}>
                       {language === 'en' ? opt.labelEn : opt.labelNe}
                     </option>

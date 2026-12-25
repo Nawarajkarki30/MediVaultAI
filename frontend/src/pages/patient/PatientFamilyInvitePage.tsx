@@ -498,28 +498,30 @@ export const PatientFamilyInvitePage: React.FC = () => {
           </>
         )}
 
-        {/* Discreet Footer Vault Mode Switch (Zero Top Prototype Banner) */}
-        <div
-          data-testid={isDemoMode ? 'sample-mode-footer' : 'live-mode-footer'}
-          className="pt-2 border-t border-[#E5E9E4] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7B8990]"
-        >
-          <span>
-            {isDemoMode
-              ? language === 'ne'
-                ? 'नमूना कागजात सूची देखाइँदैछ।'
-                : 'Previewing sample vault reports.'
-              : language === 'ne'
-                ? `प्रमाणित खाता: ${user?.email || 'बिरामी सत्र'}`
-                : `Signed in as ${user?.email || 'patient session'}.`}
-          </span>
-          <button
-            type="button"
-            onClick={() => setIsDemoMode((prev) => !prev)}
-            className="font-medium text-[#075D30] hover:underline cursor-pointer"
+        {/* Preview Mode Footer — Shown strictly on /demo/* or unauthenticated test renders, never to live accounts */}
+        {(isDirectDemoRoute || !user) && (
+          <div
+            data-testid={isDemoMode ? 'sample-mode-footer' : 'live-mode-footer'}
+            className="pt-2 border-t border-[#E5E9E4] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7B8990]"
           >
-            {isDemoMode ? t.toggleLiveStateBtn : t.toggleDemoStateBtn}
-          </button>
-        </div>
+            <span>
+              {isDemoMode
+                ? language === 'ne'
+                  ? 'नमूना कागजात सूची देखाइँदैछ।'
+                  : 'Previewing sample vault reports.'
+                : language === 'ne'
+                  ? `प्रमाणित खाता: ${user?.email || 'बिरामी सत्र'}`
+                  : `Signed in as ${user?.email || 'patient session'}.`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsDemoMode((prev) => !prev)}
+              className="font-medium text-[#075D30] hover:underline cursor-pointer"
+            >
+              {isDemoMode ? t.toggleLiveStateBtn : t.toggleDemoStateBtn}
+            </button>
+          </div>
+        )}
       </div>
 
       <DiscardWizardDialog
