@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, X, ChevronRight, FileSearch, Sparkles } from 'lucide-react';
+import { CheckCircle2, X, ChevronRight, FileSearch, Sparkles, Upload, HeartHandshake, Users } from 'lucide-react';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { vaultApi } from '../../services/vault.api';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
@@ -350,6 +350,101 @@ export const PatientDashboardPage: React.FC = () => {
                     </div>
                   );
                 })}
+              </div>
+            </section>
+          ) : isLiveSession ? (
+            <section
+              aria-label="Get Started Checklist"
+              className="bg-white rounded-2xl border border-[#E5E9E4] overflow-hidden text-left"
+            >
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[#EEF1EC] flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-[14.5px] font-semibold text-[#1E2629] tracking-tight">
+                    {language === 'en' ? 'Get started with MediVault' : 'MediVault सुरु गर्ने ३ चरण'}
+                  </h2>
+                  <p className="text-[11.5px] text-[#64737A] mt-0.5">
+                    {language === 'en'
+                      ? 'Set up your encrypted vault and family safety details in under two minutes.'
+                      : 'दुई मिनेटमै आफ्नो सुरक्षित भल्ट र पारिवारिक सुरक्षा विवरण तयार गर्नुहोस्।'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[#F0F2EE]">
+                <button
+                  type="button"
+                  onClick={() => setIsUploadModalOpen(true)}
+                  className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F5] transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center shrink-0">
+                      <Upload className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-[#1E2629]">
+                        {language === 'en'
+                          ? '1. Upload your first lab report or prescription'
+                          : '१. आफ्नो पहिलो ल्याब रिपोर्ट वा प्रेस्क्रिप्सन अपलोड गर्नुहोस्'}
+                      </p>
+                      <p className="text-[11.5px] text-[#64737A] truncate">
+                        {language === 'en'
+                          ? 'AES-256-GCM encrypted with plain-language English & Nepali explanations'
+                          : 'AES-256-GCM सुरक्षित र नेपाली/अंग्रेजी सरल व्याख्यासहित'}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#88969C] shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/patient/settings')}
+                  className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F5] transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] text-[#075D30] flex items-center justify-center shrink-0">
+                      <HeartHandshake className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-[#1E2629]">
+                        {language === 'en'
+                          ? '2. Add your blood group & emergency contact'
+                          : '२. रक्त समूह र आपतकालीन सम्पर्क व्यक्ति थप्नुहोस्'}
+                      </p>
+                      <p className="text-[11.5px] text-[#64737A] truncate">
+                        {language === 'en'
+                          ? 'Ready for hospital companion visits and 1-tap emergency alerts'
+                          : 'अस्पताल भ्रमण र आपतकालीन सहायताका लागि उपयोगी'}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#88969C] shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/patient/family-sharing/invite')}
+                  className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF9F5] transition-colors text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] text-[#075D30] flex items-center justify-center shrink-0">
+                      <Users className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-[#1E2629]">
+                        {language === 'en'
+                          ? '3. Share selected records with trusted family'
+                          : '३. विश्वसनीय परिवारसँग छानिएका रिपोर्ट साझा गर्नुहोस्'}
+                      </p>
+                      <p className="text-[11.5px] text-[#64737A] truncate">
+                        {language === 'en'
+                          ? 'View-only or download permissions with expiry and instant revoke'
+                          : 'समय सीमा र जुनसुकै बेला फिर्ता लिन मिल्ने पहुँच'}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#88969C] shrink-0" />
+                </button>
               </div>
             </section>
           ) : null}

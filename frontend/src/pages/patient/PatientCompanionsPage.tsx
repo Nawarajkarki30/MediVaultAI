@@ -1046,8 +1046,8 @@ export const PatientCompanionsPage: React.FC = () => {
 
                       <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                         {visit.patientSafeConfirmedAt ? (
-                          <span className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-[#EAF4EE] text-[#075D30] text-xs font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-[#EAF4EE] text-[#075D30] text-xs font-semibold whitespace-nowrap">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             <span>{isEn ? 'Safe confirmed' : 'सुरक्षित पुष्टि'}</span>
                           </span>
                         ) : (
@@ -1056,9 +1056,9 @@ export const PatientCompanionsPage: React.FC = () => {
                             onClick={() => {
                               void handleConfirmSafeReturn(visit.id);
                             }}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-xs font-semibold transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-[#EBF4EE] hover:bg-[#DCECE1] text-[#075D30] text-xs font-semibold transition-colors whitespace-nowrap"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                             <span>{isEn ? "Confirm I'm Safe" : 'म सुरक्षित छु'}</span>
                           </button>
                         )}
@@ -1066,10 +1066,10 @@ export const PatientCompanionsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSosModalVisit(visit)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#FDF2F2] hover:bg-[#F9E2E2] border border-[#EBCACA] text-[#A83232] text-xs font-semibold transition-colors"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-xl bg-[#FDF2F2] hover:bg-[#F9E2E2] border border-[#EBCACA] text-[#A83232] text-xs font-semibold transition-colors whitespace-nowrap"
                         >
-                          <ShieldAlert className="w-3.5 h-3.5" />
-                          <span>{isEn ? 'Safety & SOS (100)' : 'सुरक्षा र SOS (१००)'}</span>
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                          <span>{isEn ? 'Safety & SOS' : 'सुरक्षा र SOS'}</span>
                         </button>
                       </div>
 

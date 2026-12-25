@@ -32,6 +32,7 @@ import {
   haversineKm,
   estimateEtaMinutes,
 } from '../../data/nepalLocations';
+import { formatVisitDate, localizeMeetingPoint } from '../../lib/nepaliDate';
 import {
   CompanionLayout,
   CompanionPortalTab,
@@ -913,9 +914,11 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
                         </span>
                       </p>
                       <p className="text-xs text-[#5C6B72] pl-5">
-                        {primaryVisit.meetingPoint} ·{' '}
-                        <span className="tabular-nums">{primaryVisit.visitDate}</span> ·{' '}
-                        {isEn ? primaryVisit.timeSlotEn : primaryVisit.timeSlotNe}
+                        {localizeMeetingPoint(primaryVisit.meetingPoint, language)} ·{' '}
+                        <span className="tabular-nums">
+                          {formatVisitDate(primaryVisit.visitDate, language)}
+                        </span>{' '}
+                        · {isEn ? primaryVisit.timeSlotEn : primaryVisit.timeSlotNe}
                       </p>
                     </div>
 
@@ -1152,10 +1155,12 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
                             </span>
                           </div>
                           <p className="text-xs font-medium text-[#2A3933]">
-                            {isEn ? req.hospitalEn : req.hospitalNe} · {req.meetingPoint}
+                            {isEn ? req.hospitalEn : req.hospitalNe} ·{' '}
+                            {localizeMeetingPoint(req.meetingPoint, language)}
                           </p>
                           <p className="text-[11.5px] text-[#64737A] tabular-nums">
-                            {req.visitDate} · {isEn ? req.timeSlotEn : req.timeSlotNe}
+                            {formatVisitDate(req.visitDate, language)} ·{' '}
+                            {isEn ? req.timeSlotEn : req.timeSlotNe}
                           </p>
                         </div>
 
@@ -1204,10 +1209,12 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
                             {visit.patientName}
                           </p>
                           <p className="text-xs text-[#526066] truncate">
-                            {isEn ? visit.hospitalEn : visit.hospitalNe} · {visit.meetingPoint}
+                            {isEn ? visit.hospitalEn : visit.hospitalNe} ·{' '}
+                            {localizeMeetingPoint(visit.meetingPoint, language)}
                           </p>
                           <p className="text-[11.5px] text-[#64737A] tabular-nums">
-                            {visit.visitDate} · {isEn ? visit.timeSlotEn : visit.timeSlotNe}
+                            {formatVisitDate(visit.visitDate, language)} ·{' '}
+                            {isEn ? visit.timeSlotEn : visit.timeSlotNe}
                           </p>
                         </div>
                         <button

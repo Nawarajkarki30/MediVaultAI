@@ -8,8 +8,18 @@ import {
   CompanionIncidentCategory,
   SafetyIncidentResult,
 } from '../types/companions';
+import { formatVisitDate } from '../lib/nepaliDate';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
+function normalizeVisit(raw: CompanionVisit & { visitDate?: string }): CompanionVisit {
+  const iso = raw.visitDate || '';
+  return {
+    ...raw,
+    dateDisplayEn: raw.dateDisplayEn || (iso ? formatVisitDate(iso, 'en') : ''),
+    dateDisplayNe: raw.dateDisplayNe || (iso ? formatVisitDate(iso, 'ne') : ''),
+  };
+}
 
 async function getCsrfHeader(): Promise<Record<string, string>> {
   let token = getCachedCsrfToken();
@@ -76,7 +86,12 @@ export const companionsApi = {
     if (!res.ok) {
       throw new Error(data.message || `Failed to load visits (${res.status})`);
     }
-    return { success: true, visits: (data.visits || []) as CompanionVisit[] };
+    return {
+      success: true,
+      visits: ((data.visits || []) as Array<CompanionVisit & { visitDate?: string }>).map(
+        normalizeVisit
+      ),
+    };
   },
 
   async createVisit(
@@ -97,7 +112,10 @@ export const companionsApi = {
     if (!res.ok) {
       throw new Error(data.message || `Failed to schedule companion visit (${res.status})`);
     }
-    return { success: true, visit: data.visit as CompanionVisit };
+    return {
+      success: true,
+      visit: normalizeVisit(data.visit as CompanionVisit & { visitDate?: string }),
+    };
   },
 
   async updateVisit(
@@ -119,7 +137,10 @@ export const companionsApi = {
     if (!res.ok) {
       throw new Error(data.message || `Failed to update visit (${res.status})`);
     }
-    return { success: true, visit: data.visit as CompanionVisit };
+    return {
+      success: true,
+      visit: normalizeVisit(data.visit as CompanionVisit & { visitDate?: string }),
+    };
   },
 
   async triggerSos(

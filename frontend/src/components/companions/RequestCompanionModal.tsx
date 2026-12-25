@@ -6,6 +6,10 @@ import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { HospitalCompanion, CompanionVisit, SupportNeedId } from '../../types/companions';
 import { DEMO_COMPANIONS, HOSPITAL_AREAS, SUPPORT_NEED_LABELS } from '../../data/demoCompanions';
+import { formatVisitDate } from '../../lib/nepaliDate';
+
+const CUSTOM_SELECT_CLASS =
+  "w-full h-10 pl-3 pr-9 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat";
 
 interface RequestCompanionModalProps {
   isOpen: boolean;
@@ -137,9 +141,14 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E9E4] shadow-2xl p-5 sm:p-6 space-y-5">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#ECEFE9]">
+      <div className="w-full sm:max-w-lg max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl border border-[#E5E9E4] shadow-2xl flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        {/* Mobile grab handle */}
+        <div className="sm:hidden pt-2.5 flex justify-center shrink-0" aria-hidden="true">
+          <span className="w-9 h-1 rounded-full bg-[#DCE2DC]" />
+        </div>
+
+        {/* Pinned Header */}
+        <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-3.5 sm:pt-5 pb-3.5 border-b border-[#ECEFE9] shrink-0">
           <div>
             <p className="text-[11px] font-semibold text-[#075D30]">
               {isEn ? `Step ${step} of 2` : `चरण ${step} / २`}
@@ -165,6 +174,8 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
           </button>
         </div>
 
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4">
         {/* STEP 1: VISIT DETAILS */}
         {step === 1 ? (
           <div className="space-y-4 text-xs">
@@ -177,7 +188,7 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
                   id="req-companion"
                   value={companionId}
                   onChange={(e) => setCompanionId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30]"
+                  className={CUSTOM_SELECT_CLASS}
                 >
                   {DEMO_COMPANIONS.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -195,7 +206,7 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
                   id="req-hospital"
                   value={hospitalId}
                   onChange={(e) => setHospitalId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F5] border border-[#DCE2DC] text-[#1E2629] focus:outline-hidden focus:bg-white focus:border-[#075D30]"
+                  className={CUSTOM_SELECT_CLASS}
                 >
                   {hospitalOptions.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -300,24 +311,6 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
                   : 'कृपया भेट्ने स्थान मात्र लेख्नुहोस्—कुनै रोग वा गोप्य मेडिकल विवरण नलेख्नुहोस्।'}
               </p>
             </div>
-
-            <div className="pt-2 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2.5 rounded-full border border-[#DCE2DC] text-xs font-semibold text-[#526066]"
-              >
-                {isEn ? 'Cancel' : 'रद्द गर्नुहोस्'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
-              >
-                <span>{isEn ? 'Continue to Review' : 'समीक्षा गर्नुहोस्'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
           </div>
         ) : (
           /* STEP 2: REVIEW & NON-MEDICAL BOUNDARY CONSENT */
@@ -338,7 +331,7 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
               <div className="flex justify-between gap-2">
                 <span className="text-[#64737A]">{isEn ? 'Schedule' : 'मिति र समय'}</span>
                 <span className="font-medium text-[#1E2629] text-right tabular-nums">
-                  {visitDate} · {isEn ? selectedSlot.en : selectedSlot.ne}
+                  {formatVisitDate(visitDate, language)} · {isEn ? selectedSlot.en : selectedSlot.ne}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
@@ -381,8 +374,32 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
                   : 'म बुझ्छु कि यो सहयोगीले केवल अस्पताल दर्ता, लाइन र सुरक्षित साथ दिन्छन्, कुनै चिकित्सा सल्लाह दिँदैनन् र मेरो हेल्थ भल्टमा पहुँच पाउँदैनन्।'}
               </span>
             </label>
+          </div>
+        )}
+        </div>
 
-            <div className="pt-2 flex items-center justify-between gap-2">
+        {/* Pinned Bottom Footer — Always Visible on Mobile */}
+        <div className="px-5 sm:px-6 py-3.5 border-t border-[#ECEFE9] bg-white shrink-0">
+          {step === 1 ? (
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-full border border-[#DCE2DC] text-xs font-semibold text-[#526066] hover:bg-[#FAF9F5]"
+              >
+                {isEn ? 'Cancel' : 'रद्द गर्नुहोस्'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+              >
+                <span>{isEn ? 'Continue to Review' : 'समीक्षा गर्नुहोस्'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setStep(1)}
@@ -402,8 +419,8 @@ export const RequestCompanionModal: React.FC<RequestCompanionModalProps> = ({
                 {isEn ? 'Confirm Visit Request' : 'भेट अनुरोध पुष्टि गर्नुहोस्'}
               </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
