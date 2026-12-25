@@ -101,6 +101,7 @@ export interface CompanionVisit {
   companionNameNe: string;
   companionInitials: string;
   companionBadgeCode?: string | null;
+  companionPhone?: string | null;
   fixedFeeNpr?: number;
   cityEn?: string;
   cityNe?: string;

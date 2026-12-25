@@ -10,6 +10,10 @@ export interface CompanionPortalProfile {
   badgeCode: string;
   nameEn: string;
   nameNe: string;
+  phoneNumber?: string;
+  citizenshipNumber?: string;
+  opcrReference?: string;
+  optionalCredentialRef?: string | null;
   gender: string;
   initials: string;
   avatarBg: string;
@@ -45,6 +49,8 @@ export interface CompanionPortalProfile {
 export interface CompanionAssignedVisit {
   id: string;
   patientName: string;
+  patientContactPhone?: string | null;
+  patientEmergencyContactName?: string | null;
   cityEn?: string;
   cityNe?: string;
   pickupLat?: number | null;
@@ -71,6 +77,10 @@ export interface CompanionApplicationPayload {
   fullName: string;
   email: string;
   password: string;
+  phoneNumber: string;
+  citizenshipNumber: string;
+  opcrReference: string;
+  optionalCredentialRef?: string;
   gender?: 'female' | 'male' | 'other';
   cityEn: string;
   cityNe?: string;
@@ -88,6 +98,28 @@ export interface CompanionApplicationPayload {
   bioEn: string;
   bioNe?: string;
   acknowledgedNonMedicalPledge: true;
+}
+
+export type CompanionEmergencyReason =
+  | 'PATIENT_MEDICAL_EMERGENCY'
+  | 'COMPANION_UNSAFE'
+  | 'PATIENT_NO_SHOW';
+
+export interface CompanionEmergencyAlertResult {
+  referenceCode: string;
+  visitId: string;
+  reason: CompanionEmergencyReason;
+  loggedAt: string;
+  patientName: string;
+  hospitalEn: string;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  nepalEmergencyNumbers: {
+    ambulance: string;
+    police: string;
+    womensHelpline: string;
+  };
+  note: string | null;
 }
 
 async function fetchCsrfToken(): Promise<string> {
@@ -135,6 +167,7 @@ export const companionPortalApi = {
 
   async updateProfile(payload: {
     isOnline?: boolean;
+    phoneNumber?: string;
     cityEn?: string;
     cityNe?: string;
     baseLat?: number;
@@ -238,5 +271,22 @@ export const companionPortalApi = {
       body: JSON.stringify(payload),
     });
     return handleJsonResponse(res, 'Unable to update visit progress.');
+  },
+
+  async triggerEmergencySos(
+    visitId: string,
+    payload: { reason: CompanionEmergencyReason; note?: string }
+  ): Promise<{ alert: CompanionEmergencyAlertResult }> {
+    const csrfToken = await fetchCsrfToken();
+    const res = await fetch(`/api/v1/companion/visits/${visitId}/sos`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': csrfToken,
+      },
+      body: JSON.stringify(payload),
+    });
+    return handleJsonResponse(res, 'Unable to log emergency alert.');
   },
 };

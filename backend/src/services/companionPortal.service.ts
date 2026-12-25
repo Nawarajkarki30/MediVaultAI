@@ -22,6 +22,10 @@ export interface CompanionApplicationInput {
   fullName: string;
   email: string;
   password: string;
+  phoneNumber?: string;
+  citizenshipNumber?: string;
+  opcrReference?: string;
+  optionalCredentialRef?: string;
   gender?: 'female' | 'male' | 'other';
   cityEn: string;
   cityNe?: string;
@@ -43,6 +47,7 @@ export interface CompanionApplicationInput {
 
 export interface CompanionProfileUpdateInput {
   isOnline?: boolean;
+  phoneNumber?: string;
   cityEn?: string;
   cityNe?: string;
   baseLat?: number;
@@ -58,6 +63,11 @@ export interface CompanionProfileUpdateInput {
   supportSkills?: string[];
   bioEn?: string;
   bioNe?: string;
+}
+
+export interface CompanionEmergencySosInput {
+  reason: 'PATIENT_MEDICAL_EMERGENCY' | 'COMPANION_UNSAFE' | 'PATIENT_NO_SHOW';
+  note?: string;
 }
 
 export interface AdvanceStageInput {
@@ -145,6 +155,10 @@ export class CompanionPortalService {
           badgeCode: `MV-COMP-${badgeNum}`,
           nameEn: input.fullName.trim(),
           nameNe: input.fullName.trim(),
+          phoneNumber: (input.phoneNumber || '').trim(),
+          citizenshipNumber: (input.citizenshipNumber || '').trim(),
+          opcrReference: (input.opcrReference || '').trim(),
+          optionalCredentialRef: input.optionalCredentialRef?.trim() || null,
           gender: input.gender || 'female',
           initials,
           avatarBg: '#E6F2EB',
@@ -229,6 +243,10 @@ export class CompanionPortalService {
     badgeCode?: string;
     nameEn: string;
     nameNe: string;
+    phoneNumber?: string;
+    citizenshipNumber?: string;
+    opcrReference?: string;
+    optionalCredentialRef?: string | null;
     gender?: string;
     initials: string;
     avatarBg: string;
@@ -265,6 +283,10 @@ export class CompanionPortalService {
       badgeCode: profile.badgeCode || 'MV-COMP-001',
       nameEn: profile.nameEn,
       nameNe: profile.nameNe,
+      phoneNumber: profile.phoneNumber || '',
+      citizenshipNumber: profile.citizenshipNumber || '',
+      opcrReference: profile.opcrReference || '',
+      optionalCredentialRef: profile.optionalCredentialRef ?? null,
       gender: profile.gender || 'female',
       initials: profile.initials,
       avatarBg: profile.avatarBg,
@@ -304,7 +326,8 @@ export class CompanionPortalService {
 
   /**
    * Safe Zero-PHI visit DTO for the Hospital Companion Portal.
-   * NEVER includes `gateCode`, patient email/phone, or any MedicalDocument reference.
+   * NEVER includes `gateCode`, patient email, or any MedicalDocument reference.
+   * Only exposes visit-day `patientContactPhone` once the visit is accepted (status === UPCOMING).
    */
   private toSafeVisitDto(
     visit: {
@@ -327,15 +350,28 @@ export class CompanionPortalService {
       verifiedAt: Date | null;
       completedAt: Date | null;
       createdAt: Date;
-      patient: { fullName: string };
+      patient: {
+        fullName: string;
+        patientProfile?: {
+          emergencyContactPhone?: string | null;
+          emergencyContactName?: string | null;
+        } | null;
+      };
     },
     extra?: { distanceKm?: number | null; etaMinutes?: number | null; maskName?: boolean }
   ) {
+    const canShowContact = !extra?.maskName && visit.status === CompanionVisitStatus.UPCOMING;
     return {
       id: visit.id,
       patientName: extra?.maskName
         ? maskPatientNameForOpenBroadcast(visit.patient.fullName)
         : visit.patient.fullName,
+      patientContactPhone: canShowContact
+        ? visit.patient.patientProfile?.emergencyContactPhone || null
+        : null,
+      patientEmergencyContactName: canShowContact
+        ? visit.patient.patientProfile?.emergencyContactName || null
+        : null,
       cityEn: visit.cityEn || 'Kathmandu',
       cityNe: visit.cityNe || 'काठमाडौं',
       pickupLat: visit.pickupLat ?? null,
@@ -394,6 +430,7 @@ export class CompanionPortalService {
       where: { id: profile.id },
       data: {
         ...(input.isOnline !== undefined ? { isOnline: input.isOnline } : {}),
+        ...(input.phoneNumber !== undefined ? { phoneNumber: input.phoneNumber.trim() } : {}),
         ...(input.cityEn !== undefined ? { cityEn: input.cityEn } : {}),
         ...(input.cityNe !== undefined ? { cityNe: input.cityNe } : {}),
         ...(input.baseLat !== undefined ? { baseLat: input.baseLat } : {}),
@@ -580,7 +617,16 @@ export class CompanionPortalService {
 
       return tx.companionVisitRequest.findUniqueOrThrow({
         where: { id: visitId },
-        include: { patient: { select: { fullName: true } } },
+        include: {
+          patient: {
+            select: {
+              fullName: true,
+              patientProfile: {
+                select: { emergencyContactPhone: true, emergencyContactName: true },
+              },
+            },
+          },
+        },
       });
     });
 
@@ -610,7 +656,12 @@ export class CompanionPortalService {
       where: { companionId: profile.id },
       include: {
         patient: {
-          select: { fullName: true },
+          select: {
+            fullName: true,
+            patientProfile: {
+              select: { emergencyContactPhone: true, emergencyContactName: true },
+            },
+          },
         },
       },
       orderBy: [{ createdAt: 'desc' }],
@@ -754,6 +805,61 @@ export class CompanionPortalService {
     });
 
     return this.toSafeVisitDto(completedVisit);
+  }
+
+  /**
+   * Companion-initiated emergency alert during an active hospital visit
+   * (e.g., patient fainted / medical emergency, companion feels unsafe, or patient no-show).
+   * Returns Nepal emergency numbers (102 Ambulance, 100 Police, 1145 Women's Helpline) & reference code.
+   */
+  async triggerCompanionEmergencySos(
+    userId: string,
+    visitId: string,
+    input: CompanionEmergencySosInput
+  ) {
+    const profile = await this.requireCompanionProfile(userId);
+    this.assertNotSuspended(profile);
+
+    const visit = await this.db.companionVisitRequest.findFirst({
+      where: { id: visitId, companionId: profile.id },
+      include: {
+        patient: {
+          select: {
+            fullName: true,
+            patientProfile: {
+              select: { emergencyContactName: true, emergencyContactPhone: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!visit) {
+      throw new AppError('Assigned visit not found.', 404);
+    }
+
+    if (visit.status !== CompanionVisitStatus.UPCOMING) {
+      throw new AppError('Emergency alerts can only be triggered during an active visit.', 400);
+    }
+
+    const referenceCode = `MV-CSOS-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+
+    return {
+      referenceCode,
+      visitId: visit.id,
+      reason: input.reason,
+      loggedAt: new Date().toISOString(),
+      patientName: visit.patient.fullName,
+      hospitalEn: visit.hospitalEn,
+      emergencyContactName: visit.patient.patientProfile?.emergencyContactName || null,
+      emergencyContactPhone: visit.patient.patientProfile?.emergencyContactPhone || null,
+      nepalEmergencyNumbers: {
+        ambulance: '102',
+        police: '100',
+        womensHelpline: '1145',
+      },
+      note: input.note?.trim() || null,
+    };
   }
 }
 

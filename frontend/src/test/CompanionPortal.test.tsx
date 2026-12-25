@@ -322,6 +322,15 @@ describe('MediVault AI — Hospital Companion Portal (Role.COMPANION) Suite', ()
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: 'kiran@example.com' },
     });
+    fireEvent.change(screen.getByLabelText(/Nepal mobile number/i), {
+      target: { value: '+977 9812-449012' },
+    });
+    fireEvent.change(screen.getByLabelText(/Citizenship Certificate No/i), {
+      target: { value: '14-01-76-04108' },
+    });
+    fireEvent.change(screen.getByLabelText(/Nepal Police OPCR Ref/i), {
+      target: { value: 'OPCR-2026-99104' },
+    });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'Password123!' } });
     fireEvent.change(screen.getByLabelText(/Brief introduction/i), {
       target: { value: 'Experienced guiding seniors around Patan Hospital OPD and pharmacy.' },
@@ -330,5 +339,27 @@ describe('MediVault AI — Hospital Companion Portal (Role.COMPANION) Suite', ()
     // Submit without ticking non-medical pledge
     fireEvent.click(screen.getByRole('button', { name: /Submit Companion Application/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/non-medical hospital accompaniment boundary/i);
+  });
+
+  it('10. renders visit-day Call Patient button and Companion Emergency (102/100/1145) sheet', async () => {
+    render(
+      <AuthContext.Provider value={buildAuthContext(companionUser)}>
+        <MemoryRouter initialEntries={['/companion/dashboard']}>
+          <CompanionDashboardPage />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    const callLink = screen.getByRole('link', { name: /Call Patient/i });
+    expect(callLink).toHaveAttribute('href', 'tel:+9779842-119044');
+
+    fireEvent.click(screen.getByRole('button', { name: /Emergency \(102 \/ 100\)/i }));
+    expect(screen.getByText(/Visit Emergency & Safety/i)).toBeInTheDocument();
+    expect(screen.getByText(/Women's Helpline/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Log Emergency Alert/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Emergency Alert Logged/i)).toBeInTheDocument();
+    });
   });
 });

@@ -130,7 +130,9 @@ export class AdminService {
         return (
           c.nameEn.toLowerCase().includes(query) ||
           c.badgeCode.toLowerCase().includes(query) ||
-          c.cityEn.toLowerCase().includes(query)
+          c.cityEn.toLowerCase().includes(query) ||
+          (c.citizenshipNumber || '').toLowerCase().includes(query) ||
+          (c.opcrReference || '').toLowerCase().includes(query)
         );
       })
       .map((c) => ({
@@ -138,6 +140,10 @@ export class AdminService {
         badgeCode: c.badgeCode,
         nameEn: c.nameEn,
         nameNe: c.nameNe,
+        phoneNumber: c.phoneNumber || '',
+        citizenshipNumber: c.citizenshipNumber || '',
+        opcrReference: c.opcrReference || '',
+        optionalCredentialRef: c.optionalCredentialRef ?? null,
         gender: c.gender,
         initials: c.initials,
         cityEn: c.cityEn,

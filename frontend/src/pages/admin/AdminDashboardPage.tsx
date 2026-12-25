@@ -48,6 +48,10 @@ const SAMPLE_COMPANIONS: AdminCompanionRecord[] = [
     badgeCode: 'MV-COMP-108',
     nameEn: 'Kiran Thapa',
     nameNe: 'किरण थापा',
+    phoneNumber: '+977 9812-449012',
+    citizenshipNumber: '14-01-76-04108',
+    opcrReference: 'OPCR-2026-99104',
+    optionalCredentialRef: 'Nepal Red Cross Morang #RC-MRG-204',
     gender: 'male',
     initials: 'KT',
     cityEn: 'Biratnagar',
@@ -72,6 +76,10 @@ const SAMPLE_COMPANIONS: AdminCompanionRecord[] = [
     badgeCode: 'MV-COMP-112',
     nameEn: 'Anita Basnet',
     nameNe: 'अनिता बस्नेत',
+    phoneNumber: '+977 9849-712305',
+    citizenshipNumber: '27-01-78-06512',
+    opcrReference: 'OPCR-2026-99418',
+    optionalCredentialRef: 'B.Sc. Nursing Student ID #TU-NS-418',
     gender: 'female',
     initials: 'AB',
     cityEn: 'Kathmandu',
@@ -96,6 +104,10 @@ const SAMPLE_COMPANIONS: AdminCompanionRecord[] = [
     badgeCode: 'MV-COMP-042',
     nameEn: 'Sita Gurung',
     nameNe: 'सीता गुरुङ',
+    phoneNumber: '+977 9841-224108',
+    citizenshipNumber: '27-01-74-04218',
+    opcrReference: 'OPCR-2026-88412',
+    optionalCredentialRef: null,
     gender: 'female',
     initials: 'SG',
     cityEn: 'Biratnagar',
@@ -120,6 +132,10 @@ const SAMPLE_COMPANIONS: AdminCompanionRecord[] = [
     badgeCode: 'MV-COMP-089',
     nameEn: 'Dipak Rai',
     nameNe: 'दिपक राई',
+    phoneNumber: '+977 9803-552819',
+    citizenshipNumber: '27-01-72-09981',
+    opcrReference: 'OPCR-2026-81209',
+    optionalCredentialRef: null,
     gender: 'male',
     initials: 'DR',
     cityEn: 'Kathmandu',
@@ -745,6 +761,54 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ isDemo =
                       {selectedCompanion.suspensionReason}
                     </div>
                   )}
+
+                  {/* Submitted Phone, Citizenship & Nepal Police OPCR Details */}
+                  <div className="p-3.5 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div>
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64737A]">
+                        {isEn ? 'Mobile Number' : 'मोबाइल नम्बर'}
+                      </p>
+                      {selectedCompanion.phoneNumber ? (
+                        <a
+                          href={`tel:${selectedCompanion.phoneNumber.replace(/\s+/g, '')}`}
+                          className="inline-flex items-center gap-1 font-semibold text-[#075D30] hover:underline tabular-nums mt-0.5"
+                        >
+                          <PhoneCall className="w-3 h-3" />
+                          <span>{selectedCompanion.phoneNumber}</span>
+                        </a>
+                      ) : (
+                        <p className="text-[#88969C] mt-0.5">
+                          {isEn ? 'Not provided' : 'उपलब्ध छैन'}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64737A]">
+                        {isEn ? 'Citizenship No. (नागरिकता)' : 'नागरिकता नम्बर'}
+                      </p>
+                      <p className="font-semibold text-[#1E2629] tabular-nums mt-0.5">
+                        {selectedCompanion.citizenshipNumber || (isEn ? 'Not provided' : 'उपलब्ध छैन')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64737A]">
+                        {isEn ? 'Nepal Police OPCR Ref.' : 'नेपाल प्रहरी OPCR नं.'}
+                      </p>
+                      <p className="font-semibold text-[#1E2629] tabular-nums mt-0.5">
+                        {selectedCompanion.opcrReference || (isEn ? 'Not provided' : 'उपलब्ध छैन')}
+                      </p>
+                    </div>
+                    {selectedCompanion.optionalCredentialRef && (
+                      <div>
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64737A]">
+                          {isEn ? 'Optional Credential' : 'अतिरिक्त परिचयपत्र'}
+                        </p>
+                        <p className="font-medium text-[#1E2629] mt-0.5">
+                          {selectedCompanion.optionalCredentialRef}
+                        </p>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Mandatory 2-Tick MediVault Verification Checklist */}
                   <div className="space-y-2 pt-1">

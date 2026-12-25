@@ -16,6 +16,10 @@ const companionApplySchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(160),
   password: z.string().min(8).max(128),
+  phoneNumber: z.string().trim().min(7).max(32).optional(),
+  citizenshipNumber: z.string().trim().min(4).max(64).optional(),
+  opcrReference: z.string().trim().min(4).max(64).optional(),
+  optionalCredentialRef: z.string().trim().max(120).optional(),
   gender: z.enum(['female', 'male', 'other']).optional(),
   cityEn: z.string().trim().min(2).max(100),
   cityNe: z.string().trim().max(100).optional(),
@@ -37,6 +41,7 @@ const companionApplySchema = z.object({
 
 const updateProfileSchema = z.object({
   isOnline: z.boolean().optional(),
+  phoneNumber: z.string().trim().min(7).max(32).optional(),
   cityEn: z.string().trim().min(2).max(100).optional(),
   cityNe: z.string().trim().min(2).max(100).optional(),
   baseLat: z.number().min(-90).max(90).optional(),
@@ -65,6 +70,11 @@ const advanceStageSchema = z.object({
   nextStage: z.enum(['at-opd', 'completed']),
   confirmedSafeHandoff: z.boolean().optional(),
   confirmedNonMedicalBoundary: z.boolean().optional(),
+});
+
+const companionEmergencySosSchema = z.object({
+  reason: z.enum(['PATIENT_MEDICAL_EMERGENCY', 'COMPANION_UNSAFE', 'PATIENT_NO_SHOW']),
+  note: z.string().trim().max(500).optional(),
 });
 
 const router = Router();
@@ -223,6 +233,31 @@ router.patch(
       const parsed = advanceStageSchema.parse(req.body || {});
       const visit = await companionPortalService.advanceVisitStage(req.user.id, visitId, parsed);
       res.status(200).json({ success: true, visit });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.post(
+  '/visits/:id/sos',
+  csrfProtection,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        return next(new AppError('Authentication required.', 401));
+      }
+      const visitId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      if (!visitId) {
+        return next(new AppError('Visit ID is required.', 400));
+      }
+      const parsed = companionEmergencySosSchema.parse(req.body || {});
+      const alert = await companionPortalService.triggerCompanionEmergencySos(
+        req.user.id,
+        visitId,
+        parsed
+      );
+      res.status(200).json({ success: true, alert });
     } catch (err) {
       next(err);
     }

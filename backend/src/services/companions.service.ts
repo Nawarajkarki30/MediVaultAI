@@ -34,6 +34,9 @@ const DEFAULT_NEPAL_COMPANIONS = [
     badgeCode: 'MV-COMP-042',
     nameEn: 'Sita Gurung',
     nameNe: 'सीता गुरुङ',
+    phoneNumber: '+977 9841-224108',
+    citizenshipNumber: '27-01-74-04218',
+    opcrReference: 'OPCR-2026-88412',
     gender: 'female',
     initials: 'SG',
     avatarBg: '#E6F2EB',
@@ -86,6 +89,10 @@ const DEFAULT_NEPAL_COMPANIONS = [
     badgeCode: 'MV-COMP-024',
     nameEn: 'Sunita Rajbanshi',
     nameNe: 'सुनिता राजवंशी',
+    phoneNumber: '+977 9812-304912',
+    citizenshipNumber: '14-01-77-01924',
+    opcrReference: 'OPCR-2026-91204',
+    optionalCredentialRef: 'B.Sc. Nursing Student ID #NR-2026-41',
     gender: 'female',
     initials: 'SR',
     avatarBg: '#E6F2EB',
@@ -138,6 +145,10 @@ const DEFAULT_NEPAL_COMPANIONS = [
     badgeCode: 'MV-COMP-019',
     nameEn: 'Prakash Dahal',
     nameNe: 'प्रकाश दाहाल',
+    phoneNumber: '+977 9852-041982',
+    citizenshipNumber: '14-01-73-08819',
+    opcrReference: 'OPCR-2026-90511',
+    optionalCredentialRef: 'Nepal Red Cross Morang #RC-MRG-119',
     gender: 'male',
     initials: 'PD',
     avatarBg: '#EDF1F4',
@@ -559,8 +570,11 @@ export class CompanionsService {
       initials: string;
       badgeCode: string;
       fixedFeeNpr: number;
+      phoneNumber?: string;
     } | null;
   }) {
+    const canShareCompanionPhone =
+      v.status === CompanionVisitStatus.UPCOMING && Boolean(v.companion?.phoneNumber);
     return {
       id: v.id,
       companionId: v.companionId,
@@ -568,6 +582,7 @@ export class CompanionsService {
       companionNameNe: v.companion?.nameNe ?? 'नजिकको प्रमाणित सहयोगी खोजिँदैछ...',
       companionInitials: v.companion?.initials ?? '3K',
       companionBadgeCode: v.companion?.badgeCode ?? null,
+      companionPhone: canShareCompanionPhone ? v.companion?.phoneNumber || null : null,
       fixedFeeNpr: v.companion?.fixedFeeNpr ?? 450,
       cityEn: v.cityEn,
       cityNe: v.cityNe,

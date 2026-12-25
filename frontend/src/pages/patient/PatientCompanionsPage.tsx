@@ -20,6 +20,7 @@ import {
   Flag,
   WifiOff,
   RotateCcw,
+  PhoneCall,
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
 import { useDashboardData } from '../../hooks/useDashboardData';
@@ -943,18 +944,29 @@ export const PatientCompanionsPage: React.FC = () => {
 
                     {/* Companion & Meeting Point Details */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#E6F2EB] text-[#075D30] font-semibold flex items-center justify-center shrink-0">
-                          {visit.companionInitials}
+                      <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#E6F2EB] text-[#075D30] font-semibold flex items-center justify-center shrink-0">
+                            {visit.companionInitials}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-[#64737A]">
+                              {isEn ? 'Assigned Companion' : 'तोकिएको सहयोगी'}
+                            </p>
+                            <p className="font-semibold text-[#1E2629] truncate">
+                              {isEn ? visit.companionNameEn : visit.companionNameNe}
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-[11px] text-[#64737A]">
-                            {isEn ? 'Assigned Companion' : 'तोकिएको सहयोगी'}
-                          </p>
-                          <p className="font-semibold text-[#1E2629] truncate">
-                            {isEn ? visit.companionNameEn : visit.companionNameNe}
-                          </p>
-                        </div>
+                        {visit.status === 'upcoming' && visit.companionPhone && (
+                          <a
+                            href={`tel:${visit.companionPhone.replace(/\s+/g, '')}`}
+                            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-white border border-[#CBE2D4] text-[11.5px] font-semibold text-[#075D30] hover:bg-[#EAF4EE] transition-colors shrink-0 whitespace-nowrap"
+                          >
+                            <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{isEn ? 'Call' : 'कल'}</span>
+                          </a>
+                        )}
                       </div>
 
                       <div className="p-3.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E9E4] flex items-center gap-3">

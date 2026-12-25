@@ -21,6 +21,7 @@ import {
   Radio,
   ShieldAlert,
   LocateFixed,
+  PhoneCall,
 } from 'lucide-react';
 import { DashboardLanguage } from '../../types/dashboard';
 import { SupportNeedId } from '../../types/companions';
@@ -37,10 +38,13 @@ import {
 } from '../../components/companion/CompanionLayout';
 import { GateCodeVerifyModal } from '../../components/companion/GateCodeVerifyModal';
 import { SafeReturnModal } from '../../components/companion/SafeReturnModal';
+import { CompanionEmergencyModal } from '../../components/companion/CompanionEmergencyModal';
 import {
   companionPortalApi,
   CompanionPortalProfile,
   CompanionAssignedVisit,
+  CompanionEmergencyReason,
+  CompanionEmergencyAlertResult,
 } from '../../services/companionPortal.api';
 
 const LANG_KEY = 'medivault_dashboard_lang';
@@ -157,6 +161,8 @@ const SAMPLE_ASSIGNED_VISITS: CompanionAssignedVisit[] = [
   {
     id: 'visit-demo-01',
     patientName: 'Ram Prasad Karki',
+    patientContactPhone: '+977 9842-119044',
+    patientEmergencyContactName: 'Nawaraj Karki (Son)',
     cityEn: 'Biratnagar',
     cityNe: 'विराटनगर',
     pickupLat: 26.459,
@@ -261,6 +267,9 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
   // Modals & Action Feedback
   const [gateModalVisit, setGateModalVisit] = useState<CompanionAssignedVisit | null>(null);
   const [safeReturnVisit, setSafeReturnVisit] = useState<CompanionAssignedVisit | null>(null);
+  const [emergencyModalVisit, setEmergencyModalVisit] = useState<CompanionAssignedVisit | null>(
+    null
+  );
   const [advancingVisitId, setAdvancingVisitId] = useState<string | null>(null);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -622,6 +631,41 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
     setSelectedLanguages((prev) =>
       prev.includes(langEn) ? prev.filter((l) => l !== langEn) : [...prev, langEn]
     );
+  };
+
+  const handleTriggerCompanionEmergency = async (
+    visit: CompanionAssignedVisit,
+    reason: CompanionEmergencyReason,
+    note: string
+  ): Promise<CompanionEmergencyAlertResult> => {
+    if (isLiveSession) {
+      const res = await companionPortalApi.triggerEmergencySos(visit.id, { reason, note });
+      showToast(
+        isEn
+          ? `Emergency alert logged (${res.alert.referenceCode}).`
+          : `आपतकालीन सूचना दर्ता भयो (${res.alert.referenceCode})।`
+      );
+      return res.alert;
+    }
+
+    const demoAlert: CompanionEmergencyAlertResult = {
+      referenceCode: `MV-CSOS-${Date.now().toString(16).slice(-6).toUpperCase()}`,
+      visitId: visit.id,
+      reason,
+      loggedAt: new Date().toISOString(),
+      patientName: visit.patientName,
+      hospitalEn: visit.hospitalEn,
+      emergencyContactName: visit.patientEmergencyContactName || null,
+      emergencyContactPhone: visit.patientContactPhone || null,
+      nepalEmergencyNumbers: { ambulance: '102', police: '100', womensHelpline: '1145' },
+      note: note || null,
+    };
+    showToast(
+      isEn
+        ? `Emergency alert logged (${demoAlert.referenceCode}).`
+        : `आपतकालीन सूचना दर्ता भयो (${demoAlert.referenceCode})।`
+    );
+    return demoAlert;
   };
 
   const displayName = isEn ? profile.nameEn : profile.nameNe;
@@ -989,6 +1033,32 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
                           </span>
                         </button>
                       )}
+                    </div>
+
+                    {/* Visit-Day Contact & Emergency Toolkit (Accepted Visits Only) */}
+                    <div className="pt-2 border-t border-[#F1F3EF] flex flex-wrap items-center justify-between gap-2">
+                      {primaryVisit.patientContactPhone ? (
+                        <a
+                          href={`tel:${primaryVisit.patientContactPhone.replace(/\s+/g, '')}`}
+                          className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#FAF9F5] border border-[#DCE5DF] text-xs font-semibold text-[#075D30] hover:bg-[#EBF4EE] transition-colors"
+                        >
+                          <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{isEn ? 'Call Patient' : 'बिरामीलाई कल'}</span>
+                        </a>
+                      ) : (
+                        <span className="text-[11px] text-[#7B8990]">
+                          {isEn ? 'Visit-day safety tools active' : 'भ्रमण सुरक्षा सुविधा सक्रिय'}
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setEmergencyModalVisit(primaryVisit)}
+                        className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#FDF4F4] border border-[#EBCACA] text-xs font-semibold text-[#A83232] hover:bg-[#FAE6E6] transition-colors"
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{isEn ? 'Emergency (102 / 100)' : 'आपतकालीन (१०२ / १००)'}</span>
+                      </button>
                     </div>
                   </div>
                 </section>
@@ -1404,6 +1474,13 @@ export const CompanionDashboardPage: React.FC<CompanionDashboardPageProps> = ({
         language={language}
         onClose={() => setSafeReturnVisit(null)}
         onConfirmComplete={handleConfirmSafeReturn}
+      />
+
+      <CompanionEmergencyModal
+        visit={emergencyModalVisit}
+        language={language}
+        onClose={() => setEmergencyModalVisit(null)}
+        onSubmitAlert={handleTriggerCompanionEmergency}
       />
 
       {/* Quiet Toast Feedback */}

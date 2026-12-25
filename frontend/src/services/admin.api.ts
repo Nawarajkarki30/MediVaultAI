@@ -20,6 +20,10 @@ export interface AdminCompanionRecord {
   badgeCode: string;
   nameEn: string;
   nameNe: string;
+  phoneNumber?: string;
+  citizenshipNumber?: string;
+  opcrReference?: string;
+  optionalCredentialRef?: string | null;
   gender: string;
   initials: string;
   cityEn: string;

@@ -138,8 +138,8 @@ export const SafetySosModal: React.FC<SafetySosModalProps> = ({
               >
                 <PhoneCall className="w-4 h-4 mb-1 text-[#A83232]" />
                 <span className="text-sm font-bold tabular-nums">1145</span>
-                <span className="text-[10.5px] text-[#526066]">
-                  {isEn ? 'Helpline' : 'हेल्पलाइन'}
+                <span className="text-[10px] leading-tight text-[#526066]">
+                  {isEn ? "Women's Helpline" : 'महिला हेल्पलाइन'}
                 </span>
               </a>
             </div>

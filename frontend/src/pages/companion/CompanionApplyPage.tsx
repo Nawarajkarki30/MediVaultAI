@@ -16,6 +16,10 @@ const SKILL_IDS = Object.keys(SUPPORT_NEED_LABELS) as SupportNeedId[];
 export const CompanionApplyPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [citizenshipNumber, setCitizenshipNumber] = useState('');
+  const [opcrReference, setOpcrReference] = useState('');
+  const [optionalCredentialRef, setOptionalCredentialRef] = useState('');
   const [password, setPassword] = useState('');
   const [cityId, setCityId] = useState('biratnagar');
   const [gender, setGender] = useState<'female' | 'male' | 'other'>('female');
@@ -51,6 +55,20 @@ export const CompanionApplyPage: React.FC = () => {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setErrorMessage('Please provide a valid email address.');
+      return;
+    }
+    if (phoneNumber.replace(/[^\d]/g, '').length < 10) {
+      setErrorMessage('Please enter a valid 10-digit Nepal mobile number (e.g. +977 98XXXXXXXX).');
+      return;
+    }
+    if (citizenshipNumber.trim().length < 5) {
+      setErrorMessage('Please enter your Nepal Citizenship Certificate number (नागरिकता नं.).');
+      return;
+    }
+    if (opcrReference.trim().length < 5) {
+      setErrorMessage(
+        'Please enter your Nepal Police OPCR Clearance reference number (from opcr.nepalpolice.gov.np).'
+      );
       return;
     }
     if (password.length < 8) {
@@ -90,6 +108,10 @@ export const CompanionApplyPage: React.FC = () => {
       await companionPortalApi.apply({
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
+        phoneNumber: phoneNumber.trim(),
+        citizenshipNumber: citizenshipNumber.trim(),
+        opcrReference: opcrReference.trim(),
+        optionalCredentialRef: optionalCredentialRef.trim() || undefined,
         password,
         gender,
         cityEn: selectedCityHub.nameEn,
@@ -226,6 +248,89 @@ export const CompanionApplyPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
+                <label htmlFor="comp-phone" className="block text-xs font-medium text-[#2A3438]">
+                  Nepal mobile number
+                </label>
+                <input
+                  id="comp-phone"
+                  type="tel"
+                  required
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="+977 98XX-XXXXXX"
+                  className={`${inputClasses} tabular-nums`}
+                />
+              </div>
+            </div>
+
+            {/* MediVault Identity & Police Clearance Details */}
+            <div className="p-3.5 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] space-y-3">
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#075D30]">
+                  MediVault Identity & Safety Verification
+                </p>
+                <p className="text-[11px] text-[#5C6B72]">
+                  Used strictly by MediVault Trust & Safety to verify your identity before unlocking
+                  live 3 km dispatch.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="comp-citizenship"
+                    className="block text-xs font-medium text-[#2A3438]"
+                  >
+                    Citizenship Certificate No. (नागरिकता)
+                  </label>
+                  <input
+                    id="comp-citizenship"
+                    type="text"
+                    required
+                    value={citizenshipNumber}
+                    onChange={(e) => setCitizenshipNumber(e.target.value)}
+                    placeholder="e.g. 14-01-75-01234"
+                    className={`${inputClasses} tabular-nums`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="comp-opcr" className="block text-xs font-medium text-[#2A3438]">
+                    Nepal Police OPCR Ref.
+                  </label>
+                  <input
+                    id="comp-opcr"
+                    type="text"
+                    required
+                    value={opcrReference}
+                    onChange={(e) => setOpcrReference(e.target.value)}
+                    placeholder="e.g. OPCR-2026-88412"
+                    className={`${inputClasses} tabular-nums`}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="comp-optional-cred"
+                  className="block text-xs font-medium text-[#2A3438]"
+                >
+                  Nursing Student / Red Cross ID{' '}
+                  <span className="text-[#7B8990] font-normal">(optional)</span>
+                </label>
+                <input
+                  id="comp-optional-cred"
+                  type="text"
+                  value={optionalCredentialRef}
+                  onChange={(e) => setOptionalCredentialRef(e.target.value)}
+                  placeholder="e.g. Nepal Red Cross Morang #RC-119"
+                  className={inputClasses}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
                 <label htmlFor="comp-city" className="block text-xs font-medium text-[#2A3438]">
                   Nepal city hub
                 </label>
@@ -242,9 +347,7 @@ export const CompanionApplyPage: React.FC = () => {
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label htmlFor="comp-gender" className="block text-xs font-medium text-[#2A3438]">
                   Gender
@@ -260,7 +363,9 @@ export const CompanionApplyPage: React.FC = () => {
                   <option value="other">Other / Prefer not to say</option>
                 </select>
               </div>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label htmlFor="comp-radius" className="block text-xs font-medium text-[#2A3438]">
                   Service radius
@@ -276,21 +381,21 @@ export const CompanionApplyPage: React.FC = () => {
                   <option value={10}>Within 10 km</option>
                 </select>
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <label htmlFor="comp-password" className="block text-xs font-medium text-[#2A3438]">
-                Password (min 8 characters)
-              </label>
-              <input
-                id="comp-password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a secure password"
-                className={inputClasses}
-              />
+              <div className="space-y-1">
+                <label htmlFor="comp-password" className="block text-xs font-medium text-[#2A3438]">
+                  Password (min 8 characters)
+                </label>
+                <input
+                  id="comp-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Create a secure password"
+                  className={inputClasses}
+                />
+              </div>
             </div>
 
             {/* Hospital Areas */}

@@ -390,6 +390,7 @@ export const INITIAL_COMPANION_VISITS: CompanionVisit[] = [
     companionNameNe: 'सीता गुरुङ',
     companionInitials: 'SG',
     companionBadgeCode: 'MV-COMP-042',
+    companionPhone: '+977 9841-224108',
     fixedFeeNpr: 500,
     hospitalEn: 'TUTH Teaching Hospital, Maharajgunj',
     hospitalNe: 'त्रि.वि. शिक्षण अस्पताल, महाराजगञ्ज',
