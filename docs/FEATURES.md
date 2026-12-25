@@ -398,22 +398,55 @@ This document provides a clear breakdown of features currently implemented in **
 
 ---
 
-## 14. Planned Phase 3 Next Milestone: Checkpoint B — Screen 03 React Frontend Wiring & Caregiver Future Scope
+## 14. Phase 4–6: 2027 Consumer Health Redesign & Full-Stack Patient Completion (Completed & Verified)
 
-- **Scoped Family Member Portal:**
-  - Scoped family member view displaying shared documents according to granted permission level.
-- **Caregiver Assistance Network:**
-  - Non-medical caregiver registration portal.
-  - Verification badge pipeline (national ID check, background qualification verification).
-  - Scoped caregiver dashboard: View medication reminders and schedule notes only (no access to clinical records).
+- **Unified Warm-Matte Emerald Design System:**
+  - Consistent visual language across all Patient, Companion, Admin, Auth, and Legal screens: Primary Emerald `#075D30`, Warm Matte Canvas `#FAF9F5`, Tactile Double-Bezel Hero Frame `#EFEFE9`, shared `<Logo variant="emerald" />` faceted medical shield (React `useId()` safe across desktop + mobile), and compact bilingual `EN · ने` pill toggle.
+  - Verified `0px` horizontal overflow across `390×844` mobile and `1440×900` desktop viewports.
+- **Patient Side Full-Stack Production Wiring:**
+  - Added `PatientProfile`, `CompanionProfile`, and `CompanionVisitRequest` Prisma models and live `/api/v1/patient/profile` + `/api/v1/companions/*` endpoints.
+  - Wired real AES-256-GCM document upload (`vaultApi.uploadDocument`), live downloads, real PostgreSQL Family Sharing grants/invitations/history, and UUID-backed AI Explanations with Clinical Input Safety Gate & Categorical Prescription Shield.
+- **Strict Real-Data-Only Live Accounts (Zero Sample Leaks):**
+  - Authenticated live sessions (`medivault_live_session = 'true'`) never fall back to synthetic demonstration reports, fake notifications, hardcoded upcoming visits, or prefilled emergency contacts.
+  - Honest empty states (including a 3-step **"Get started with MediVault"** onboarding checklist on desktop/mobile) and inline `"Couldn't connect — Try Again"` error recovery when offline; sample previews remain strictly isolated to `/demo/*` routes.
 
 ---
 
-## 13. Explicitly Out of Scope (Safety Boundaries)
+## 15. Phase 7 & Role 2: Hospital Companion Portal (`Role.COMPANION`) & 3 km Hyperlocal Safety Architecture (Completed & Verified)
+
+- **Role Evolution & Zero-PHI Isolation:**
+  - Renamed legacy `Role.CAREGIVER` to `Role.COMPANION` (Prisma migration `20261224000000_rename_caregiver_to_companion`).
+  - Companions have strictly zero access to `/api/vault/*` or `MedicalDocument` records (`HTTP 403 Forbidden`), and `gateCode` is never exposed in any Companion API response.
+- **3 km Hyperlocal Haversine Dispatch (Biratnagar & All-Nepal):**
+  - Prisma migration `20261224010000_add_hyperlocal_dispatch_and_safety` adds companion coordinates (`baseLat`, `baseLng`), configurable service radius (`3 / 5 / 10 km`), `isOnline` duty toggle, fixed transparent NPR fees, and open radius-broadcast visits (`CompanionVisitStatus.OPEN`).
+  - `GET /api/v1/companion/nearby-requests` filters open hospital requests via Haversine distance (`<= 3 km`) with urban Nepal ETA estimates; `POST /api/v1/companion/visits/:id/accept` enforces atomic first-accept-wins locking (`409 Conflict` on race conditions).
+- **4-Layer Real-World Nepal Trust, KYC & Emergency SOS System:**
+  - **Self-Service Application & KYC (`/companion/apply`):** Prisma migration `20261225000000_add_companion_contact_and_kyc_fields` captures applicant **Nepal mobile number**, **Nepal Citizenship Certificate No. (`नागरिकता`)**, **Nepal Police OPCR clearance reference (`opcr.nepalpolice.gov.np`)**, optional Nursing Student / Red Cross ID, city hub, languages, and mandatory non-medical & zero-cash pledge.
+  - **4-Digit Gate Handshake PIN & Safe Return:** Constant-time (`crypto.timingSafeEqual`) PIN verification at the hospital gate, strict stage progression (`Confirmed → Met at Gate → At OPD / Lab → Returned Safely`), and dual-side safe-return confirmation.
+  - **Visit-Day Contact & Dual-Side Emergency Toolkits:** Confirmed/active visits expose a visit-day **Call** button (strictly hidden on public directories and unaccepted open requests). Both patients (`SafetySosModal`) and companions (`CompanionEmergencyModal` via `POST /api/v1/companion/visits/:id/sos`) have 1-tap **Nepal Police (`100`)**, **Ambulance (`102`)**, and **Women's Helpline (`1145`)** dialers. Critical patient theft / out-of-contact / threat reports automatically freeze the companion (`SUSPENDED` + `isOnline: false`), cancel active visits, block future matching, and generate a Police Evidence Summary.
+- **Bikram Sambat (BS) Localization:**
+  - Zero-dependency Gregorian (AD) → Bikram Sambat (BS) converter (`frontend/src/lib/nepaliDate.ts`, BS `2075–2090`) displays authentic Devanagari BS dates (e.g., `पुस ११, २०८३`) and localized hospital gate names across Nepali views.
+
+---
+
+## 16. Role 3: Zero-PHI Trust & Safety Admin Console (`Role.ADMIN`) & Legal Pages (Completed & Verified)
+
+- **Air-Gapped Trust & Safety Admin Plane (`/admin/dashboard` & `/api/v1/admin/*`):**
+  - Strictly decoupled from patient medical vaults (`Role.ADMIN` receives `403` on `/api/vault/*`).
+  - **Companion Verification Queue:** Displays applicant phone number (1-tap dial), Citizenship Certificate No., Nepal Police OPCR reference, and optional credentials right above the mandatory 2-tick verification checklist (both Citizenship and OPCR must be checked before `APPROVE`; `SUSPEND` requires written justification and forces `isOnline = false`).
+  - **Safety & SOS Incident Triage:** Severity-sorted (`CRITICAL → HIGH → MEDIUM`) case queue with 1-tap `Nepal Police 100` pill and audited adjudication (`RESOLVED_BAN`, `UNDER_REVIEW`, or `RESOLVED_DISMISSED` with optional reinstatement).
+  - **Tamper-Evident Audit Trail (`AdminAuditEvent`):** Prisma migration `20261224020000_add_admin_audit_events` stores every administrative decision sealed with a **SHA-256 HMAC `integrityHash`**.
+- **Standalone Bilingual Legal Pages (`/terms` & `/privacy`):**
+  - Dedicated `EN · ने` Terms of Service (`frontend/src/pages/legal/TermsOfServicePage.tsx`) and Privacy Policy (`frontend/src/pages/legal/PrivacyPolicyPage.tsx`) pages linked from Registration, Policy modals, and Patient Profile & Settings.
+
+---
+
+## 17. Explicitly Out of Scope (Safety Boundaries)
 
 To maintain absolute ethical and clinical safety, the following capabilities are **explicitly out of scope**:
 
 - ❌ **Direct Medical Diagnosis:** MediVault AI will never provide a definitive diagnosis or replace clinical judgment.
 - ❌ **Prescription Changes or Medication Alteration:** The platform will never suggest changing dosage, stopping medications, or initiating treatments.
-- ❌ **Emergency Telemedicine or Triage:** The platform is not an emergency response dispatch service.
-- ❌ **Unverified Medical Advice:** AI models are strictly constrained via safety system prompts to decline queries requesting diagnosis for urgent medical emergencies.
+- ❌ **Emergency Telemedicine or Triage:** The platform is not an emergency response dispatch service (for emergencies in Nepal, direct 1-tap dialers connect users to Ambulance `102`, Police `100`, and Women's Helpline `1145`).
+- ❌ **Hospital-Endorsed Companion Claims:** Private hospital companions are vetted exclusively by MediVault Trust & Safety via Nepal Citizenship and Nepal Police OPCR — never falsely claimed as hospital employees.
+- ❌ **Unverified Medical Advice:** AI models are strictly constrained via safety system prompts and the Clinical Input Safety Gate to prevent unconfirmed clinical interpretation.
