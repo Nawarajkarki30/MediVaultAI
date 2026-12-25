@@ -454,6 +454,17 @@ export const PatientSettingsPage: React.FC = () => {
                   ? 'Your medical files are protected with AES-256-GCM encryption and revocable family permissions. Plain-language audio reading runs directly on your device.'
                   : 'तपाईंका मेडिकल कागजातहरू AES-256-GCM इन्क्रिप्सन र फिर्ता लिन मिल्ने पारिवारिक अनुमतिद्वारा सुरक्षित छन्।'}
               </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-medium text-[#075D30]">
+                <Link to="/privacy" className="hover:underline">
+                  {language === 'en' ? 'Privacy Policy' : 'गोपनीयता नीति'}
+                </Link>
+                <span aria-hidden="true" className="text-[#CBD4CE]">
+                  ·
+                </span>
+                <Link to="/terms" className="hover:underline">
+                  {language === 'en' ? 'Terms of Service' : 'सेवाका सर्तहरू'}
+                </Link>
+              </div>
             </div>
           </div>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { X, Shield, FileText } from 'lucide-react';
 
 interface PolicyModalProps {
@@ -79,7 +80,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
               <h3 id="policy-modal-title" className="text-xl font-bold text-[#252D31]">
                 {isTerms ? 'Terms of Service' : 'Privacy Policy'}
               </h3>
-              <p className="text-xs text-[#64737B]">Effective Date: October 2026</p>
+              <p className="text-xs text-[#64737B]">Effective Date: December 2026</p>
             </div>
           </div>
           <button
@@ -154,7 +155,14 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ isOpen, type, onClose 
         </div>
 
         {/* Footer */}
-        <div className="pt-4 border-t border-[#E9F0EB] flex justify-end shrink-0">
+        <div className="pt-4 border-t border-[#E9F0EB] flex items-center justify-between gap-3 shrink-0">
+          <Link
+            to={isTerms ? '/terms' : '/privacy'}
+            onClick={onClose}
+            className="text-xs font-semibold text-[#075D30] hover:underline"
+          >
+            Read full page →
+          </Link>
           <button
             type="button"
             onClick={onClose}

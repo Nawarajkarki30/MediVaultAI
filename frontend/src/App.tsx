@@ -22,6 +22,8 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { TermsOfServicePage } from './pages/legal/TermsOfServicePage';
+import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
@@ -29,8 +31,12 @@ export const App: React.FC = () => {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Landing Page */}
+          {/* Public Landing & Legal Pages */}
           <Route path="/" element={<HomePage />} />
+          <Route path="/terms" element={<TermsOfServicePage />} />
+          <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
 
           {/* Authentication & Verification Routes (Phase 2A) */}
           <Route path="/auth/login" element={<LoginPage />} />
