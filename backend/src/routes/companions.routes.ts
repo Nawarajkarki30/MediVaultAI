@@ -4,8 +4,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { CompanionIncidentCategory, Role } from '@medivault/database';
-import { authenticate, requireRole } from '../middleware/authenticate';
+import { authenticate, requireRole, requireVerifiedEmail } from '../middleware/authenticate';
 import { csrfProtection } from '../middleware/csrf';
+import { companionActionRateLimiter } from '../middleware/rateLimiter';
 import { requestTimeout } from '../middleware/requestTimeout';
 import { companionsService } from '../services/companions.service';
 import { AppError } from '../utils/appError';
@@ -97,6 +98,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
 router.get(
   '/visits',
   requireRole(Role.PATIENT),
+  requireVerifiedEmail,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!req.user) {
@@ -114,6 +116,8 @@ router.get(
 router.post(
   '/visits',
   requireRole(Role.PATIENT),
+  requireVerifiedEmail,
+  companionActionRateLimiter,
   csrfProtection,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -133,6 +137,8 @@ router.post(
 router.patch(
   '/visits/:id',
   requireRole(Role.PATIENT),
+  requireVerifiedEmail,
+  companionActionRateLimiter,
   csrfProtection,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -156,6 +162,8 @@ router.patch(
 router.post(
   '/visits/:id/sos',
   requireRole(Role.PATIENT),
+  requireVerifiedEmail,
+  companionActionRateLimiter,
   csrfProtection,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -184,6 +192,8 @@ router.post(
 router.post(
   '/visits/:id/report',
   requireRole(Role.PATIENT),
+  requireVerifiedEmail,
+  companionActionRateLimiter,
   csrfProtection,
   async (req: Request, res: Response, next: NextFunction) => {
     try {

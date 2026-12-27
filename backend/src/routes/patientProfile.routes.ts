@@ -4,7 +4,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { Role } from '@medivault/database';
-import { authenticate, requireRole } from '../middleware/authenticate';
+import { authenticate, requireRole, requireVerifiedEmail } from '../middleware/authenticate';
 import { csrfProtection } from '../middleware/csrf';
 import { requestTimeout } from '../middleware/requestTimeout';
 import { patientProfileService } from '../services/patientProfile.service';
@@ -22,6 +22,7 @@ const router = Router();
 router.use(requestTimeout());
 router.use(authenticate);
 router.use(requireRole(Role.PATIENT));
+router.use(requireVerifiedEmail);
 
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {

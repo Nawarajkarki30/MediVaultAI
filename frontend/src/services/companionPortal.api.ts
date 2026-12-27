@@ -122,8 +122,10 @@ export interface CompanionEmergencyAlertResult {
   note: string | null;
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
 async function fetchCsrfToken(): Promise<string> {
-  const res = await fetch('/api/auth/csrf', {
+  const res = await fetch(`${API_BASE}/auth/csrf`, {
     method: 'GET',
     credentials: 'include',
   });
@@ -145,7 +147,7 @@ export const companionPortalApi = {
     message: string;
     profile: CompanionPortalProfile;
   }> {
-    const res = await fetch('/api/v1/companion/apply', {
+    const res = await fetch(`${API_BASE}/v1/companion/apply`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -158,7 +160,7 @@ export const companionPortalApi = {
     profile: CompanionPortalProfile;
     stats: { upcomingCount: number; completedCount: number };
   }> {
-    const res = await fetch('/api/v1/companion/me', {
+    const res = await fetch(`${API_BASE}/v1/companion/me`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -185,7 +187,7 @@ export const companionPortalApi = {
     bioNe?: string;
   }): Promise<{ profile: CompanionPortalProfile }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch('/api/v1/companion/profile', {
+    const res = await fetch(`${API_BASE}/v1/companion/profile`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -207,7 +209,7 @@ export const companionPortalApi = {
     if (params?.lng !== undefined) qs.set('lng', String(params.lng));
     if (params?.radiusKm !== undefined) qs.set('radiusKm', String(params.radiusKm));
     const query = qs.toString() ? `?${qs.toString()}` : '';
-    const res = await fetch(`/api/v1/companion/nearby-requests${query}`, {
+    const res = await fetch(`${API_BASE}/v1/companion/nearby-requests${query}`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -216,7 +218,7 @@ export const companionPortalApi = {
 
   async acceptNearbyRequest(visitId: string): Promise<{ visit: CompanionAssignedVisit }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/companion/visits/${visitId}/accept`, {
+    const res = await fetch(`${API_BASE}/v1/companion/visits/${visitId}/accept`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -228,7 +230,7 @@ export const companionPortalApi = {
   },
 
   async listAssignedVisits(): Promise<{ visits: CompanionAssignedVisit[] }> {
-    const res = await fetch('/api/v1/companion/visits', {
+    const res = await fetch(`${API_BASE}/v1/companion/visits`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -240,7 +242,7 @@ export const companionPortalApi = {
     gateCode: string
   ): Promise<{ visit: CompanionAssignedVisit }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/companion/visits/${visitId}/verify-gate`, {
+    const res = await fetch(`${API_BASE}/v1/companion/visits/${visitId}/verify-gate`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -261,7 +263,7 @@ export const companionPortalApi = {
     }
   ): Promise<{ visit: CompanionAssignedVisit }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/companion/visits/${visitId}/stage`, {
+    const res = await fetch(`${API_BASE}/v1/companion/visits/${visitId}/stage`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -278,7 +280,7 @@ export const companionPortalApi = {
     payload: { reason: CompanionEmergencyReason; note?: string }
   ): Promise<{ alert: CompanionEmergencyAlertResult }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/companion/visits/${visitId}/sos`, {
+    const res = await fetch(`${API_BASE}/v1/companion/visits/${visitId}/sos`, {
       method: 'POST',
       credentials: 'include',
       headers: {

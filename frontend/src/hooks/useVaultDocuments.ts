@@ -11,6 +11,25 @@ import {
 import { DEMO_VAULT_DOCUMENTS } from '../data/demoVault';
 import { vaultApi, ApiDocument } from '../services/vault.api';
 
+const API_CATEGORY_META: Record<string, { cat: VaultCategory; en: string; ne: string }> = {
+  LABORATORY_REPORT: { cat: 'lab-reports', en: 'Laboratory Report', ne: 'प्रयोगशाला रिपोर्ट' },
+  PRESCRIPTION: { cat: 'prescriptions', en: 'Prescription', ne: 'प्रेस्क्रिप्सन' },
+  IMAGING_REPORT: { cat: 'imaging-reports', en: 'Imaging Report', ne: 'इमेजिङ रिपोर्ट' },
+  DISCHARGE_SUMMARY: { cat: 'discharge-summaries', en: 'Discharge Summary', ne: 'डिस्चार्ज सारांश' },
+  CONSULTATION_NOTE: { cat: 'consultation-notes', en: 'Consultation Note', ne: 'परामर्श नोट' },
+  OTHER: { cat: 'other', en: 'Other Document', ne: 'अन्य कागजात' },
+};
+
+const VAULT_TO_API_CATEGORY: Record<VaultCategory, string> = {
+  all: 'OTHER',
+  'lab-reports': 'LABORATORY_REPORT',
+  prescriptions: 'PRESCRIPTION',
+  'imaging-reports': 'IMAGING_REPORT',
+  'discharge-summaries': 'DISCHARGE_SUMMARY',
+  'consultation-notes': 'CONSULTATION_NOTE',
+  other: 'OTHER',
+};
+
 function mapApiToVaultDoc(apiDoc: ApiDocument): VaultDocument {
   const ext = apiDoc.originalFileName.split('.').pop()?.toUpperCase() || 'PDF';
   const fileType: 'PDF' | 'JPG' | 'PNG' =
@@ -19,12 +38,7 @@ function mapApiToVaultDoc(apiDoc: ApiDocument): VaultDocument {
   const sizeDisplay =
     apiDoc.fileSize >= 1024 * 1024 ? `${sizeMb} MB` : `${Math.round(apiDoc.fileSize / 1024)} KB`;
 
-  let cat: VaultCategory = 'other';
-  if (apiDoc.category === 'LABORATORY_REPORT') cat = 'lab-reports';
-  else if (apiDoc.category === 'PRESCRIPTION') cat = 'prescriptions';
-  else if (apiDoc.category === 'IMAGING_REPORT') cat = 'imaging-reports';
-  else if (apiDoc.category === 'DISCHARGE_SUMMARY') cat = 'discharge-summaries';
-  else if (apiDoc.category === 'CONSULTATION_NOTE') cat = 'consultation-notes';
+  const catMeta = API_CATEGORY_META[apiDoc.category] || API_CATEGORY_META.OTHER;
 
   const dateObj = apiDoc.documentDate ? new Date(apiDoc.documentDate) : new Date(apiDoc.createdAt);
   const dateStr = dateObj.toISOString().split('T')[0];
@@ -37,9 +51,9 @@ function mapApiToVaultDoc(apiDoc: ApiDocument): VaultDocument {
   return {
     id: apiDoc.id,
     title: apiDoc.title,
-    category: cat,
-    categoryLabelEn: apiDoc.category.replace(/_/g, ' '),
-    categoryLabelNe: apiDoc.category,
+    category: catMeta.cat,
+    categoryLabelEn: catMeta.en,
+    categoryLabelNe: catMeta.ne,
     facility: 'Personal Health Vault (Encrypted)',
     documentDate: dateStr,
     documentDateDisplay: dateDisplay,
@@ -335,6 +349,7 @@ export const useVaultDocuments = (): UseVaultDocumentsReturn => {
 
   const updateDocumentCategory = useCallback(
     async (id: string, newCategory: VaultCategory, labelEn: string, labelNe: string) => {
+      const previousDoc = documents.find((doc) => doc.id === id);
       setDocuments((prev) =>
         prev.map((doc) =>
           doc.id === id
@@ -348,17 +363,48 @@ export const useVaultDocuments = (): UseVaultDocumentsReturn => {
         )
       );
       setActiveChangeCategoryDocument(null);
-      showToast(`Category updated to "${labelEn}"`);
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+      if (isUuid) {
+        try {
+          await vaultApi.updateDocument(id, {
+            category: VAULT_TO_API_CATEGORY[newCategory] || 'OTHER',
+          });
+          showToast(`Category updated to "${labelEn}"`);
+        } catch {
+          if (previousDoc) {
+            setDocuments((prev) => prev.map((doc) => (doc.id === id ? previousDoc : doc)));
+          }
+          showToast('Unable to save category change. Please try again.');
+        }
+      } else {
+        showToast(`Category updated to "${labelEn}"`);
+      }
     },
-    [showToast]
+    [documents, showToast]
   );
 
   const updateDocumentNotes = useCallback(
-    (id: string, notes: string) => {
+    async (id: string, notes: string) => {
+      const previousDoc = documents.find((doc) => doc.id === id);
       setDocuments((prev) => prev.map((doc) => (doc.id === id ? { ...doc, notes } : doc)));
-      showToast('Notes saved.');
+
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+      if (isUuid) {
+        try {
+          await vaultApi.updateDocument(id, { notes });
+          showToast('Notes saved.');
+        } catch {
+          if (previousDoc) {
+            setDocuments((prev) => prev.map((doc) => (doc.id === id ? previousDoc : doc)));
+          }
+          showToast('Unable to save notes right now. Please try again.');
+        }
+      } else {
+        showToast('Notes saved.');
+      }
     },
-    [showToast]
+    [documents, showToast]
   );
 
   const deleteDocument = useCallback(

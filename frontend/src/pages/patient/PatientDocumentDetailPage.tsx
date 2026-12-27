@@ -22,6 +22,58 @@ import { VaultDocument, VaultCategory } from '../../types/vault';
 import { TRANSLATIONS } from '../../lib/translations';
 import { vaultApi } from '../../services/vault.api';
 
+const CATEGORY_META: Record<
+  string,
+  { cat: VaultCategory; en: string; ne: string; api: string }
+> = {
+  LABORATORY_REPORT: {
+    cat: 'lab-reports',
+    en: 'Laboratory Report',
+    ne: 'प्रयोगशाला रिपोर्ट',
+    api: 'LABORATORY_REPORT',
+  },
+  PRESCRIPTION: {
+    cat: 'prescriptions',
+    en: 'Prescription',
+    ne: 'प्रेस्क्रिप्सन',
+    api: 'PRESCRIPTION',
+  },
+  IMAGING_REPORT: {
+    cat: 'imaging-reports',
+    en: 'Imaging Report',
+    ne: 'इमेजिङ रिपोर्ट',
+    api: 'IMAGING_REPORT',
+  },
+  DISCHARGE_SUMMARY: {
+    cat: 'discharge-summaries',
+    en: 'Discharge Summary',
+    ne: 'डिस्चार्ज सारांश',
+    api: 'DISCHARGE_SUMMARY',
+  },
+  CONSULTATION_NOTE: {
+    cat: 'consultation-notes',
+    en: 'Consultation Note',
+    ne: 'परामर्श नोट',
+    api: 'CONSULTATION_NOTE',
+  },
+  OTHER: {
+    cat: 'other',
+    en: 'Other Document',
+    ne: 'अन्य कागजात',
+    api: 'OTHER',
+  },
+};
+
+const VAULT_TO_API_CATEGORY: Record<VaultCategory, string> = {
+  all: 'OTHER',
+  'lab-reports': 'LABORATORY_REPORT',
+  prescriptions: 'PRESCRIPTION',
+  'imaging-reports': 'IMAGING_REPORT',
+  'discharge-summaries': 'DISCHARGE_SUMMARY',
+  'consultation-notes': 'CONSULTATION_NOTE',
+  other: 'OTHER',
+};
+
 export const PatientDocumentDetailPage: React.FC = () => {
   const { documentId } = useParams<{ documentId: string }>();
   const navigate = useNavigate();
@@ -83,19 +135,14 @@ export const PatientDocumentDetailPage: React.FC = () => {
               year: 'numeric',
             });
 
-            let cat: VaultCategory = 'other';
-            if (found.category === 'LABORATORY_REPORT') cat = 'lab-reports';
-            else if (found.category === 'PRESCRIPTION') cat = 'prescriptions';
-            else if (found.category === 'IMAGING_REPORT') cat = 'imaging-reports';
-            else if (found.category === 'DISCHARGE_SUMMARY') cat = 'discharge-summaries';
-            else if (found.category === 'CONSULTATION_NOTE') cat = 'consultation-notes';
+            const catMeta = CATEGORY_META[found.category] || CATEGORY_META.OTHER;
 
             setDocument({
               id: found.id,
               title: found.title,
-              category: cat,
-              categoryLabelEn: found.category.replace(/_/g, ' '),
-              categoryLabelNe: found.category.replace(/_/g, ' '),
+              category: catMeta.cat,
+              categoryLabelEn: catMeta.en,
+              categoryLabelNe: catMeta.ne,
               facility: 'Personal Health Vault',
               documentDate: dateStr,
               documentDateDisplay: dateDisplay,
@@ -242,6 +289,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
   };
 
   const handleSaveNotes = async (newNotes: string) => {
+    const previousNotes = document.notes;
     setDocument((prev) => (prev ? { ...prev, notes: newNotes } : null));
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       document.id
@@ -249,16 +297,22 @@ export const PatientDocumentDetailPage: React.FC = () => {
     if (isUuid) {
       try {
         await vaultApi.updateDocument(document.id, { notes: newNotes });
+        showToast(isEn ? 'Notes saved to your encrypted vault.' : 'नोट सुरक्षित गरियो।');
       } catch {
-        // Ignore in test
+        setDocument((prev) => (prev ? { ...prev, notes: previousNotes } : null));
+        showToast(
+          isEn
+            ? "Couldn't save notes right now. Please try again."
+            : 'नोट सेभ गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
       }
     }
   };
 
   const handleEditTitle = async (newTitle: string) => {
+    const previousTitle = document.title;
     setDocument((prev) => (prev ? { ...prev, title: newTitle } : null));
     setIsEditTitleOpen(false);
-    showToast(isEn ? 'Title updated.' : 'शीर्षक अद्यावधिक भयो।');
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
       document.id
@@ -266,9 +320,17 @@ export const PatientDocumentDetailPage: React.FC = () => {
     if (isUuid) {
       try {
         await vaultApi.updateDocument(document.id, { title: newTitle });
+        showToast(isEn ? 'Title updated.' : 'शीर्षक अद्यावधिक भयो।');
       } catch {
-        // Ignore in test
+        setDocument((prev) => (prev ? { ...prev, title: previousTitle } : null));
+        showToast(
+          isEn
+            ? "Couldn't update title right now. Please try again."
+            : 'शीर्षक अद्यावधिक गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
       }
+    } else {
+      showToast(isEn ? 'Title updated.' : 'शीर्षक अद्यावधिक भयो।');
     }
   };
 
@@ -278,6 +340,7 @@ export const PatientDocumentDetailPage: React.FC = () => {
     labelEn: string,
     labelNe: string
   ) => {
+    const previousDoc = document;
     setDocument((prev) =>
       prev
         ? {
@@ -289,7 +352,27 @@ export const PatientDocumentDetailPage: React.FC = () => {
         : null
     );
     setIsChangeCatOpen(false);
-    showToast(isEn ? 'Category updated.' : 'वर्ग अद्यावधिक भयो।');
+
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      document.id
+    );
+    if (isUuid) {
+      try {
+        await vaultApi.updateDocument(document.id, {
+          category: VAULT_TO_API_CATEGORY[newCategory] || 'OTHER',
+        });
+        showToast(isEn ? 'Category updated.' : 'वर्ग अद्यावधिक भयो।');
+      } catch {
+        setDocument(previousDoc);
+        showToast(
+          isEn
+            ? "Couldn't update category right now. Please try again."
+            : 'वर्ग अद्यावधिक गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
+      }
+    } else {
+      showToast(isEn ? 'Category updated.' : 'वर्ग अद्यावधिक भयो।');
+    }
   };
 
   const handleDelete = async () => {
@@ -301,7 +384,12 @@ export const PatientDocumentDetailPage: React.FC = () => {
       try {
         await vaultApi.deleteDocument(document.id);
       } catch {
-        // Ignore in test
+        showToast(
+          isEn
+            ? "Couldn't delete document right now. Please try again."
+            : 'कागजात हटाउन सकिएन। कृपया पुनः प्रयास गर्नुहोस्।'
+        );
+        return;
       }
     }
     navigate('/patient/vault');
@@ -446,7 +534,13 @@ export const PatientDocumentDetailPage: React.FC = () => {
 
           {/* Block B: Physical Paper-Desk Viewer (Second on Mobile, Left 7-Col Stage on Desktop) */}
           <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:row-span-2">
-            <DocumentPreview document={document} language={language} />
+            <DocumentPreview
+              document={document}
+              language={language}
+              onDownload={() => {
+                void handleDownload();
+              }}
+            />
           </div>
 
           {/* Block C: Personal Notes & File Information (Third on Mobile, Bottom-Right on Desktop) */}

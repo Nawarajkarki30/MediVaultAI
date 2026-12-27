@@ -101,6 +101,7 @@ export class VaultService {
     }
 
     // 3. Cryptographic envelope preparation
+    const plaintextBytes = fileBuffer.length;
     const docId = crypto.randomUUID();
     const storageKey = crypto.randomUUID();
     const masterKek = getMasterKek();
@@ -151,7 +152,7 @@ export class VaultService {
         originalFileName: validated.sanitizedFileName,
         mimeType: validated.mimeType,
         category: category || DocumentCategory.OTHER,
-        fileSize: encResult.sha256Checksum ? encResult.ciphertext.length : fileBuffer.length,
+        fileSize: plaintextBytes,
         documentDate,
         notes,
         storage: {

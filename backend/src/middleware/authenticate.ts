@@ -65,3 +65,25 @@ export function requireRole(...allowedRoles: Role[]) {
     next();
   };
 }
+
+/**
+ * Defense-in-depth guard ensuring the authenticated account has a verified email address.
+ * Protects sensitive patient endpoints even if email verification is revoked post-login.
+ */
+export function requireVerifiedEmail(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.user) {
+    return next(new AppError('Authentication required', 401));
+  }
+
+  if (!req.user.emailVerified) {
+    return next(
+      new AppError(
+        'Email verification is required to access your personal health vault and patient services.',
+        403,
+        'AUTH_EMAIL_UNVERIFIED'
+      )
+    );
+  }
+
+  next();
+}

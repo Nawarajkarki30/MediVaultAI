@@ -5,15 +5,16 @@
 import { Router } from 'express';
 import { Role } from '@medivault/database';
 import { intelligenceController } from '../controllers/intelligence.controller';
-import { authenticate, requireRole } from '../middleware/authenticate';
+import { authenticate, requireRole, requireVerifiedEmail } from '../middleware/authenticate';
 import { csrfProtection } from '../middleware/csrf';
 import { intelligenceRateLimiter } from '../middleware/rateLimiter';
 
 const router = Router({ mergeParams: true });
 
-// All document intelligence routes strictly require an authenticated PATIENT session
+// All document intelligence routes strictly require an authenticated, verified PATIENT session
 router.use(authenticate);
 router.use(requireRole(Role.PATIENT));
+router.use(requireVerifiedEmail);
 
 // POST /api/vault/:documentId/intelligence (Request extraction)
 router.post('/', intelligenceRateLimiter, csrfProtection, (req, res, next) =>

@@ -120,8 +120,20 @@ export const DemoReportModal: React.FC<DemoReportModalProps> = ({ report, onClos
         <div className="p-6 space-y-5 overflow-y-auto">
           {/* Calm Encryption & Informational Notice */}
           <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F8F5] border border-[#DCE8E0] text-xs text-[#44545B]">
-            <p className="font-semibold text-[#075D30]">{t.demoReportModalTitle}</p>
-            <p className="mt-0.5 leading-relaxed">{t.demoReportNotice}</p>
+            <p className="font-semibold text-[#075D30]">
+              {isRealDocument
+                ? isEn
+                  ? 'Encrypted Personal Health Record'
+                  : 'सुरक्षित व्यक्तिगत मेडिकल अभिलेख'
+                : t.demoReportModalTitle}
+            </p>
+            <p className="mt-0.5 leading-relaxed">
+              {isRealDocument
+                ? isEn
+                  ? 'Stored with AES-256-GCM encryption in your private vault. Summaries are informational only and never replace medical advice.'
+                  : 'यो कागजात तपाईंको निजी भल्टमा AES-256-GCM इन्क्रिप्सनसहित सुरक्षित छ। यो केवल जानकारीका लागि हो।'
+                : t.demoReportNotice}
+            </p>
           </div>
 
           {/* Metadata Ledger Grid */}

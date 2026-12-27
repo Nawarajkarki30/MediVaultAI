@@ -4,7 +4,7 @@
 import { Router } from 'express';
 import { Role } from '@medivault/database';
 import { vaultController } from '../controllers/vault.controller';
-import { authenticate, requireRole } from '../middleware/authenticate';
+import { authenticate, requireRole, requireVerifiedEmail } from '../middleware/authenticate';
 import { csrfProtection } from '../middleware/csrf';
 import { requestTimeout } from '../middleware/requestTimeout';
 import { uploadRateLimiter } from '../middleware/rateLimiter';
@@ -15,9 +15,10 @@ const router = Router();
 // Apply request timeout guard across all vault operations
 router.use(requestTimeout());
 
-// All medical vault routes strictly require an authenticated PATIENT session
+// All medical vault routes strictly require an authenticated, verified PATIENT session
 router.use(authenticate);
 router.use(requireRole(Role.PATIENT));
+router.use(requireVerifiedEmail);
 
 // Document Intelligence routes (supporting both /:documentId/intelligence and /documents/:documentId/intelligence)
 router.use('/:documentId/intelligence', intelligenceRouter);

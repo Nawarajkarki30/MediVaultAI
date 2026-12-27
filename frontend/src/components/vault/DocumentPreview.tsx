@@ -1,21 +1,100 @@
 import React, { useState } from 'react';
-import { ZoomIn, ZoomOut, RotateCcw, Printer, AlertCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Printer,
+  AlertCircle,
+  Lock,
+  Download,
+  FileSearch,
+  FileText,
+} from 'lucide-react';
 import { VaultDocument } from '../../types/vault';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface DocumentPreviewProps {
   document: VaultDocument;
   language: DashboardLanguage;
+  onDownload?: () => void;
 }
 
-export const DocumentPreview: React.FC<DocumentPreviewProps> = ({ document, language }) => {
+export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
+  document,
+  language,
+  onDownload,
+}) => {
   const t = TRANSLATIONS[language];
   const isEn = language === 'en';
   const [zoomLevel, setZoomLevel] = useState(100);
+  const isRealEncryptedDoc = UUID_REGEX.test(document.id);
 
   const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 15, 150));
   const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 15, 70));
+
+  if (isRealEncryptedDoc) {
+    return (
+      <div className="rounded-[22px] bg-[#EFEFE9]/90 border border-[#E0E5DF] p-1.5">
+        <div className="bg-white rounded-[17px] border border-[#DFE5DF] overflow-hidden">
+          <div className="bg-[#FAFBF9] border-b border-[#E5EAE5] px-4 py-2.5 flex items-center justify-between text-xs text-[#4C5B61]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#075D30]">
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isEn ? 'AES-256-GCM Encrypted File' : 'AES-256-GCM सुरक्षित फाइल'}</span>
+            </span>
+            <span className="text-[11px] font-mono text-[#6E7D84] tabular-nums">
+              {document.fileType} · {document.fileSize} · #{document.id.slice(0, 8).toUpperCase()}
+            </span>
+          </div>
+
+          <div className="p-6 sm:p-8 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center">
+              <FileText className="w-6 h-6" aria-hidden="true" />
+            </div>
+
+            <div className="space-y-1 max-w-md mx-auto">
+              <h3 className="text-sm sm:text-base font-semibold text-[#1E2629]">
+                {document.title}
+              </h3>
+              <p className="text-xs text-[#64737A] leading-relaxed">
+                {isEn
+                  ? 'Your original file is stored encrypted with a per-document key and verified before release. Download the original file or run local Document Intelligence to inspect extracted values.'
+                  : 'तपाईंको मूल कागजात छुट्टै इन्क्रिप्सन साँचोद्वारा सुरक्षित छ। मूल फाइल डाउनलोड गर्नुहोस् वा विवरण निकाल्न कागजात जाँच चलाउनुहोस्।'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              {onDownload && (
+                <button
+                  type="button"
+                  onClick={onDownload}
+                  className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? `Download Original (${document.fileType})`
+                      : `मूल फाइल डाउनलोड (${document.fileType})`}
+                  </span>
+                </button>
+              )}
+
+              <Link
+                to={`/patient/vault/${document.id}/intelligence`}
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] hover:bg-[#EFEFE9] text-[#1E2629] text-xs font-semibold transition-colors"
+              >
+                <FileSearch className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
+                <span>{isEn ? 'Extract & Review Fields' : 'विवरण निकाल्नुहोस् र जाँच्नुहोस्'}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     /* Signature Double-Bezel Frame Wrapping the Warm Paper-Desk Viewer (Tailored Tightly Around Sheet) */

@@ -69,6 +69,21 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
     }
   };
 
+  const normalizeCategory = (raw: string): Exclude<DocumentCategoryFilter, 'ALL'> => {
+    switch (raw) {
+      case 'LAB_REPORT':
+      case 'LABORATORY_REPORT':
+        return 'LAB_REPORT';
+      case 'IMAGING':
+      case 'IMAGING_REPORT':
+        return 'IMAGING';
+      case 'PRESCRIPTION':
+        return 'PRESCRIPTION';
+      default:
+        return 'OTHER';
+    }
+  };
+
   const categoryCounts = useMemo(() => {
     const counts: Record<DocumentCategoryFilter, number> = {
       ALL: documents.length,
@@ -78,18 +93,15 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
       OTHER: 0,
     };
     documents.forEach((doc) => {
-      if (counts[doc.category] !== undefined) {
-        counts[doc.category]++;
-      } else {
-        counts.OTHER++;
-      }
+      const normalized = normalizeCategory(doc.category);
+      counts[normalized]++;
     });
     return counts;
   }, [documents]);
 
   const filteredDocuments = useMemo(() => {
     return documents.filter((doc) => {
-      if (activeCategory !== 'ALL' && doc.category !== activeCategory) {
+      if (activeCategory !== 'ALL' && normalizeCategory(doc.category) !== activeCategory) {
         return false;
       }
       if (searchQuery.trim()) {
@@ -106,7 +118,7 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
   }, [documents, activeCategory, searchQuery]);
 
   const getCategoryIcon = (category: string) => {
-    switch (category) {
+    switch (normalizeCategory(category)) {
       case 'LAB_REPORT':
         return <FlaskConical className="w-4 h-4 text-[#075D30]" aria-hidden="true" />;
       case 'IMAGING':
@@ -119,7 +131,7 @@ export const Step1SelectDocuments: React.FC<Step1SelectDocumentsProps> = ({
   };
 
   const getCategoryLabel = (category: string) => {
-    switch (category) {
+    switch (normalizeCategory(category)) {
       case 'LAB_REPORT':
         return t.wizardFilterLab;
       case 'IMAGING':

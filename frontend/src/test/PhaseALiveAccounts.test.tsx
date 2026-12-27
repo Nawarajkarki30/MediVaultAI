@@ -9,7 +9,11 @@ import { PatientAIExplanationDetailPage } from '../pages/patient/PatientAIExplan
 import { PatientCompanionsPage } from '../pages/patient/PatientCompanionsPage';
 import { PatientSettingsPage } from '../pages/patient/PatientSettingsPage';
 import { PatientFamilySharingPage } from '../pages/patient/PatientFamilySharingPage';
+import { PatientDocumentDetailPage } from '../pages/patient/PatientDocumentDetailPage';
+import { PatientDocumentIntelligencePage } from '../pages/patient/PatientDocumentIntelligencePage';
+import { PatientFamilyInvitePage } from '../pages/patient/PatientFamilyInvitePage';
 import { vaultApi } from '../services/vault.api';
+import { intelligenceApi } from '../services/intelligence.api';
 import { familySharingApi } from '../services/familySharing.api';
 import { companionsApi } from '../services/companions.api';
 import { patientProfileApi } from '../services/patientProfile.api';
@@ -153,5 +157,88 @@ describe('Phase A — Live Accounts Show Strictly Real Data (Zero Sample Leaks)'
     expect(screen.queryByTestId('sample-mode-footer')).not.toBeInTheDocument();
     expect(screen.queryByTestId('live-mode-footer')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Live/i })).not.toBeInTheDocument();
+  });
+
+  it('Document Detail: live uploaded UUID shows encrypted file preview (never fake Vitamin D table)', async () => {
+    const uuid = '11111111-2222-3333-4444-555555555555';
+    vi.spyOn(vaultApi, 'listDocuments').mockResolvedValue({
+      success: true,
+      documents: [
+        {
+          id: uuid,
+          title: 'Koshi Hospital Blood Sugar Report',
+          originalFileName: 'koshi_blood_sugar.pdf',
+          mimeType: 'application/pdf',
+          category: 'LABORATORY_REPORT',
+          fileSize: 245760,
+          status: 'ACTIVE',
+          notes: 'Fasting sample',
+          documentDate: '2026-12-20T00:00:00.000Z',
+          createdAt: '2026-12-20T05:00:00.000Z',
+          updatedAt: '2026-12-20T05:00:00.000Z',
+        },
+      ],
+      stats: { usedBytes: 245760, quotaBytes: 104857600, documentCount: 1, usedPercentage: 0.2 },
+    });
+
+    renderLiveRoute(
+      `/patient/vault/${uuid}`,
+      <PatientDocumentDetailPage />,
+      '/patient/vault/:documentId'
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/AES-256-GCM Encrypted File/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Laboratory Report/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Vitamin D \(25-OH\)/i)).not.toBeInTheDocument();
+  });
+
+  it('Document Intelligence: live UUID defaults to local extraction card (never fake City Medical Center CBC)', async () => {
+    const uuid = '11111111-2222-3333-4444-555555555555';
+    vi.spyOn(intelligenceApi, 'getIntelligenceResult').mockResolvedValueOnce({
+      jobStatus: 'NOT_REQUESTED',
+      data: null,
+      revisionNumber: 0,
+    });
+
+    renderLiveRoute(
+      `/patient/vault/${uuid}/intelligence`,
+      <PatientDocumentIntelligencePage />,
+      '/patient/vault/:documentId/intelligence'
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Local Document Intelligence Ready/i)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/City Medical Center/i)).not.toBeInTheDocument();
+  });
+
+  it('Family Invite Step 1: classifies backend LABORATORY_REPORT under Lab Report instead of Other', async () => {
+    const uuid = '11111111-2222-3333-4444-555555555555';
+    vi.spyOn(familySharingApi, 'getSharableDocuments').mockResolvedValueOnce({
+      success: true,
+      documents: [
+        {
+          id: uuid,
+          title: 'Koshi Hospital Blood Sugar Report',
+          category: 'LABORATORY_REPORT' as unknown as 'LAB_REPORT',
+          originalFileName: 'koshi_blood_sugar.pdf',
+          fileSize: 245760,
+          mimeType: 'application/pdf',
+          createdAt: '2026-12-20T05:00:00.000Z',
+          documentDate: '2026-12-20T00:00:00.000Z',
+          notes: null,
+        },
+      ],
+    });
+
+    renderLiveRoute('/patient/family-sharing/invite', <PatientFamilyInvitePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Koshi Hospital Blood Sugar Report/i)).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /Lab Report\s*1/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Other\s*0/i })).toBeInTheDocument();
   });
 });

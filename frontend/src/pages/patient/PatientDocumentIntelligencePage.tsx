@@ -31,8 +31,10 @@ import {
 import { intelligenceApi } from '../../services/intelligence.api';
 import { TRANSLATIONS } from '../../lib/translations';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const PatientDocumentIntelligencePage: React.FC = () => {
-  const { documentId = 'doc-01' } = useParams<{ documentId: string }>();
+  const { documentId: routeDocumentId } = useParams<{ documentId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -41,8 +43,17 @@ export const PatientDocumentIntelligencePage: React.FC = () => {
   const t = TRANSLATIONS[language];
   const isEn = language === 'en';
 
-  const stateQuery = searchParams.get('state') || 'standard';
-  const [activeDemoState, setActiveDemoState] = useState<string>(stateQuery);
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
+  const documentId = routeDocumentId || (isLiveSession ? '' : 'doc-01');
+  const isUuidDocument = UUID_REGEX.test(documentId);
+
+  const explicitStateParam = searchParams.get('state');
+  const initialState = explicitStateParam || (isLiveSession ? 'live' : 'standard');
+  const [activeDemoState, setActiveDemoState] = useState<string>(initialState);
 
   // Live API State
   const [isLiveLoading, setIsLiveLoading] = useState<boolean>(false);
@@ -67,22 +78,22 @@ export const PatientDocumentIntelligencePage: React.FC = () => {
   };
 
   const fetchLiveResult = useCallback(async () => {
-    if (activeDemoState !== 'live') return;
+    if (activeDemoState !== 'live' || !isUuidDocument) return;
     setIsLiveLoading(true);
     setLiveErrorMessage(null);
     try {
       const res = await intelligenceApi.getIntelligenceResult(documentId);
-      setLiveJobStatus(res.jobStatus);
-      if (res.data) {
+      setLiveJobStatus(res?.jobStatus || 'NOT_REQUESTED');
+      if (res?.data) {
         setLiveData(res.data);
-        setRevisionNumber(res.revisionNumber);
+        setRevisionNumber(res.revisionNumber ?? 0);
       }
     } catch (err: unknown) {
       setLiveErrorMessage((err as Error).message);
     } finally {
       setIsLiveLoading(false);
     }
-  }, [activeDemoState, documentId]);
+  }, [activeDemoState, documentId, isUuidDocument]);
 
   useEffect(() => {
     if (activeDemoState === 'live') {
@@ -299,6 +310,142 @@ export const PatientDocumentIntelligencePage: React.FC = () => {
     showToast('Original document downloaded.');
   };
 
+  // On live accounts without an explicit demo ?state=, never fall back to fake City Medical Center CBC data
+  if (isLiveSession && !explicitStateParam) {
+    if (!isUuidDocument) {
+      return (
+        <DashboardLayout dashboard={dashboard}>
+          <div className="max-w-xl mx-auto p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]">
+            <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-8 sm:p-10 text-center space-y-4">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center">
+                <Play className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1.5">
+                <h1 className="text-lg sm:text-xl font-semibold text-[#1E2629] tracking-tight">
+                  {isEn ? 'Choose a Vault Report to Extract' : 'विवरण निकाल्न भल्टबाट रिपोर्ट छान्नुहोस्'}
+                </h1>
+                <p className="text-xs sm:text-[13px] text-[#526066] leading-relaxed max-w-md mx-auto">
+                  {isEn
+                    ? 'Open any uploaded report in your Health Vault and select "Extract & Review Fields" to verify lab values locally before generating plain-language AI explanations.'
+                    : 'आफ्नो हेल्थ भल्टमा अपलोड गरिएको रिपोर्ट खोलेर स्थानीय रूपमा मानहरू निकाल्नुहोस् र रुजु गर्नुहोस्।'}
+                </p>
+              </div>
+              <div className="pt-1">
+                <Link
+                  to="/patient/vault"
+                  className="inline-flex items-center gap-1.5 px-5 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                >
+                  <span>{isEn ? 'Open My Health Vault' : 'मेरो हेल्थ भल्ट खोल्नुहोस्'}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </DashboardLayout>
+      );
+    }
+
+    if (!liveData) {
+      const isProcessing = liveJobStatus === 'QUEUED' || liveJobStatus === 'PROCESSING';
+      return (
+        <DashboardLayout dashboard={dashboard}>
+          <div className="max-w-xl mx-auto space-y-4">
+            <Link
+              to={`/patient/vault/${documentId}`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#526066] hover:text-[#075D30]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.backToVault}</span>
+            </Link>
+
+            <div className="p-1.5 rounded-[26px] bg-[#EFEFE9] border border-[#E0E5DF]">
+              <div className="bg-white rounded-[20px] border border-[#E5E9E4] p-7 sm:p-9 text-center space-y-4">
+                <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EAF4EE] text-[#075D30] flex items-center justify-center">
+                  {isProcessing || isLiveLoading ? (
+                    <RefreshCw className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Play className="w-5 h-5" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <h1 className="text-lg font-semibold text-[#1E2629]">
+                    {isProcessing
+                      ? isEn
+                        ? 'Extracting report values locally…'
+                        : 'रिपोर्टका मानहरू स्थानीय रूपमा निकालिँदैछ…'
+                      : isEn
+                        ? 'Local Document Intelligence Ready'
+                        : 'स्थानीय कागजात विश्लेषण तयार छ'}
+                  </h1>
+                  <p className="text-xs text-[#526066] leading-relaxed max-w-md mx-auto">
+                    {isProcessing
+                      ? isEn
+                        ? 'Your encrypted document is being processed offline on the local extraction worker. This page updates automatically when ready for your review.'
+                        : 'तपाईंको सुरक्षित कागजात स्थानीय प्रणालीमा प्रशोधन हुँदैछ। तयार हुनासाथ यहाँ देखिनेछ।'
+                      : isEn
+                        ? 'Run offline extraction to pull lab values and reference ranges from your encrypted file. You review and confirm every value before AI Explanations unlock.'
+                        : 'आफ्नो सुरक्षित फाइलबाट ल्याब मानहरू निकाल्न तल थिच्नुहोस्। तपाईंले रुजु गरेपछि मात्र सरल व्याख्या खुल्छ।'}
+                  </p>
+                </div>
+
+                {liveErrorMessage && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-xl bg-[#FDF2F2] border border-[#EBCACA] text-xs text-[#8E2828] text-left"
+                  >
+                    {liveErrorMessage}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  {isProcessing ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleCancelLiveExtraction();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] text-xs font-semibold text-[#526066] hover:text-[#A83232]"
+                    >
+                      <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{isEn ? 'Cancel Extraction' : 'रद्द गर्नुहोस्'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isLiveLoading}
+                      onClick={() => {
+                        void handleRequestLiveExtraction();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    >
+                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {isEn ? 'Extract Values Locally' : 'मानहरू स्थानीय रूपमा निकाल्नुहोस्'}
+                      </span>
+                    </button>
+                  )}
+
+                  {liveErrorMessage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void fetchLiveResult();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] text-xs font-semibold text-[#1E2629]"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{isEn ? 'Try Again' : 'पुनः प्रयास'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </DashboardLayout>
+      );
+    }
+  }
+
   return (
     <DashboardLayout dashboard={dashboard}>
       <div
@@ -329,8 +476,9 @@ export const PatientDocumentIntelligencePage: React.FC = () => {
             <div className="flex items-center gap-1 shrink-0">
               <ReviewStatusBadge status={mergedData.status} language={language} size="sm" />
 
-              {/* Discreet Popover for Scenario & Engine Switching */}
-              <details className="relative group">
+              {/* Scenario switcher shown only on non-live / demo test renders */}
+              {!isLiveSession && (
+                <details className="relative group">
                 <summary
                   aria-label="Extraction engine options"
                   title="Extraction engine & review state"
@@ -365,6 +513,7 @@ export const PatientDocumentIntelligencePage: React.FC = () => {
                   </select>
                 </div>
               </details>
+              )}
             </div>
           </div>
 

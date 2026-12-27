@@ -342,8 +342,8 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                     filters={filters}
                     onFilterChange={setFilters}
                     onClearFilters={handleClearFilters}
-                    sharingMembers={data.sharingMembers}
-                    categories={data.categories}
+                    sharingMembers={data.sharingMembers ?? []}
+                    categories={data.categories ?? []}
                     summary={data.summary}
                     t={t}
                   />
@@ -353,7 +353,7 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
               {/* Main Documents Workspace */}
               <div className="flex-1 min-w-0">
                 <SharedWithMeToolbar
-                  totalCount={data?.pagination.total ?? 0}
+                  totalCount={data?.pagination?.total ?? data?.documents?.length ?? 0}
                   filters={filters}
                   onFilterChange={setFilters}
                   onOpenMobileFilters={() => setIsMobileFiltersOpen(true)}
@@ -405,7 +405,7 @@ export const SharedWithMePage: React.FC<SharedWithMePageProps> = ({ isDemo = fal
                     </section>
 
                     {/* Pagination */}
-                    {data.pagination.totalPages > 1 && (
+                    {(data.pagination?.totalPages ?? 1) > 1 && (
                       <div className="flex items-center justify-between pt-4 px-1 text-xs text-[#64737A]">
                         <span>
                           {t.screen06PaginationShowing

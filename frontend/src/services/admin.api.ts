@@ -78,8 +78,10 @@ export interface AdminAuditEventRecord {
   createdAt: string;
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
 async function fetchCsrfToken(): Promise<string> {
-  const res = await fetch('/api/auth/csrf', {
+  const res = await fetch(`${API_BASE}/auth/csrf`, {
     method: 'GET',
     credentials: 'include',
   });
@@ -97,7 +99,7 @@ async function handleJson<T>(res: Response, fallback: string): Promise<T> {
 
 export const adminApi = {
   async getOverview(): Promise<{ overview: AdminPlatformOverview }> {
-    const res = await fetch('/api/v1/admin/overview', { method: 'GET', credentials: 'include' });
+    const res = await fetch(`${API_BASE}/v1/admin/overview`, { method: 'GET', credentials: 'include' });
     return handleJson(res, 'Unable to load platform overview.');
   },
 
@@ -109,7 +111,7 @@ export const adminApi = {
     if (params?.status) qs.set('status', params.status);
     if (params?.search) qs.set('search', params.search);
     const query = qs.toString() ? `?${qs.toString()}` : '';
-    const res = await fetch(`/api/v1/admin/companions${query}`, {
+    const res = await fetch(`${API_BASE}/v1/admin/companions${query}`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -129,7 +131,7 @@ export const adminApi = {
     auditEvent: AdminAuditEventRecord;
   }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/admin/companions/${encodeURIComponent(companionId)}/verify`, {
+    const res = await fetch(`${API_BASE}/v1/admin/companions/${encodeURIComponent(companionId)}/verify`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -143,7 +145,7 @@ export const adminApi = {
 
   async listSafetyIncidents(status?: string): Promise<{ incidents: AdminSafetyIncidentRecord[] }> {
     const query = status ? `?status=${encodeURIComponent(status)}` : '';
-    const res = await fetch(`/api/v1/admin/incidents${query}`, {
+    const res = await fetch(`${API_BASE}/v1/admin/incidents${query}`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -162,7 +164,7 @@ export const adminApi = {
     auditEvent: AdminAuditEventRecord;
   }> {
     const csrfToken = await fetchCsrfToken();
-    const res = await fetch(`/api/v1/admin/incidents/${encodeURIComponent(incidentId)}/resolve`, {
+    const res = await fetch(`${API_BASE}/v1/admin/incidents/${encodeURIComponent(incidentId)}/resolve`, {
       method: 'PATCH',
       credentials: 'include',
       headers: {
@@ -175,7 +177,7 @@ export const adminApi = {
   },
 
   async listAuditLogs(limit = 50): Promise<{ events: AdminAuditEventRecord[] }> {
-    const res = await fetch(`/api/v1/admin/audit-logs?limit=${limit}`, {
+    const res = await fetch(`${API_BASE}/v1/admin/audit-logs?limit=${limit}`, {
       method: 'GET',
       credentials: 'include',
     });

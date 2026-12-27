@@ -22,15 +22,17 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { FamilyInvitationPage } from './pages/family/FamilyInvitationPage';
 import { SharedWithMePage } from './pages/family/SharedWithMePage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { AppErrorBoundary } from './components/common/AppErrorBoundary';
 import { TermsOfServicePage } from './pages/legal/TermsOfServicePage';
 import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    <AppErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
           {/* Public Landing & Legal Pages */}
           <Route path="/" element={<HomePage />} />
           <Route path="/terms" element={<TermsOfServicePage />} />
@@ -238,10 +240,11 @@ export const App: React.FC = () => {
           <Route path="/demo/admin" element={<AdminDashboardPage isDemo={true} />} />
 
           {/* 404 Fallback */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </AppErrorBoundary>
   );
 };
 

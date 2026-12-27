@@ -385,3 +385,17 @@ export const sharingResendRateLimiter = createRateLimiter({
   keyGenerator: (req: Request) =>
     req.user?.id ? `sharing_resend_user_${req.user.id}` : `sharing_resend_ip_${getClientIp(req)}`,
 });
+
+/**
+ * Rate limiter for patient companion bookings, SOS triggers, and incident reports:
+ * Maximum 15 mutating companion requests per user per 15 minutes.
+ */
+export const companionActionRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 15,
+  message:
+    'Too many companion booking or safety requests in a short window. Please wait a few minutes or call 100 / 102 directly for emergencies.',
+  code: 'COMPANION_RATE_LIMIT_EXCEEDED',
+  keyGenerator: (req: Request) =>
+    req.user?.id ? `companion_user_${req.user.id}` : `companion_ip_${getClientIp(req)}`,
+});

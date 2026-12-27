@@ -40,15 +40,27 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
     typeDisplay: string;
   } | null>(null);
 
+  const [documentTitle, setDocumentTitle] = useState('');
+  const [documentCategory, setDocumentCategory] = useState('LABORATORY_REPORT');
+  const [documentDate, setDocumentDate] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [successNotice, setSuccessNotice] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
+  const isEn = language === 'en';
+  const isLiveSession =
+    typeof window !== 'undefined' &&
+    window.localStorage.getItem('medivault_live_session') === 'true' &&
+    !window.location.pathname.startsWith('/demo');
+
   useEffect(() => {
     if (isOpen) {
       closeBtnRef.current?.focus();
       setSelectedFile(null);
+      setDocumentTitle('');
+      setDocumentCategory('LABORATORY_REPORT');
+      setDocumentDate('');
       setErrorMessage(null);
       setIsProcessing(false);
       setSuccessNotice(false);
@@ -96,6 +108,9 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
       sizeDisplay,
       typeDisplay,
     });
+    if (!documentTitle.trim()) {
+      setDocumentTitle(file.name.replace(/\.[^.]+$/, ''));
+    }
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -140,11 +155,22 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
       if (selectedFile.file && selectedFile.file.size > 0) {
         try {
           await vaultApi.uploadDocument(selectedFile.file, {
-            title: selectedFile.name,
+            title: documentTitle.trim() || selectedFile.name.replace(/\.[^.]+$/, ''),
+            category: documentCategory,
+            documentDate: documentDate || undefined,
           });
           onUploadSuccess?.();
         } catch (apiErr) {
           const err = apiErr as Error;
+          if (isLiveSession) {
+            throw new Error(
+              err.message && !err.message.includes('Failed to fetch')
+                ? err.message
+                : isEn
+                  ? "Couldn't upload to the MediVault server right now. Please check your connection and try again."
+                  : 'अहिले मेडिभल्ट सर्भरमा अपलोड गर्न सकिएन। कृपया इन्टरनेट जाँच गरी पुनः प्रयास गर्नुहोस्।'
+            );
+          }
           if (err.message && !err.message.includes('Failed to fetch')) {
             throw err;
           }
@@ -276,6 +302,57 @@ export const UploadDocumentModal: React.FC<UploadDocumentModalProps> = ({
             </button>
           </div>
         )}
+
+        {/* Document Title, Category & Optional Date */}
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="vault-upload-title" className="block text-xs font-medium text-[#2A3438] mb-1">
+              {isEn ? 'Document Name' : 'कागजातको नाम'}
+            </label>
+            <input
+              id="vault-upload-title"
+              type="text"
+              value={documentTitle}
+              onChange={(e) => setDocumentTitle(e.target.value)}
+              placeholder={isEn ? 'e.g. Koshi Hospital Blood Sugar Report' : 'जस्तै: रक्त परीक्षण रिपोर्ट'}
+              className="w-full px-3.5 h-10 rounded-xl border border-[#D4DDD7] text-xs text-[#1E2629] placeholder:text-[#8E9CA3] focus:outline-none focus:ring-2 focus:ring-[#075D30]/20 focus:border-[#075D30] bg-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="vault-upload-category" className="block text-xs font-medium text-[#2A3438] mb-1">
+                {isEn ? 'Category' : 'वर्ग'}
+              </label>
+              <select
+                id="vault-upload-category"
+                value={documentCategory}
+                onChange={(e) => setDocumentCategory(e.target.value)}
+                className="w-full pl-3.5 pr-9 h-10 rounded-xl border border-[#D4DDD7] text-xs text-[#1E2629] focus:outline-none focus:ring-2 focus:ring-[#075D30]/20 focus:border-[#075D30] bg-white appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:14px_14px] bg-[right_12px_center] bg-no-repeat"
+              >
+                <option value="LABORATORY_REPORT">{t.catLabReports}</option>
+                <option value="PRESCRIPTION">{t.catPrescriptions}</option>
+                <option value="IMAGING_REPORT">{t.catImaging}</option>
+                <option value="DISCHARGE_SUMMARY">{t.catDischarge}</option>
+                <option value="CONSULTATION_NOTE">{t.catConsultation}</option>
+                <option value="OTHER">{t.catOther}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="vault-upload-date" className="block text-xs font-medium text-[#2A3438] mb-1">
+                {isEn ? 'Report Date (optional)' : 'रिपोर्ट मिति (ऐच्छिक)'}
+              </label>
+              <input
+                id="vault-upload-date"
+                type="date"
+                value={documentDate}
+                onChange={(e) => setDocumentDate(e.target.value)}
+                className="w-full px-3 h-10 rounded-xl border border-[#D4DDD7] text-xs text-[#1E2629] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#075D30]/20 focus:border-[#075D30] bg-white"
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Quiet 1-Line Lock Caption (Matches Login & Dashboard — Zero Boxy Gray Container) */}
         <p className="flex items-start gap-2 text-[11.5px] text-[#64737A] leading-snug px-0.5">
