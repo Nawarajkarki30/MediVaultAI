@@ -378,7 +378,14 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => navigate('/patient/vault/doc-01/intelligence')}
+                        onClick={() =>
+                          navigate(
+                            typeof window !== 'undefined' &&
+                              window.localStorage.getItem('medivault_live_session') === 'true'
+                              ? '/patient/intelligence'
+                              : '/patient/vault/doc-01/intelligence'
+                          )
+                        }
                         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg transition-all ${
                           isIntelligenceActive
                             ? 'bg-white text-[#075D30] font-semibold shadow-[0_1px_2px_rgba(14,38,24,0.06)]'
@@ -387,9 +394,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         data-testid="sidebar-doc-intelligence"
                       >
                         <span className="truncate">{t.intelligenceTitle}</span>
-                        <span className="text-[10px] font-semibold text-[#076839]">
-                          {t.betaBadge}
-                        </span>
                       </button>
                     </div>
                   )}

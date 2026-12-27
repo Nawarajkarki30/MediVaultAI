@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ZoomIn,
   ZoomOut,
@@ -8,7 +7,6 @@ import {
   AlertCircle,
   Lock,
   Download,
-  FileSearch,
   FileText,
 } from 'lucide-react';
 import { VaultDocument } from '../../types/vault';
@@ -66,12 +64,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              {onDownload && (
+            {onDownload && (
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={onDownload}
-                  className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-5 h-10 rounded-full bg-[#075D30] hover:bg-[#054A26] text-white text-xs font-semibold transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
@@ -80,16 +78,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       : `मूल फाइल डाउनलोड (${document.fileType})`}
                   </span>
                 </button>
-              )}
-
-              <Link
-                to={`/patient/vault/${document.id}/intelligence`}
-                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#FAF9F5] border border-[#DCE2DC] hover:bg-[#EFEFE9] text-[#1E2629] text-xs font-semibold transition-colors"
-              >
-                <FileSearch className="w-3.5 h-3.5 text-[#075D30]" aria-hidden="true" />
-                <span>{isEn ? 'Extract & Review Fields' : 'विवरण निकाल्नुहोस् र जाँच्नुहोस्'}</span>
-              </Link>
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

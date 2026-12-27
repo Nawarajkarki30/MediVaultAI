@@ -91,7 +91,7 @@ export const VaultToolbar: React.FC<VaultToolbarProps> = ({
   ];
 
   const ghostSelectClasses =
-    'px-2.5 h-9 rounded-lg bg-transparent hover:bg-[#EFEFE9] border border-transparent hover:border-[#DFE4DE] text-xs font-medium text-[#4C5B61] focus:bg-white focus:outline-none focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-colors cursor-pointer';
+    "pl-2.5 pr-7 h-9 rounded-lg bg-transparent hover:bg-[#EFEFE9] border border-transparent hover:border-[#DFE4DE] text-xs font-medium text-[#4C5B61] focus:bg-white focus:outline-none focus:border-[#075D30] focus:ring-2 focus:ring-[#075D30]/15 transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2213%22%20height%3D%2213%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235C6B72%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:13px_13px] bg-[right_8px_center] bg-no-repeat";
 
   const searchPlaceholder = isEn
     ? 'Search test or clinic...'

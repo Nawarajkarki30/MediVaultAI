@@ -2,7 +2,7 @@
 // MediVault AI — Calm Stationery Recent Activity Card
 
 import React from 'react';
-import { Eye, Download, ShieldAlert, UserCheck, ArrowRight } from 'lucide-react';
+import { Eye, Download, ShieldAlert, UserCheck, ArrowRight, Clock } from 'lucide-react';
 import { SharingActivityItem } from '../../types/family';
 import { DashboardLanguage } from '../../types/dashboard';
 import { TRANSLATIONS } from '../../lib/translations';
@@ -87,7 +87,17 @@ export const SharingRecentActivityCard: React.FC<SharingRecentActivityCardProps>
         </div>
 
         {activities.length === 0 ? (
-          <div className="py-6 text-center text-xs text-[#64737A]">{t.emptyHistoryDesc}</div>
+          <div className="py-8 px-4 flex flex-col items-center justify-center text-center space-y-2.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF9F5] border border-[#E5E9E4] text-[#7B8990] flex items-center justify-center">
+              <Clock className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <p className="text-xs font-medium text-[#354349]">
+              {language === 'ne' ? 'अहिलेसम्म कुनै गतिविधि छैन' : 'No sharing activity yet'}
+            </p>
+            <p className="text-[11.5px] text-[#64737A] max-w-xs leading-relaxed">
+              {t.emptyHistoryDesc}
+            </p>
+          </div>
         ) : (
           <div className="divide-y divide-[#EEF1EC]">
             {activities.slice(0, 3).map((item) => (

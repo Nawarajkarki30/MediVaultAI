@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, X, ChevronRight, FileSearch, Sparkles, Upload, HeartHandshake, Users } from 'lucide-react';
+import { CheckCircle2, X, ChevronRight, FileSearch, ArrowRight, Upload, HeartHandshake, Users } from 'lucide-react';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import { vaultApi } from '../../services/vault.api';
 import { DashboardLayout } from '../../components/dashboard/DashboardLayout';
@@ -230,7 +230,7 @@ export const PatientDashboardPage: React.FC = () => {
                   ? 'Review extracted values or open a plain-language explanation for your most recent uploaded record.'
                   : 'आफ्नो पछिल्लो अपलोड गरिएको रिपोर्टको विवरण जाँच्नुहोस् वा सरल भाषामा व्याख्या पढ्नुहोस्।'}
               </p>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() =>
@@ -238,20 +238,20 @@ export const PatientDashboardPage: React.FC = () => {
                       `/patient/vault/${filteredReports[0]?.id || latestLabReport?.id}/intelligence`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-semibold text-[#075D30] bg-[#EBF4EE] hover:bg-[#DCECE1] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 rounded-xl text-xs font-semibold text-[#075D30] bg-[#EBF4EE] hover:bg-[#DCECE1] transition-colors whitespace-nowrap"
                 >
-                  <FileSearch className="w-3.5 h-3.5" />
-                  <span>{language === 'en' ? 'Review Extracted Fields' : 'विवरण जाँच्नुहोस्'}</span>
+                  <FileSearch className="w-3.5 h-3.5 shrink-0" />
+                  <span>{language === 'en' ? 'Review Fields' : 'विवरण जाँच'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     navigate(`/patient/explanations/${filteredReports[0]?.id || latestLabReport?.id}`)
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 h-9 rounded-xl text-xs font-semibold text-white bg-[#075D30] hover:bg-[#054A26] transition-colors whitespace-nowrap"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
                   <span>{language === 'en' ? 'Explain Simply' : 'सरल व्याख्या'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>
             </section>

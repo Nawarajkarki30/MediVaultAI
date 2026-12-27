@@ -74,6 +74,22 @@ const readStoredLanguage = (): DashboardLanguage => {
   }
 };
 
+const DASHBOARD_CATEGORY_LABELS: Record<string, { en: string; ne: string }> = {
+  LABORATORY_REPORT: { en: 'Laboratory Report', ne: 'प्रयोगशाला रिपोर्ट' },
+  IMAGING_REPORT: { en: 'Imaging Report', ne: 'इमेजिङ रिपोर्ट' },
+  PRESCRIPTION: { en: 'Prescription', ne: 'प्रेस्क्रिप्सन' },
+  DISCHARGE_SUMMARY: { en: 'Discharge Summary', ne: 'डिस्चार्ज सारांश' },
+  CONSULTATION_NOTE: { en: 'Consultation Note', ne: 'परामर्श नोट' },
+  OTHER: { en: 'Other Document', ne: 'अन्य कागजात' },
+};
+
+function computePersonInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'FM';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export const useDashboardData = (): UseDashboardDataReturn => {
   const [language, setLanguageState] = useState<DashboardLanguage>(readStoredLanguage);
   const [aiExplanationLanguage, setAiExplanationLanguage] =
@@ -138,12 +154,17 @@ export const useDashboardData = (): UseDashboardDataReturn => {
         ? `${(doc.fileSize / (1024 * 1024)).toFixed(1)} MB`
         : `${Math.max(1, Math.round(doc.fileSize / 1024))} KB`;
 
+    const catLabels = DASHBOARD_CATEGORY_LABELS[doc.category] || {
+      en: doc.category.replace(/_/g, ' '),
+      ne: doc.category.replace(/_/g, ' '),
+    };
+
     return {
       id: doc.id,
       name: doc.title,
       category: cat,
-      categoryLabelEn: doc.category.replace(/_/g, ' '),
-      categoryLabelNe: doc.category.replace(/_/g, ' '),
+      categoryLabelEn: catLabels.en,
+      categoryLabelNe: catLabels.ne,
       dateUploaded: dateStr,
       status: 'processed',
       fileSize: sizeStr,
@@ -194,7 +215,7 @@ export const useDashboardData = (): UseDashboardDataReturn => {
           name: g.recipientName || g.recipientEmail,
           relationshipEn: g.relationship || 'Family',
           relationshipNe: g.relationship || 'परिवार',
-          initials: (g.recipientName || g.recipientEmail).slice(0, 2).toUpperCase(),
+          initials: computePersonInitials(g.recipientName || g.recipientEmail),
           avatarColor: 'bg-[#E6F2EB] text-[#075D30]',
           permissionStatus: 'can_view',
           sharedReportsCount: g.documentCount,
